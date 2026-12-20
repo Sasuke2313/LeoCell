@@ -194,6 +194,28 @@
   </div>
 </dialog>
 
+<!-- POPUP: Mesa Libre, la consola. No se guarda nada. -->
+<dialog id="popup-consola" aria-label="Mesa Libre">
+  <div id="consola">
+    <div class="popup-cabecera">
+      <h3>🃏 Mesa Libre</h3>
+      <button class="popup-cerrar" data-cerrar="popup-consola" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="consola-aviso">☕ Esto no se guarda, eh. Es nomás para jugar y ver lo que puede hacer.</p>
+    <div class="popup-pestanas">
+      <button id="consola-pestana-codigo" class="activa">Código</button>
+      <button id="consola-pestana-vista">Vista</button>
+    </div>
+    <label for="consola-input" hidden>Escribe tu HTML:</label>
+    <textarea id="consola-input" rows="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <iframe id="consola-vista" title="Vista de tu página" sandbox hidden></iframe>
+    <p id="consola-controles">
+      <button id="btn-consola-ver">▶ Ver cómo quedó</button>
+      <button id="btn-consola-plantilla">↺ Plantilla limpia</button>
+    </p>
+  </div>
+</dialog>
+
 <script src="script.js"></script>
 </body>
 </html>
