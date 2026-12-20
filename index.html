@@ -7,7 +7,7 @@
 <meta name="description" content="Aprende HTML acomodando cartas con Leo, semana a semana.">
 <meta name="theme-color" content="#0a1f44">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="img/icono.png">
+<link rel="icon" href="img/icono-512.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -102,7 +102,7 @@
     <p id="nombre-nivel">Nivel 1 · La primera carta</p>
 
     <div id="leo">
-      <img id="leo-img" src="img/leo-normal.png" alt="Leo, el camaleón de blanco que te enseña">
+      <img id="leo-img" src="img/leo-oficial.png" alt="Leo, el camaleón de blanco que te enseña">
       <div id="leo-globo">
         <p id="frase">Siéntate. Esto es como el FreeCell: cada carta tiene su momento.</p>
         <button id="cafe">☕ Organízame un café</button>
@@ -112,6 +112,15 @@
     <h3>Celdas libres</h3>
     <p class="ayuda">Toca una carta que aún no va y se guarda aquí. Son 4, como los downs.</p>
     <div id="libres" class="fila"></div>
+
+    <h3>Fundaciones</h3>
+    <p class="ayuda">Aquí suben las cartas en orden, como los ases: primero la que abre, luego la que sigue.</p>
+    <div id="fundaciones" class="fila">
+      <div class="casilla fundacion" data-fundacion="0">A</div>
+      <div class="casilla fundacion" data-fundacion="1">A</div>
+      <div class="casilla fundacion" data-fundacion="2">A</div>
+      <div class="casilla fundacion" data-fundacion="3">A</div>
+    </div>
 
     <h3>La mesa</h3>
     <div id="mesa" class="fila"></div>
