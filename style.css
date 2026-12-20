@@ -60,20 +60,43 @@ button:disabled{opacity:.4;cursor:default}
 #casa-dibujo{font-size:44px;margin:4px 0}
 #casa-texto{margin:0;opacity:.85}
 
-#semanas{list-style:none;padding:0;margin:0;text-align:left}
+#semanas{padding:0;margin:0;text-align:left}
 .semana{
-  background:var(--crema);color:var(--texto);
-  border-radius:16px;padding:14px 16px;margin:12px 0;
+  color:var(--blanco);
+  border-radius:16px;margin:12px 0;
   border-left:8px solid var(--rojo);
+  background-size:cover;
+  background-position:center;
+  overflow:hidden;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
 }
-.semana h3{margin:0 0 2px}
-.semana p{margin:0 0 10px;opacity:.75}
+/* Fondo de cada mundo, con velo oscuro para que se lea el texto */
+.semana[data-mundo="1"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-puerto.jpeg")}
+.semana[data-mundo="2"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-cafeteria.jpeg")}
+.semana[data-mundo="3"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-carro.jpeg")}
+.semana[data-mundo="4"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-taller.jpeg")}
+.semana[data-mundo="5"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-domino.jpeg")}
+.semana[data-mundo="6"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-consulado.jpeg")}
+
+.semana summary{
+  cursor:pointer;list-style:none;
+  padding:18px 16px;
+  display:flex;flex-direction:column;gap:2px;
+  text-shadow:0 2px 6px rgba(0,0,0,.8);
+}
+.semana summary::-webkit-details-marker{display:none}
+.semana summary strong{font-size:19px}
+.semana summary strong::after{content:" ▾";color:var(--dorado)}
+.semana[open] summary strong::after{content:" ▴"}
+.semana summary span{opacity:.9;font-size:14px}
+.semana .niveles{padding:0 16px 16px}
+
 .niveles{display:flex;gap:8px;flex-wrap:wrap}
 .niveles button{
   width:44px;height:44px;padding:0;border-radius:12px;
-  background:var(--marino);color:var(--blanco);font-size:17px;
+  background:rgba(255,255,255,.92);color:var(--marino);font-size:17px;
 }
-.niveles button.completado{background:var(--verde-leo)}
+.niveles button.completado{background:var(--verde-leo);color:var(--blanco)}
 .niveles button.actual{outline:3px solid var(--dorado)}
 .niveles button.bloqueado{opacity:.35}
 
@@ -99,19 +122,27 @@ button:disabled{opacity:.4;cursor:default}
 #frase{margin:0 0 10px;line-height:1.45}
 #cafe{background:var(--cafe);color:var(--blanco)}
 
-/* Celdas libres y columnas */
+/* Celdas libres, fundaciones y columnas */
 .fila{
   display:flex;gap:10px;justify-content:center;
   flex-wrap:wrap;margin:10px 0;
 }
 .columna{display:flex;flex-direction:column;gap:6px;align-items:center}
 
-.celda{
+.celda,.casilla{
   width:74px;height:104px;
   border:2px dashed rgba(255,255,255,.55);
   border-radius:10px;
   display:flex;align-items:center;justify-content:center;
   font-size:13px;opacity:.8;
+}
+/* Las de los ases: borde dorado y la A grande */
+.casilla.fundacion{
+  border:2px solid var(--dorado);
+  color:var(--dorado);
+  font-size:30px;font-weight:800;
+  background:rgba(250,204,21,.08);
+  opacity:1;
 }
 
 .carta{
@@ -173,7 +204,8 @@ footer{opacity:.7;font-size:14px;margin:26px 0 8px}
 
 /* ===== Celular chico ===== */
 @media (max-width:420px){
-  .carta,.celda{width:62px;height:90px;font-size:11px}
+  .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
+  .casilla.fundacion{font-size:24px}
   #leo-img{width:84px}
   #encabezado h1{font-size:32px}
 }
