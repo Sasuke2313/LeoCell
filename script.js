@@ -155,6 +155,26 @@ function paloDe(carta) {
   return orden.indexOf(carta) % 4;
 }
 
+// La vista previa: si nomás hay cabeza, se enseña la pestaña
+function pintarVista(armado) {
+  if (!puestas) {
+    vista.innerHTML = "<p><em>Todavía no hay nada. Pon la primera carta.</em></p>";
+    return;
+  }
+  const titulo = armado.match(/<title>\s*([^<]*)/);
+  const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
+  if (!hayCuerpo) {
+    vista.innerHTML =
+      "<p>🗂️ Pestaña del navegador: <strong>" +
+      (titulo && titulo[1].trim() ? titulo[1].trim() : "(sin título todavía)") +
+      "</strong></p>" +
+      "<p><em>Esto vive en la cabeza, por eso no se ve en la página. " +
+      "Lo que se ve va en el cuerpo.</em></p>";
+    return;
+  }
+  vista.innerHTML = armado;
+}
+
 function dibujar() {
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
@@ -207,7 +227,7 @@ function dibujar() {
 
   const armado = orden.slice(0, puestas).join("\n");
   pagina.textContent = puestas ? armado : "<!-- aquí nace tu página -->";
-  vista.innerHTML = puestas ? armado : "";
+  pintarVista(armado);
   $("fichas").textContent = "🁢 " + progreso.fichas + " fichas";
   pintarMapa();
   pintarEntrevista();
@@ -329,6 +349,43 @@ function mostrarPestana(cual) {
 $("pestana-codigo").onclick = () => mostrarPestana("codigo");
 $("pestana-vista").onclick = () => mostrarPestana("vista");
 
+// ---------- Mesa Libre: la consola, no se guarda nada ----------
+const PLANTILLA =
+`<!DOCTYPE html>
+<html>
+<head>
+<title>Mi página</title>
+</head>
+<body>
+<h1>Hola</h1>
+<p>Escribe aquí lo que quieras.
+Rompe lo que quieras, no pasa nada.</p>
+</body>
+</html>`;
+
+function consolaMostrar(cual) {
+  const esCodigo = cual === "codigo";
+  $("consola-input").hidden = !esCodigo;
+  $("consola-vista").hidden = esCodigo;
+  $("consola-pestana-codigo").classList.toggle("activa", esCodigo);
+  $("consola-pestana-vista").classList.toggle("activa", !esCodigo);
+  if (!esCodigo) $("consola-vista").srcdoc = $("consola-input").value;
+}
+$("consola-pestana-codigo").onclick = () => consolaMostrar("codigo");
+$("consola-pestana-vista").onclick = () => consolaMostrar("vista");
+$("btn-consola-ver").onclick = () => consolaMostrar("vista");
+$("btn-consola-plantilla").onclick = () => {
+  $("consola-input").value = PLANTILLA;
+  consolaMostrar("codigo");
+};
+
+$("btn-mesa-libre").onclick = () => {
+  // Cada vez arranca limpia: aquí no se guarda nada
+  $("consola-input").value = PLANTILLA;
+  consolaMostrar("codigo");
+  abrirPopup($("popup-consola"));
+};
+
 // ---------- Fase de tipeo ----------
 function abrirTipeo() {
   $("tipeo-meta").textContent = orden.join("\n");
@@ -392,8 +449,22 @@ $("btn-revisar").onclick = () => {
     pintarCasa();
     dibujar();
   } else {
-    leo("pensando", "Casi. Revisa etiqueta por etiqueta, alguna quedó distinta.");
-    $("tipeo-resultado").textContent = "Todavía no. Compara con la meta, línea por línea.";
+    // Leo señala la primera línea distinta, sin dar la respuesta
+    const lineas = $("tipeo-input").value.split("\n")
+      .map(l => l.trim()).filter(l => l);
+    let cual = -1;
+    for (let i = 0; i < Math.max(lineas.length, orden.length); i++) {
+      if (normalizar(lineas[i] || "") !== normalizar(orden[i] || "")) {
+        cual = i;
+        break;
+      }
+    }
+    const donde = cual === 0 ? "La primera línea"
+      : cual === orden.length - 1 ? "La última línea"
+      : "La línea " + (cual + 1);
+    leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
+    $("tipeo-resultado").textContent =
+      "Todavía no. " + donde + " quedó distinta a la meta.";
   }
 };
 
@@ -454,8 +525,6 @@ $("btn-historia").onclick = () => {
   const siguiente = [0,1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
   cargarNivel(siguiente);
 };
-$("btn-mesa-libre").onclick = () =>
-  cargarNivel(1 + Math.floor(Math.random() * 6));
 $("btn-partida-dia").onclick = () => {
   const hoy = new Date();
   const semilla = hoy.getFullYear() * 372 + (hoy.getMonth() + 1) * 31 + hoy.getDate();
