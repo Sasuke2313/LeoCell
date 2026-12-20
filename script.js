@@ -8,13 +8,18 @@ const NIVELES = {
   0: {
     semana: "Tutorial",
     nombre: "Nivel 0 · Así se juega",
-    frase: "Antes de empezar, una partida de práctica. Abajo hay 3 cartas. La que va primero es <h1>, tócala y mira a dónde sube.",
-    orden: ["<h1>", "Hola", "</h1>"],
+    frase: "Partida de práctica, 8 cartas como en el juego de verdad. Abajo están repartidas en 4 columnas y solo puedes tocar la de arriba de cada columna. La que va primero es <body>, búscala y tócala.",
+    orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió a las casillas de los ases, arriba a la derecha. Ahí van en orden. Ahora toca Hola, que es la que sigue.",
-      "Eso. Y si una carta todavía no va, al tocarla se guarda sola en una celda libre, arriba a la izquierda. Toca la última, </h1>.",
-      "Ya sabes jugar: la que va sube a los ases, la que no va se guarda en libres, y si te atoras, pídeme un café y te digo cuál sigue. Ahora tipéalo tú."
+      "Subió a la primera casilla de los ases. Son 4 fundaciones, como los 4 palos, y las cartas van cayendo una en cada una. Sigue <h1>, el título grande.",
+      "Esa cayó en la segunda fundación. Ahora va el texto del título: Hola.",
+      "Tercera fundación. Todo lo que abre, cierra: toca </h1> para cerrar el título.",
+      "Cuarta fundación, ya se llenaron los 4 palos una vez. Sigue <p>, un párrafo. Si tocas una que no va, se guarda en una celda libre.",
+      "Segunda vuelta: esa cayó encima de la primera fundación. Va el texto del párrafo: Soy Leo.",
+      "Bien. Cierra el párrafo con </p>.",
+      "Y la última cierra todo: </body>. Tócala.",
+      "Ya sabes jugar: solo tocas la carta de arriba de cada columna, la que va sube a los ases en orden, la que no va se guarda en libres, y si te atoras, pídeme un café. El Nivel 1 es igual, nomás con más cartas. Ahora tipéalo tú."
     ]
   },
   1: {
@@ -301,6 +306,8 @@ $("btn-reiniciar").onclick = () => cargarNivel(nivelActual);
 $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
 $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
+// El tutorial siempre accesible, no solo la primera vez
+$("btn-tutorial").onclick = () => cargarNivel(0);
 $("btn-historia").onclick = () => {
   const siguiente = [0,1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
   cargarNivel(siguiente);
