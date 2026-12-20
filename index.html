@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeoCell: aprende HTML estilo FreeCell</title>
+<meta name="description" content="Aprende HTML acomodando cartas con Leo, semana a semana.">
+<meta name="theme-color" content="#0a1f44">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="encabezado">
+  <h1>🦎 LeoCell</h1>
+  <p id="subtitulo">Aprende HTML estilo FreeCell, semana a semana</p>
+  <p id="marcador">
+    <span id="fichas">🁢 0 fichas</span>
+    <span id="progreso">Nivel 1 de 36</span>
+  </p>
+</header>
+
+<main>
+
+  <!-- MAPA DE SEMANAS -->
+  <section id="mapa" aria-label="Mapa de semanas">
+    <h2>Tu viaje</h2>
+
+    <div id="casa" aria-label="La casa se levanta con cada semana">
+      <p id="casa-dibujo">🏗️</p>
+      <p id="casa-texto">Cimientos por poner</p>
+    </div>
+
+    <ol id="semanas">
+      <li class="semana" data-mundo="1">
+        <h3>Semana 1 · El Puerto</h3>
+        <p>Veracruz · estructura, los cimientos</p>
+        <div class="niveles">
+          <button data-nivel="1">1</button><button data-nivel="2">2</button>
+          <button data-nivel="3">3</button><button data-nivel="4">4</button>
+          <button data-nivel="5">5</button><button data-nivel="6">6</button>
+        </div>
+      </li>
+      <li class="semana" data-mundo="2">
+        <h3>Semana 2 · La Cafetería</h3>
+        <p>Texto, el menú y el café lechero</p>
+        <div class="niveles">
+          <button data-nivel="7">7</button><button data-nivel="8">8</button>
+          <button data-nivel="9">9</button><button data-nivel="10">10</button>
+          <button data-nivel="11">11</button><button data-nivel="12">12</button>
+        </div>
+      </li>
+      <li class="semana" data-mundo="3">
+        <h3>Semana 3 · El Carro Rojo</h3>
+        <p>Enlaces, las puertas</p>
+        <div class="niveles">
+          <button data-nivel="13">13</button><button data-nivel="14">14</button>
+          <button data-nivel="15">15</button><button data-nivel="16">16</button>
+          <button data-nivel="17">17</button><button data-nivel="18">18</button>
+        </div>
+      </li>
+      <li class="semana" data-mundo="4">
+        <h3>Semana 4 · El Taller del Arquitecto</h3>
+        <p>Imágenes, planos y ventanas</p>
+        <div class="niveles">
+          <button data-nivel="19">19</button><button data-nivel="20">20</button>
+          <button data-nivel="21">21</button><button data-nivel="22">22</button>
+          <button data-nivel="23">23</button><button data-nivel="24">24</button>
+        </div>
+      </li>
+      <li class="semana" data-mundo="5">
+        <h3>Semana 5 · El Dominó</h3>
+        <p>Listas y tablas, el marcador</p>
+        <div class="niveles">
+          <button data-nivel="25">25</button><button data-nivel="26">26</button>
+          <button data-nivel="27">27</button><button data-nivel="28">28</button>
+          <button data-nivel="29">29</button><button data-nivel="30">30</button>
+        </div>
+      </li>
+      <li class="semana" data-mundo="6">
+        <h3>Semana 6 · El Consulado</h3>
+        <p>Formularios, la solicitud y el sello del quetzal</p>
+        <div class="niveles">
+          <button data-nivel="31">31</button><button data-nivel="32">32</button>
+          <button data-nivel="33">33</button><button data-nivel="34">34</button>
+          <button data-nivel="35">35</button><button data-nivel="36">36</button>
+        </div>
+      </li>
+    </ol>
+
+    <p id="modos">
+      <button id="btn-historia">▶ Historia</button>
+      <button id="btn-mesa-libre">🃏 Mesa Libre</button>
+      <button id="btn-partida-dia">📅 Partida del Día</button>
+    </p>
+  </section>
+
+  <!-- LA MESA DE JUEGO -->
+  <section id="juego" aria-label="Mesa de juego">
+    <h2 id="titulo-nivel">Semana 1 · El Puerto</h2>
+    <p id="nombre-nivel">Nivel 1 · La primera carta</p>
+
+    <div id="leo">
+      <img id="leo-img" src="img/leo-normal.png" alt="Leo, el camaleón de blanco que te enseña">
+      <div id="leo-globo">
+        <p id="frase">Siéntate. Esto es como el FreeCell: cada carta tiene su momento.</p>
+        <button id="cafe">☕ Organízame un café</button>
+      </div>
+    </div>
+
+    <h3>Celdas libres</h3>
+    <p class="ayuda">Toca una carta que aún no va y se guarda aquí. Son 4, como los downs.</p>
+    <div id="libres" class="fila"></div>
+
+    <h3>La mesa</h3>
+    <div id="mesa" class="fila"></div>
+
+    <h3>Tu página se va armando</h3>
+    <pre id="pagina">&lt;!-- aquí nace tu página --&gt;</pre>
+    <div id="vista" aria-label="Vista previa de tu página"></div>
+
+    <!-- FASE DE TIPEO -->
+    <div id="tipeo" hidden>
+      <h3>Ahora tú, sin copiar</h3>
+      <p id="tipeo-meta"></p>
+      <label for="tipeo-input">Escribe el código:</label>
+      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button id="btn-revisar">Revisar</button>
+      <p id="tipeo-resultado"></p>
+    </div>
+
+    <p id="controles">
+      <button id="btn-reiniciar">↺ Reiniciar nivel</button>
+      <button id="btn-siguiente" hidden>Siguiente nivel →</button>
+      <button id="btn-mapa">🗺 Volver al mapa</button>
+    </p>
+
+    <p id="carro" aria-hidden="true">🚗</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>LeoCell · Se juega sin internet, tu progreso se guarda en este aparato.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
