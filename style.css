@@ -1,6 +1,6 @@
 /* ===== LeoCell · style.css =====
-   El fondo cubre la pantalla completa, lap o cel.
-   Leo siempre de blanco. */
+   El fondo se estira al tamaño exacto de la pantalla,
+   se ve completo, sin recorte. Leo siempre de blanco. */
 
 :root{
   --marino:#0a1f44;
@@ -24,13 +24,13 @@ body{
   text-align:center;
   text-shadow:0 2px 8px rgba(0,0,0,.7);
 }
-/* Fondo fijo del tamaño exacto de la pantalla */
+/* Fondo fijo: 100% de ancho y 100% de alto de la pantalla */
 body::before{
   content:"";
   position:fixed;
   inset:0;
   z-index:-1;
-  background:url("img/fondo-puerto.jpeg") center/cover no-repeat;
+  background:url("img/fondo-puerto.jpeg") center/100% 100% no-repeat;
 }
 
 main{max-width:640px;margin:0 auto}
@@ -41,6 +41,7 @@ main{max-width:640px;margin:0 auto}
 #subtitulo{margin:0;opacity:.9}
 #marcador{
   display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+  align-items:center;
   margin:14px 0 4px;font-weight:700;
 }
 #marcador span{
@@ -48,6 +49,8 @@ main{max-width:640px;margin:0 auto}
   border:2px solid rgba(255,255,255,.35);
   border-radius:999px;padding:6px 14px;
 }
+#marcador button{padding:6px 14px;font-size:15px}
+#btn-historia{background:var(--rojo);color:var(--blanco)}
 
 /* ===== Botones en general ===== */
 button{
@@ -108,9 +111,6 @@ button:disabled{opacity:.4;cursor:default}
 .niveles button.completado{background:var(--verde-leo);color:var(--blanco)}
 .niveles button.actual{outline:3px solid var(--dorado)}
 .niveles button.bloqueado{opacity:.35}
-
-#modos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
-#btn-historia{background:var(--rojo);color:var(--blanco)}
 
 /* ===== La mesa ===== */
 #nombre-nivel{margin:0;opacity:.9}
