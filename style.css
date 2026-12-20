@@ -52,7 +52,28 @@ main{max-width:640px;margin:0 auto}
   border-radius:999px;padding:6px 14px;
 }
 #marcador button{padding:6px 14px;font-size:15px}
+#btn-tutorial{background:var(--dorado);color:var(--marino)}
 #btn-historia{background:var(--rojo);color:var(--blanco)}
+
+/* La estructura, en su cajita oscura para que se lea */
+#estructura-caja{
+  max-width:640px;margin:10px auto 4px;
+  background:rgba(10,31,68,.82);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:14px;padding:8px 14px;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  flex-wrap:wrap;
+  text-shadow:none;
+}
+#estructura-label{
+  font-size:12px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;color:var(--dorado);
+}
+#estructura{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;font-weight:700;color:var(--blanco);
+  line-height:1.5;
+}
 
 /* ===== Botones en general ===== */
 button{
@@ -117,7 +138,6 @@ button:disabled{opacity:.4;cursor:default}
 /* ===== La mesa ===== */
 #nombre-nivel{margin:0;opacity:.9}
 #juego h3{margin:20px 0 6px}
-.ayuda{margin:0 0 8px;opacity:.9;font-size:14px}
 
 /* Leo y su globo */
 #leo{
@@ -170,12 +190,6 @@ button:disabled{opacity:.4;cursor:default}
   max-width:640px;margin:14px auto 4px;
 }
 .grupo{flex:1}
-.grupo-nombre{
-  margin:0 0 6px;font-size:13px;font-weight:700;
-  letter-spacing:2px;text-transform:uppercase;opacity:.95;
-  text-align:left;
-}
-.grupo:last-child .grupo-nombre{text-align:right}
 #arriba .fila{flex-wrap:nowrap;gap:6px;margin:0;justify-content:space-between}
 #arriba .celda,#arriba .casilla{
   flex:1;width:auto;height:88px;min-width:0;
@@ -249,4 +263,5 @@ footer{opacity:.9;font-size:14px;margin:26px 0 8px}
   #leo-img{width:84px}
   #encabezado h1{font-size:32px}
   #logo{height:38px;width:38px}
+  #estructura{font-size:11px}
 }
