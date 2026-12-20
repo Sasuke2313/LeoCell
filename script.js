@@ -17,6 +17,7 @@ const NIVELES = {
       "Y más abajo, donde dice «Tu página se va armando», vas a ver cómo nace tu página carta por carta, y abajito se ve ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Último café y a jugar.",
       "Listo, a jugar. La primera carta es <body>, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
+    introGestos: ["feliz", "pista", "feliz", "feliz", "feliz", "normal"],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
@@ -91,7 +92,7 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
 
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
-    puestas = 0, cafes = 0, guia = null, intro = null, introPaso = 0;
+    puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0;
 
 // Leo cambia de gesto. El serio es leo-oficial.png, no leo-normal.png
 function leo(gesto, texto) {
@@ -118,6 +119,7 @@ function cargarNivel(n) {
   orden = datos.orden;
   guia = datos.guia || null;
   intro = datos.intro || null;
+  introGestos = datos.introGestos || null;
   introPaso = 0;
   columnas = repartir(orden, n);
   libres = [null, null, null, null];
@@ -130,7 +132,7 @@ function cargarNivel(n) {
   $("tipeo").hidden = true;
   $("btn-siguiente").hidden = true;
   // En el tutorial Leo entra feliz y platicando
-  if (intro) leo("feliz", intro[0]);
+  if (intro) leo(introGestos[0], intro[0]);
   else leo("normal", datos.frase);
   dibujar();
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
@@ -248,7 +250,7 @@ function tocarLibre(i) {
 $("cafe").onclick = () => {
   if (enIntro()) {
     introPaso++;
-    leo(introPaso === intro.length - 1 ? "normal" : "feliz", intro[introPaso]);
+    leo(introGestos[introPaso], intro[introPaso]);
     return;
   }
   if (puestas >= orden.length) return;
