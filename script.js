@@ -18,7 +18,7 @@ const NIVELES = {
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
       "Arriba a la derecha están los ases, las 4 casillas con A. Ahí suben las cartas en orden, una en cada casilla, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
-      "Y más abajo, donde dice «Tu página se va armando», vas a ver cómo nace tu página carta por carta, y abajito se ve ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
+      "Y abajo a la derecha está el botón «</> Mi página». Pícalo cuando quieras y sale tu página armándose carta por carta, en código y ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
       "Listo, a jugar. La primera carta es <body>, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
@@ -33,7 +33,7 @@ const NIVELES = {
       "Segunda vuelta, esa cayó encima de la primera casilla. Ahora el texto del párrafo: Soy Leo. Ese soy yo.",
       "Bien. Cierra el párrafo con </p>.",
       "Y la última cierra todo lo que abrimos: </body>. Tócala.",
-      "¿Viste? Ya sabes jugar. Abajo quedó tu página armada y se ve el título y el párrafo. Ahora tipéala tú, sin copiar, y ya es tuya. El Nivel 1 es igual, nomás con más cartas."
+      "¿Viste? Ya sabes jugar. Pica «</> Mi página» y ahí quedó armada, con su título y su párrafo. Ahora tipéala tú, sin copiar, y ya es tuya. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
   1: {
@@ -141,7 +141,7 @@ function cargarNivel(n) {
   $("nombre-nivel").textContent = datos.nombre;
   $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 36";
   $("estructura").textContent = ESTRUCTURA;
-  $("tipeo").hidden = true;
+  cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
   if (intro) leo(introGestos[0], intro[0]);
   else leo("normal", datos.frase);
@@ -203,6 +203,7 @@ function dibujar() {
   vista.innerHTML = puestas ? armado : "";
   $("fichas").textContent = "🁢 " + progreso.fichas + " fichas";
   pintarMapa();
+  pintarEntrevista();
 }
 
 function colocar() {
@@ -270,7 +271,7 @@ $("btn-deshacer").onclick = () => {
   columnas = antes.columnas;
   libres = antes.libres;
   puestas = antes.puestas;
-  $("tipeo").hidden = true;
+  cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
   leo("pensando", "Listo, como si no hubiera pasado. La que sigue es " + orden[puestas] + ", piénsala con calma.");
   dibujar();
@@ -290,18 +291,80 @@ $("cafe").onclick = () => {
   });
 };
 
+// ---------- Popups ----------
+function abrirPopup(dialogo) {
+  if (!dialogo.open) dialogo.showModal();
+}
+function cerrarPopup(dialogo) {
+  if (dialogo.open) dialogo.close();
+}
+
+// Botones ✕ y tocar fuera del popup lo cierra
+document.querySelectorAll("[data-cerrar]").forEach(btn => {
+  btn.onclick = () => cerrarPopup($(btn.dataset.cerrar));
+});
+document.querySelectorAll("dialog").forEach(dialogo => {
+  dialogo.addEventListener("click", e => {
+    if (e.target === dialogo) cerrarPopup(dialogo);
+  });
+});
+
+// Tu página: botón flotante y pestañas Código / Vista
+$("btn-pagina").onclick = () => abrirPopup($("popup-pagina"));
+
+function mostrarPestana(cual) {
+  const esCodigo = cual === "codigo";
+  pagina.hidden = !esCodigo;
+  vista.hidden = esCodigo;
+  $("pestana-codigo").classList.toggle("activa", esCodigo);
+  $("pestana-vista").classList.toggle("activa", !esCodigo);
+}
+$("pestana-codigo").onclick = () => mostrarPestana("codigo");
+$("pestana-vista").onclick = () => mostrarPestana("vista");
+
 // ---------- Fase de tipeo ----------
 function abrirTipeo() {
-  $("tipeo").hidden = false;
   $("tipeo-meta").textContent = orden.join("\n");
   $("tipeo-input").value = "";
+  tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
-  $("tipeo").scrollIntoView({ behavior: "smooth" });
+  abrirPopup($("popup-tipeo"));
+  $("tipeo-input").focus();
 }
 
 function normalizar(texto) {
   return texto.replace(/\s+/g, " ").trim().toLowerCase();
 }
+
+// Anticheat: sin pegar, sin arrastrar, sin copiar la meta
+let tipeoAnterior = "";
+const tipeoInput = $("tipeo-input");
+
+function reganar() {
+  $("tipeo-resultado").textContent =
+    "☕ Eh, eh. Eso es copiar, y copiar no es aprender. Con tus deditos.";
+}
+
+tipeoInput.addEventListener("paste", e => { e.preventDefault(); reganar(); });
+tipeoInput.addEventListener("drop", e => { e.preventDefault(); reganar(); });
+tipeoInput.addEventListener("contextmenu", e => e.preventDefault());
+tipeoInput.addEventListener("beforeinput", e => {
+  if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") {
+    e.preventDefault();
+    reganar();
+  }
+});
+// Si de golpe aparecen muchos caracteres, no fue tipeo: se regresa
+tipeoInput.addEventListener("input", () => {
+  if (tipeoInput.value.length - tipeoAnterior.length > 3) {
+    tipeoInput.value = tipeoAnterior;
+    reganar();
+    return;
+  }
+  tipeoAnterior = tipeoInput.value;
+});
+$("tipeo-meta").addEventListener("copy", e => e.preventDefault());
+$("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
 
 $("btn-revisar").onclick = () => {
   const escrito = normalizar($("tipeo-input").value);
@@ -313,11 +376,11 @@ $("btn-revisar").onclick = () => {
       progreso.completados.push(nivelActual);
     }
     guardar();
+    cerrarPopup($("popup-tipeo"));
     leo("feliz", nivelActual === 0
       ? "¡Eso! Tutorial completo. Ya sabes cómo va esto. Ahora sí, al Puerto: toca Siguiente nivel."
       : "¿Ves? Sí podías. +" + ganadas + " fichas" +
         (cafes === 0 ? ", y sin café. Así me gusta." : "."));
-    $("tipeo-resultado").textContent = "✅ Nivel completo. +" + ganadas + " fichas";
     $("btn-siguiente").hidden = false;
     pintarCasa();
     dibujar();
@@ -325,6 +388,23 @@ $("btn-revisar").onclick = () => {
     leo("pensando", "Casi. Revisa etiqueta por etiqueta, alguna quedó distinta.");
     $("tipeo-resultado").textContent = "Todavía no. Compara con la meta, línea por línea.";
   }
+};
+
+// ---------- Entrevista: se desbloquea al llegar al Taller (nivel 19) ----------
+function entrevistaDesbloqueada() {
+  return progreso.completados.includes(18) || nivelActual >= 19;
+}
+
+function pintarEntrevista() {
+  const btn = $("btn-entrevista");
+  const libre = entrevistaDesbloqueada();
+  btn.disabled = !libre;
+  btn.textContent = libre ? "🎤 Entrevista" : "🔒 🎤 Entrevista";
+}
+
+$("btn-entrevista").onclick = () => {
+  leo("normal", "Siéntate derecho. La entrevista viene en camino, estoy preparando las preguntas.");
+  document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 };
 
 // ---------- Mapa y casa ----------
