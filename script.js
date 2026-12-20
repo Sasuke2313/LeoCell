@@ -8,18 +8,26 @@ const NIVELES = {
   0: {
     semana: "Tutorial",
     nombre: "Nivel 0 · Así se juega",
-    frase: "Partida de práctica, 8 cartas como en el juego de verdad. Abajo están repartidas en 4 columnas y solo puedes tocar la de arriba de cada columna. La que va primero es <body>, búscala y tócala.",
+    frase: "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas.",
+    intro: [
+      "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
+      "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
+      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
+      "Arriba a la derecha están los ases, las 4 casillas con A. Ahí suben las cartas en orden, una en cada casilla, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Y más abajo, donde dice «Tu página se va armando», vas a ver cómo nace tu página carta por carta, y abajito se ve ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Último café y a jugar.",
+      "Listo, a jugar. La primera carta es <body>, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
+    ],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "Subió a la primera casilla de los ases. Son 4 fundaciones, como los 4 palos, y las cartas van cayendo una en cada una. Sigue <h1>, el título grande.",
-      "Esa cayó en la segunda fundación. Ahora va el texto del título: Hola.",
-      "Tercera fundación. Todo lo que abre, cierra: toca </h1> para cerrar el título.",
-      "Cuarta fundación, ya se llenaron los 4 palos una vez. Sigue <p>, un párrafo. Si tocas una que no va, se guarda en una celda libre.",
-      "Segunda vuelta: esa cayó encima de la primera fundación. Va el texto del párrafo: Soy Leo.",
+      "¿Viste? Subió solita a la primera casilla de los ases. Así van cayendo, una en cada casilla. Sigue <h1>, el título grande. Búscalo y tócalo.",
+      "Esa cayó en la segunda casilla. Ahora va lo que dice el título: Hola.",
+      "Tercera casilla. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1> y cerramos el título.",
+      "Cuarta casilla, ya se llenaron los 4 ases una vez. Sigue <p>, un párrafo. Y ojo: si tocas una carta que no va, no pasa nada malo, se guarda en una celda libre.",
+      "Segunda vuelta, esa cayó encima de la primera casilla. Ahora el texto del párrafo: Soy Leo. Ese soy yo.",
       "Bien. Cierra el párrafo con </p>.",
-      "Y la última cierra todo: </body>. Tócala.",
-      "Ya sabes jugar: solo tocas la carta de arriba de cada columna, la que va sube a los ases en orden, la que no va se guarda en libres, y si te atoras, pídeme un café. El Nivel 1 es igual, nomás con más cartas. Ahora tipéalo tú."
+      "Y la última cierra todo lo que abrimos: </body>. Tócala.",
+      "¿Viste? Ya sabes jugar. Abajo quedó tu página armada y se ve el título y el párrafo. Ahora tipéala tú, sin copiar, y ya es tuya. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
   1: {
@@ -83,7 +91,7 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
 
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
-    puestas = 0, cafes = 0, guia = null;
+    puestas = 0, cafes = 0, guia = null, intro = null, introPaso = 0;
 
 // Leo cambia de gesto. El serio es leo-oficial.png, no leo-normal.png
 function leo(gesto, texto) {
@@ -92,7 +100,6 @@ function leo(gesto, texto) {
   if (texto) frase.textContent = texto;
 }
 
-// Reparto estilo FreeCell: columnas que se destapan en orden jugable
 function repartir(cartas, semilla) {
   const cols = [[], [], [], []];
   const copia = [...cartas].reverse();
@@ -110,6 +117,8 @@ function cargarNivel(n) {
   nivelActual = n;
   orden = datos.orden;
   guia = datos.guia || null;
+  intro = datos.intro || null;
+  introPaso = 0;
   columnas = repartir(orden, n);
   libres = [null, null, null, null];
   puestas = 0;
@@ -120,7 +129,9 @@ function cargarNivel(n) {
   $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 36";
   $("tipeo").hidden = true;
   $("btn-siguiente").hidden = true;
-  leo("normal", datos.frase);
+  // En el tutorial Leo entra feliz y platicando
+  if (intro) leo("feliz", intro[0]);
+  else leo("normal", datos.frase);
   dibujar();
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
@@ -156,7 +167,6 @@ function dibujar() {
     zonaLibres.append(el);
   });
 
-  // Fundaciones: las cartas puestas suben aquí, repartidas en las 4
   zonaFundaciones.innerHTML = "";
   for (let i = 0; i < 4; i++) {
     const el = document.createElement("div");
@@ -196,7 +206,16 @@ function colocar() {
   dibujar();
 }
 
+// Mientras Leo platica la intro, las cartas esperan
+function enIntro() {
+  return intro && introPaso < intro.length - 1;
+}
+
 function tocarColumna(i) {
+  if (enIntro()) {
+    leo("feliz", "Espérame tantito, déjame terminar de contarte. Pícale al café.");
+    return;
+  }
   const carta = columnas[i][columnas[i].length - 1];
   if (carta === orden[puestas]) {
     columnas[i].pop();
@@ -206,7 +225,7 @@ function tocarColumna(i) {
     if (hueco >= 0) {
       libres[hueco] = columnas[i].pop();
       leo("normal", guia
-        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. Tócala cuando le toque. Primero va " + orden[puestas]
+        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera. Primero va " + orden[puestas]
         : "Guardada en celda libre. Piensa, no hay prisa.");
       dibujar();
     } else {
@@ -216,6 +235,7 @@ function tocarColumna(i) {
 }
 
 function tocarLibre(i) {
+  if (enIntro()) return;
   if (libres[i] === orden[puestas]) {
     libres[i] = null;
     colocar();
@@ -224,11 +244,16 @@ function tocarLibre(i) {
   }
 }
 
-// El café: la pista
+// El café: en la intro avanza la plática, ya jugando es la pista
 $("cafe").onclick = () => {
+  if (enIntro()) {
+    introPaso++;
+    leo(introPaso === intro.length - 1 ? "normal" : "feliz", intro[introPaso]);
+    return;
+  }
   if (puestas >= orden.length) return;
   cafes++;
-  leo("pista", "☕ Ahí está tu café. La que sigue es " + orden[puestas] + ", búscala en la mesa.");
+  leo("pista", "☕ Ahí está tu café. La que sigue es " + orden[puestas] + ", búscala en la mesa, te la marqué.");
   document.querySelectorAll(".carta").forEach(el => {
     if (el.textContent.includes(orden[puestas])) el.classList.add("pista");
   });
@@ -258,7 +283,7 @@ $("btn-revisar").onclick = () => {
     }
     guardar();
     leo("feliz", nivelActual === 0
-      ? "Tutorial completo. Ahora sí, al Puerto. Toca Siguiente nivel."
+      ? "¡Eso! Tutorial completo. Ya sabes cómo va esto. Ahora sí, al Puerto: toca Siguiente nivel."
       : "¿Ves? Sí podías. +" + ganadas + " fichas" +
         (cafes === 0 ? ", y sin café. Así me gusta." : "."));
     $("tipeo-resultado").textContent = "✅ Nivel completo. +" + ganadas + " fichas";
@@ -306,7 +331,6 @@ $("btn-reiniciar").onclick = () => cargarNivel(nivelActual);
 $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
 $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
-// El tutorial siempre accesible, no solo la primera vez
 $("btn-tutorial").onclick = () => cargarNivel(0);
 $("btn-historia").onclick = () => {
   const siguiente = [0,1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
@@ -320,11 +344,10 @@ $("btn-partida-dia").onclick = () => {
   cargarNivel(1 + (semilla % 6));
 };
 
-// ---------- Arranque: si nunca ha jugado, el tutorial ----------
+// ---------- Arranque ----------
 pintarCasa();
 cargarNivel(progreso.completados.length ? 1 : 0);
 
-// Service worker: el modo offline
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
