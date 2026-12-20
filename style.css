@@ -177,11 +177,11 @@ button:disabled{opacity:.4;cursor:default}
   font-size:13px;
   background:rgba(0,0,0,.25);
 }
-/* Las de los ases: borde dorado y la A grande */
+/* Las de los ases: cada una con el color de su palo */
 .casilla.fundacion{
   border:2px solid var(--dorado);
   color:var(--dorado);
-  font-size:30px;font-weight:800;
+  font-size:24px;font-weight:800;
   background:rgba(0,0,0,.35);
 }
 
@@ -212,6 +212,22 @@ button:disabled{opacity:.4;cursor:default}
 .carta.tapada{opacity:.45;cursor:default}
 .carta.pista{outline:4px solid var(--dorado)}
 .carta.puesta{outline:4px solid var(--verde-leo)}
+
+/* Los 4 palos: cada casilla de ases tiene su color */
+.carta.palo-0{color:var(--marino);border-top:8px solid var(--marino)}
+.carta.palo-1{color:var(--rojo);border-top:8px solid var(--rojo)}
+.carta.palo-2{color:var(--verde-leo);border-top:8px solid var(--verde-leo)}
+.carta.palo-3{color:#b45309;border-top:8px solid var(--dorado)}
+.carta small{font-weight:800;font-size:12px}
+.carta.palo-0 small{color:var(--marino)}
+.carta.palo-1 small{color:var(--rojo)}
+.carta.palo-2 small{color:var(--verde-leo)}
+.carta.palo-3 small{color:#b45309}
+
+.casilla.fundacion.palo-0{border-color:#5b8def;color:#5b8def}
+.casilla.fundacion.palo-1{border-color:#ff6b81;color:#ff6b81}
+.casilla.fundacion.palo-2{border-color:#4ade80;color:#4ade80}
+.casilla.fundacion.palo-3{border-color:var(--dorado);color:var(--dorado)}
 
 #controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
 #btn-siguiente{background:var(--rojo);color:var(--blanco)}
@@ -301,7 +317,7 @@ dialog[open]{animation:sube .22s ease-out}
 /* ===== Celular chico ===== */
 @media (max-width:420px){
   .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
-  .casilla.fundacion{font-size:24px}
+  .casilla.fundacion{font-size:20px}
   #arriba .celda,#arriba .casilla{height:72px}
   #leo-img{width:84px}
   #encabezado h1{font-size:32px}
