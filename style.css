@@ -1,5 +1,5 @@
 /* ===== LeoCell · style.css =====
-   La foto de fondo se ve completa, sin recorte.
+   El fondo cubre la pantalla completa, lap o cel.
    Leo siempre de blanco. */
 
 :root{
@@ -20,10 +20,17 @@ body{
   margin:0;
   padding:16px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:#062a5e url("img/fondo-puerto.jpeg") center top/contain no-repeat fixed;
   color:var(--blanco);
   text-align:center;
   text-shadow:0 2px 8px rgba(0,0,0,.7);
+}
+/* Fondo fijo del tamaño exacto de la pantalla */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:url("img/fondo-puerto.jpeg") center/cover no-repeat;
 }
 
 main{max-width:640px;margin:0 auto}
