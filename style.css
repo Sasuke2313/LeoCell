@@ -131,8 +131,18 @@ button:disabled{opacity:.4;cursor:default}
 .niveles button{
   width:44px;height:44px;padding:0;border-radius:12px;
   background:rgba(255,255,255,.92);color:var(--marino);font-size:17px;
+  position:relative;
 }
 .niveles button.completado{background:var(--verde-leo);color:var(--blanco)}
+/* La palomita del nivel ya pasado */
+.niveles button.completado::after{
+  content:"✓";
+  position:absolute;top:-6px;right:-6px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--blanco);color:var(--verde-leo);
+  font-size:12px;font-weight:800;line-height:18px;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
 .niveles button.actual{outline:3px solid var(--dorado)}
 .niveles button.bloqueado{opacity:.35}
 
@@ -232,7 +242,21 @@ button:disabled{opacity:.4;cursor:default}
 #controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
 #btn-siguiente{background:var(--rojo);color:var(--blanco)}
 
-footer{opacity:.9;font-size:14px;margin:26px 0 8px}
+/* El footer, en su cajita como la de estructura */
+footer{margin:26px 0 8px}
+#footer-caja{
+  max-width:640px;margin:0 auto;
+  background:rgba(10,31,68,.82);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:14px;padding:8px 14px;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  flex-wrap:wrap;
+  text-shadow:none;font-size:14px;
+}
+#footer-label{
+  font-size:12px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;color:var(--dorado);
+}
 
 /* ===== Botón flotante y popups ===== */
 #btn-pagina{
@@ -314,6 +338,29 @@ dialog[open]{animation:sube .22s ease-out}
 #btn-revisar{background:var(--verde-leo);color:var(--blanco)}
 #tipeo-resultado{font-weight:700}
 
+/* Mesa Libre: la consola, oscura como terminal */
+#consola{
+  background:var(--marino);color:var(--blanco);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:20px;padding:16px;
+  text-align:left;text-shadow:none;
+  max-height:88dvh;overflow:auto;
+}
+#consola-aviso{margin:8px 0 0;opacity:.9;font-size:14px}
+#consola-input{
+  width:100%;margin:10px 0;padding:12px;
+  background:#0d1117;color:#4ade80;
+  border:2px solid rgba(255,255,255,.25);border-radius:12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;
+  line-height:1.5;resize:vertical;
+}
+#consola-vista{
+  width:100%;height:320px;margin:10px 0;
+  background:var(--blanco);border:0;border-radius:12px;
+}
+#consola-controles{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
+#btn-consola-ver{background:var(--verde-leo);color:var(--blanco)}
+
 /* ===== Celular chico ===== */
 @media (max-width:420px){
   .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
@@ -325,5 +372,5 @@ dialog[open]{animation:sube .22s ease-out}
   #estructura{font-size:11px}
   /* En celular el popup es hoja pegada abajo */
   dialog{width:100vw;max-width:100vw;margin:auto auto 0}
-  #popup-pagina,#tipeo{border-radius:20px 20px 0 0}
+  #popup-pagina,#tipeo,#consola{border-radius:20px 20px 0 0}
 }
