@@ -1,5 +1,5 @@
 /* ===== LeoCell · style.css =====
-   Tapete azul marino, cartas blancas, toques rojos.
+   La foto de fondo se ve tal cual, sin velo azul.
    Leo siempre de blanco. */
 
 :root{
@@ -20,11 +20,10 @@ body{
   margin:0;
   padding:16px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:
-    linear-gradient(rgba(10,31,68,.93),rgba(10,31,68,.97)),
-    url("img/fondo-puerto.jpeg") center/cover fixed;
+  background:url("img/fondo-puerto.jpeg") center/cover fixed;
   color:var(--blanco);
   text-align:center;
+  text-shadow:0 2px 8px rgba(0,0,0,.7);
 }
 
 main{max-width:640px;margin:0 auto}
@@ -32,14 +31,14 @@ main{max-width:640px;margin:0 auto}
 /* ===== Encabezado ===== */
 #encabezado h1{margin:6px 0 2px;font-size:40px;letter-spacing:1px}
 #logo{height:46px;width:46px;vertical-align:-10px;border-radius:12px}
-#subtitulo{margin:0;opacity:.85}
+#subtitulo{margin:0;opacity:.9}
 #marcador{
   display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
   margin:14px 0 4px;font-weight:700;
 }
 #marcador span{
-  background:var(--marino-claro);
-  border:2px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.45);
+  border:2px solid rgba(255,255,255,.35);
   border-radius:999px;padding:6px 14px;
 }
 
@@ -49,6 +48,7 @@ button{
   border:0;border-radius:999px;
   padding:10px 18px;
   background:var(--blanco);color:var(--marino);
+  text-shadow:none;
 }
 button:active{transform:scale(.97)}
 button:disabled{opacity:.4;cursor:default}
@@ -56,31 +56,30 @@ button:disabled{opacity:.4;cursor:default}
 /* ===== Mapa de semanas ===== */
 #mapa h2,#juego h2{margin:22px 0 4px}
 #casa{
-  background:var(--marino-claro);
-  border:2px dashed rgba(255,255,255,.35);
+  background:rgba(0,0,0,.45);
+  border:2px dashed rgba(255,255,255,.45);
   border-radius:16px;padding:10px;margin:14px 0;
 }
 #casa-dibujo{font-size:44px;margin:4px 0}
-#casa-texto{margin:0;opacity:.85}
+#casa-texto{margin:0;opacity:.9}
 
 #semanas{padding:0;margin:0;text-align:left}
 .semana{
   color:var(--blanco);
   border-radius:14px;margin:8px 0;
   border-left:6px solid var(--rojo);
-  background-color:var(--marino-claro);
   background-size:cover;
   background-position:right center;
   overflow:hidden;
   box-shadow:0 3px 10px rgba(0,0,0,.35);
 }
-/* La foto solo se asoma a la derecha, el texto va sobre azul sólido */
-.semana[data-mundo="1"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-puerto.jpeg")}
-.semana[data-mundo="2"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-cafeteria.jpeg")}
-.semana[data-mundo="3"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-carro.jpeg")}
-.semana[data-mundo="4"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-taller.jpeg")}
-.semana[data-mundo="5"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-domino.jpeg")}
-.semana[data-mundo="6"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-consulado.jpeg")}
+/* Solo una sombra negra a la izquierda para leer, la foto se ve */
+.semana[data-mundo="1"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-puerto.jpeg")}
+.semana[data-mundo="2"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-cafeteria.jpeg")}
+.semana[data-mundo="3"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-carro.jpeg")}
+.semana[data-mundo="4"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-taller.jpeg")}
+.semana[data-mundo="5"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-domino.jpeg")}
+.semana[data-mundo="6"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-consulado.jpeg")}
 
 .semana summary{
   cursor:pointer;list-style:none;
@@ -91,7 +90,7 @@ button:disabled{opacity:.4;cursor:default}
 .semana summary strong{font-size:16px;white-space:nowrap}
 .semana summary strong::after{content:" ▾";color:var(--dorado)}
 .semana[open] summary strong::after{content:" ▴"}
-.semana summary span{opacity:.75;font-size:13px}
+.semana summary span{opacity:.85;font-size:13px}
 .semana .niveles{padding:2px 14px 14px}
 
 .niveles{display:flex;gap:8px;flex-wrap:wrap}
@@ -107,9 +106,9 @@ button:disabled{opacity:.4;cursor:default}
 #btn-historia{background:var(--rojo);color:var(--blanco)}
 
 /* ===== La mesa ===== */
-#nombre-nivel{margin:0;opacity:.85}
+#nombre-nivel{margin:0;opacity:.9}
 #juego h3{margin:20px 0 6px}
-.ayuda{margin:0 0 8px;opacity:.75;font-size:14px}
+.ayuda{margin:0 0 8px;opacity:.9;font-size:14px}
 
 /* Leo y su globo */
 #leo{
@@ -121,6 +120,7 @@ button:disabled{opacity:.4;cursor:default}
   background:var(--blanco);color:var(--texto);
   border-radius:16px;padding:12px 14px;flex:1;
   box-shadow:0 4px 14px rgba(0,0,0,.35);
+  text-shadow:none;
 }
 #frase{margin:0 0 10px;line-height:1.45}
 #cafe{background:var(--cafe);color:var(--blanco)}
@@ -134,18 +134,18 @@ button:disabled{opacity:.4;cursor:default}
 
 .celda,.casilla{
   width:74px;height:104px;
-  border:2px dashed rgba(255,255,255,.55);
+  border:2px dashed rgba(255,255,255,.7);
   border-radius:10px;
   display:flex;align-items:center;justify-content:center;
-  font-size:13px;opacity:.8;
+  font-size:13px;
+  background:rgba(0,0,0,.25);
 }
 /* Las de los ases: borde dorado y la A grande */
 .casilla.fundacion{
   border:2px solid var(--dorado);
   color:var(--dorado);
   font-size:30px;font-weight:800;
-  background:rgba(250,204,21,.08);
-  opacity:1;
+  background:rgba(0,0,0,.35);
 }
 
 /* Libres y ases en la misma línea */
@@ -156,7 +156,7 @@ button:disabled{opacity:.4;cursor:default}
 .grupo{flex:1}
 .grupo-nombre{
   margin:0 0 6px;font-size:13px;font-weight:700;
-  letter-spacing:2px;text-transform:uppercase;opacity:.8;
+  letter-spacing:2px;text-transform:uppercase;opacity:.95;
   text-align:left;
 }
 .grupo:last-child .grupo-nombre{text-align:right}
@@ -175,6 +175,7 @@ button:disabled{opacity:.4;cursor:default}
   font-size:13px;font-weight:700;
   box-shadow:0 3px 8px rgba(0,0,0,.4);
   word-break:break-all;text-align:center;
+  text-shadow:none;
 }
 .carta small{color:#666;font-family:system-ui;font-weight:400}
 .carta.tapada{opacity:.45;cursor:default}
@@ -188,11 +189,13 @@ button:disabled{opacity:.4;cursor:default}
   padding:14px;border-radius:12px;
   font-family:ui-monospace,Menlo,Consolas,monospace;
   white-space:pre-wrap;min-height:64px;overflow-x:auto;
+  text-shadow:none;
 }
 #vista{
   background:var(--blanco);color:var(--texto);
   max-width:540px;margin:10px auto;padding:14px;
   border-radius:12px;text-align:left;min-height:40px;
+  text-shadow:none;
 }
 #vista:empty{display:none}
 
@@ -201,6 +204,7 @@ button:disabled{opacity:.4;cursor:default}
   background:var(--crema);color:var(--texto);
   border-radius:16px;padding:16px;margin:18px auto;
   max-width:540px;text-align:left;
+  text-shadow:none;
 }
 #tipeo h3{margin-top:0}
 #tipeo-meta{
@@ -218,9 +222,8 @@ button:disabled{opacity:.4;cursor:default}
 
 #controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
 #btn-siguiente{background:var(--rojo);color:var(--blanco)}
-#carro{font-size:30px;margin:8px 0}
 
-footer{opacity:.7;font-size:14px;margin:26px 0 8px}
+footer{opacity:.9;font-size:14px;margin:26px 0 8px}
 
 /* ===== Celular chico ===== */
 @media (max-width:420px){
