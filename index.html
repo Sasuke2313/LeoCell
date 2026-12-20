@@ -22,6 +22,7 @@
     <button id="btn-historia">▶ Historia</button>
     <button id="btn-mesa-libre">🃏 Mesa Libre</button>
     <button id="btn-partida-dia">📅 Partida del Día</button>
+    <button id="btn-entrevista" disabled title="Se desbloquea en la Semana 4 · El Taller del Arquitecto">🔒 🎤 Entrevista</button>
   </p>
   <p id="estructura-caja">
     <span id="estructura-label">Estructura</span>
@@ -60,20 +61,6 @@
 
     <h3>La mesa</h3>
     <div id="mesa" class="fila"></div>
-
-    <h3>Tu página se va armando</h3>
-    <pre id="pagina">&lt;!-- aquí nace tu página --&gt;</pre>
-    <div id="vista" aria-label="Vista previa de tu página"></div>
-
-    <!-- FASE DE TIPEO -->
-    <div id="tipeo" hidden>
-      <h3>Ahora tú, sin copiar</h3>
-      <p id="tipeo-meta"></p>
-      <label for="tipeo-input">Escribe el código:</label>
-      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-      <button id="btn-revisar">Revisar</button>
-      <p id="tipeo-resultado"></p>
-    </div>
 
     <p id="controles">
       <button id="btn-deshacer">↩ Deshacer</button>
@@ -174,6 +161,38 @@
   <p>LeoCell · Se juega sin internet, tu progreso se guarda en este aparato.</p>
   <p>Hecho por Christian Lagunes</p>
 </footer>
+
+<!-- Botón flotante: tu página, siempre a la mano -->
+<button id="btn-pagina">&lt;/&gt; Mi página</button>
+
+<!-- POPUP: tu página se va armando -->
+<dialog id="popup-pagina" aria-label="Tu página se va armando">
+  <div class="popup-cabecera">
+    <h3>Tu página se va armando</h3>
+    <button class="popup-cerrar" data-cerrar="popup-pagina" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="popup-pestanas">
+    <button id="pestana-codigo" class="activa">Código</button>
+    <button id="pestana-vista">Vista</button>
+  </div>
+  <pre id="pagina">&lt;!-- aquí nace tu página --&gt;</pre>
+  <div id="vista" aria-label="Vista previa de tu página" hidden></div>
+</dialog>
+
+<!-- POPUP: fase de tipeo, sin copiar -->
+<dialog id="popup-tipeo" aria-label="Ahora tú, sin copiar">
+  <div id="tipeo">
+    <div class="popup-cabecera">
+      <h3>Ahora tú, sin copiar</h3>
+      <button class="popup-cerrar" data-cerrar="popup-tipeo" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="tipeo-meta"></p>
+    <label for="tipeo-input">Escribe el código:</label>
+    <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <button id="btn-revisar">Revisar</button>
+    <p id="tipeo-resultado"></p>
+  </div>
+</dialog>
 
 <script src="script.js"></script>
 </body>
