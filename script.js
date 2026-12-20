@@ -3,8 +3,20 @@
 
 "use strict";
 
-// ---------- Los niveles de la Semana 1 · El Puerto ----------
+// ---------- Los niveles ----------
 const NIVELES = {
+  0: {
+    semana: "Tutorial",
+    nombre: "Nivel 0 · Así se juega",
+    frase: "Antes de empezar, una partida de práctica. Abajo hay 3 cartas. La que va primero es <h1>, tócala y mira a dónde sube.",
+    orden: ["<h1>", "Hola", "</h1>"],
+    guia: [
+      null,
+      "¿Viste? Subió a las casillas de los ases, arriba a la derecha. Ahí van en orden. Ahora toca Hola, que es la que sigue.",
+      "Eso. Y si una carta todavía no va, al tocarla se guarda sola en una celda libre, arriba a la izquierda. Toca la última, </h1>.",
+      "Ya sabes jugar: la que va sube a los ases, la que no va se guarda en libres, y si te atoras, pídeme un café y te digo cuál sigue. Ahora tipéalo tú."
+    ]
+  },
   1: {
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 1 · La primera carta",
@@ -65,8 +77,8 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
       pagina = $("pagina"), vista = $("vista"), frase = $("frase"), leoImg = $("leo-img");
 
 // ---------- Estado de la partida ----------
-let nivelActual = 1, orden = [], columnas = [], libres = [],
-    puestas = 0, cafes = 0;
+let nivelActual = 0, orden = [], columnas = [], libres = [],
+    puestas = 0, cafes = 0, guia = null;
 
 // Leo cambia de gesto. El serio es leo-oficial.png, no leo-normal.png
 function leo(gesto, texto) {
@@ -78,7 +90,6 @@ function leo(gesto, texto) {
 // Reparto estilo FreeCell: columnas que se destapan en orden jugable
 function repartir(cartas, semilla) {
   const cols = [[], [], [], []];
-  // Se reparte de atrás para adelante para que siempre tenga solución
   const copia = [...cartas].reverse();
   copia.forEach((carta, i) => cols[(i + semilla) % 4].push(carta));
   return cols;
@@ -93,6 +104,7 @@ function cargarNivel(n) {
   }
   nivelActual = n;
   orden = datos.orden;
+  guia = datos.guia || null;
   columnas = repartir(orden, n);
   libres = [null, null, null, null];
   puestas = 0;
@@ -100,7 +112,7 @@ function cargarNivel(n) {
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
-  $("progreso").textContent = "Nivel " + n + " de 36";
+  $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 36";
   $("tipeo").hidden = true;
   $("btn-siguiente").hidden = true;
   leo("normal", datos.frase);
@@ -109,7 +121,6 @@ function cargarNivel(n) {
 }
 
 function dibujar() {
-  // Columnas de la mesa
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
@@ -126,7 +137,6 @@ function dibujar() {
     mesa.append(d);
   });
 
-  // Celdas libres
   zonaLibres.innerHTML = "";
   libres.forEach((carta, i) => {
     const el = document.createElement("div");
@@ -145,7 +155,6 @@ function dibujar() {
   zonaFundaciones.innerHTML = "";
   for (let i = 0; i < 4; i++) {
     const el = document.createElement("div");
-    // Última carta puesta que cayó en esta fundación
     let ultima = null, cuantas = 0;
     for (let k = 0; k < puestas; k++) {
       if (k % 4 === i) { ultima = orden[k]; cuantas++; }
@@ -161,7 +170,6 @@ function dibujar() {
     zonaFundaciones.append(el);
   }
 
-  // La página que se arma + vista previa
   const armado = orden.slice(0, puestas).join("\n");
   pagina.textContent = puestas ? armado : "<!-- aquí nace tu página -->";
   vista.innerHTML = puestas ? armado : "";
@@ -171,7 +179,10 @@ function dibujar() {
 
 function colocar() {
   puestas++;
-  if (puestas === orden.length) {
+  if (guia && guia[puestas]) {
+    leo(puestas === orden.length ? "feliz" : "normal", guia[puestas]);
+    if (puestas === orden.length) abrirTipeo();
+  } else if (puestas === orden.length) {
     leo("feliz", "Eso. Todas en su lugar. Ahora tipéalo tú, sin copiar, y es tuyo.");
     abrirTipeo();
   } else {
@@ -189,7 +200,9 @@ function tocarColumna(i) {
     const hueco = libres.indexOf(null);
     if (hueco >= 0) {
       libres[hueco] = columnas[i].pop();
-      leo("normal", "Guardada en celda libre. Piensa, no hay prisa.");
+      leo("normal", guia
+        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. Tócala cuando le toque. Primero va " + orden[puestas]
+        : "Guardada en celda libre. Piensa, no hay prisa.");
       dibujar();
     } else {
       leo("pensando", "Celdas llenas, cuarto down. Esa carta todavía no va, busca la que sigue.");
@@ -239,7 +252,9 @@ $("btn-revisar").onclick = () => {
       progreso.completados.push(nivelActual);
     }
     guardar();
-    leo("feliz", "¿Ves? Sí podías. +" + ganadas + " fichas" +
+    leo("feliz", nivelActual === 0
+      ? "Tutorial completo. Ahora sí, al Puerto. Toca Siguiente nivel."
+      : "¿Ves? Sí podías. +" + ganadas + " fichas" +
         (cafes === 0 ? ", y sin café. Así me gusta." : "."));
     $("tipeo-resultado").textContent = "✅ Nivel completo. +" + ganadas + " fichas";
     $("btn-siguiente").hidden = false;
@@ -263,7 +278,7 @@ function pintarMapa() {
 
 function pintarCasa() {
   const semanasHechas = Math.floor(
-    progreso.completados.filter(n => n <= 36).length / 6);
+    progreso.completados.filter(n => n >= 1 && n <= 36).length / 6);
   const etapas = [
     ["🏗️", "Cimientos por poner"],
     ["🧱", "Cimientos puestos"],
@@ -287,7 +302,7 @@ $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
 $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
 $("btn-historia").onclick = () => {
-  const siguiente = [1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
+  const siguiente = [0,1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
   cargarNivel(siguiente);
 };
 $("btn-mesa-libre").onclick = () =>
@@ -298,9 +313,9 @@ $("btn-partida-dia").onclick = () => {
   cargarNivel(1 + (semilla % 6));
 };
 
-// ---------- Arranque ----------
+// ---------- Arranque: si nunca ha jugado, el tutorial ----------
 pintarCasa();
-cargarNivel(1);
+cargarNivel(progreso.completados.length ? 1 : 0);
 
 // Service worker: el modo offline
 if ("serviceWorker" in navigator) {
