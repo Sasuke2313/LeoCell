@@ -3,28 +3,33 @@
 
 "use strict";
 
+// La estructura de siempre, como el esqueleto de la consulta
+const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
+
 // ---------- Los niveles ----------
 const NIVELES = {
   0: {
     semana: "Tutorial",
     nombre: "Nivel 0 · Así se juega",
-    frase: "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas.",
+    frase: "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell.",
     intro: [
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
       "Arriba a la derecha están los ases, las 4 casillas con A. Ahí suben las cartas en orden, una en cada casilla, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
-      "Y más abajo, donde dice «Tu página se va armando», vas a ver cómo nace tu página carta por carta, y abajito se ve ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Último café y a jugar.",
+      "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
+      "Y más abajo, donde dice «Tu página se va armando», vas a ver cómo nace tu página carta por carta, y abajito se ve ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
+      "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
       "Listo, a jugar. La primera carta es <body>, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
-    introGestos: ["feliz", "pista", "feliz", "feliz", "feliz", "normal"],
+    introGestos: ["feliz", "pensando", "pensando", "pensando", "pensando", "pensando", "pensando", "normal"],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
       "¿Viste? Subió solita a la primera casilla de los ases. Así van cayendo, una en cada casilla. Sigue <h1>, el título grande. Búscalo y tócalo.",
       "Esa cayó en la segunda casilla. Ahora va lo que dice el título: Hola.",
       "Tercera casilla. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1> y cerramos el título.",
-      "Cuarta casilla, ya se llenaron los 4 ases una vez. Sigue <p>, un párrafo. Y ojo: si tocas una carta que no va, no pasa nada malo, se guarda en una celda libre.",
+      "Cuarta casilla, ya se llenaron los 4 ases una vez. Sigue <p>, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
       "Segunda vuelta, esa cayó encima de la primera casilla. Ahora el texto del párrafo: Soy Leo. Ese soy yo.",
       "Bien. Cierra el párrafo con </p>.",
       "Y la última cierra todo lo que abrimos: </body>. Tócala.",
@@ -34,7 +39,7 @@ const NIVELES = {
   1: {
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 1 · La primera carta",
-    frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento. Toda página empieza con la misma carta.",
+    frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento. Toda página empieza con la misma carta, mira la estructura arriba de la mesa.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi página", "</title>",
             "</head>", "<body>", "<h1>", "Hola", "</h1>", "</body>", "</html>"]
   },
@@ -92,9 +97,9 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
 
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
-    puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0;
+    puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0,
+    historial = [];
 
-// Leo cambia de gesto. El serio es leo-oficial.png, no leo-normal.png
 function leo(gesto, texto) {
   const archivo = gesto === "normal" ? "oficial" : gesto;
   leoImg.src = "img/leo-" + archivo + ".png";
@@ -106,6 +111,11 @@ function repartir(cartas, semilla) {
   const copia = [...cartas].reverse();
   copia.forEach((carta, i) => cols[(i + semilla) % 4].push(carta));
   return cols;
+}
+
+// Antes de cada jugada guardamos la mesa, para poder deshacer
+function recordar() {
+  historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
 
 function cargarNivel(n) {
@@ -125,13 +135,14 @@ function cargarNivel(n) {
   libres = [null, null, null, null];
   puestas = 0;
   cafes = 0;
+  historial = [];
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
   $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 36";
+  $("estructura").textContent = ESTRUCTURA;
   $("tipeo").hidden = true;
   $("btn-siguiente").hidden = true;
-  // En el tutorial Leo entra feliz y platicando
   if (intro) leo(introGestos[0], intro[0]);
   else leo("normal", datos.frase);
   dibujar();
@@ -208,30 +219,31 @@ function colocar() {
   dibujar();
 }
 
-// Mientras Leo platica la intro, las cartas esperan
 function enIntro() {
   return intro && introPaso < intro.length - 1;
 }
 
 function tocarColumna(i) {
   if (enIntro()) {
-    leo("feliz", "Espérame tantito, déjame terminar de contarte. Pícale al café.");
+    leo("pensando", "Espérame tantito, déjame terminar de contarte. Pícale al café.");
     return;
   }
   const carta = columnas[i][columnas[i].length - 1];
   if (carta === orden[puestas]) {
+    recordar();
     columnas[i].pop();
     colocar();
   } else {
     const hueco = libres.indexOf(null);
     if (hueco >= 0) {
+      recordar();
       libres[hueco] = columnas[i].pop();
       leo("normal", guia
-        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera. Primero va " + orden[puestas]
+        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera, y si te arrepientes, Deshacer. Primero va " + orden[puestas]
         : "Guardada en celda libre. Piensa, no hay prisa.");
       dibujar();
     } else {
-      leo("pensando", "Celdas llenas, cuarto down. Esa carta todavía no va, busca la que sigue.");
+      leo("pensando", "Celdas llenas, cuarto down. Esa carta todavía no va, busca la que sigue, o deshaz una jugada.");
     }
   }
 }
@@ -239,6 +251,7 @@ function tocarColumna(i) {
 function tocarLibre(i) {
   if (enIntro()) return;
   if (libres[i] === orden[puestas]) {
+    recordar();
     libres[i] = null;
     colocar();
   } else {
@@ -246,7 +259,23 @@ function tocarLibre(i) {
   }
 }
 
-// El café: en la intro avanza la plática, ya jugando es la pista
+// Deshacer: regresa la mesa a como estaba antes de la última jugada
+$("btn-deshacer").onclick = () => {
+  if (enIntro()) return;
+  if (!historial.length) {
+    leo("pensando", "No hay nada que deshacer todavía. Mueve una carta primero.");
+    return;
+  }
+  const antes = JSON.parse(historial.pop());
+  columnas = antes.columnas;
+  libres = antes.libres;
+  puestas = antes.puestas;
+  $("tipeo").hidden = true;
+  $("btn-siguiente").hidden = true;
+  leo("pensando", "Listo, como si no hubiera pasado. La que sigue es " + orden[puestas] + ", piénsala con calma.");
+  dibujar();
+};
+
 $("cafe").onclick = () => {
   if (enIntro()) {
     introPaso++;
