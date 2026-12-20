@@ -17,7 +17,9 @@
   <p id="subtitulo">Aprende HTML estilo FreeCell, semana a semana</p>
   <p id="marcador">
     <button id="btn-tutorial">🎓 Tutorial</button>
-    <span id="fichas">🁢 0 fichas</span>
+    <button id="fichas" title="La tiendita de Leo">
+      <span id="fichas-saldo">🁢 0</span><span id="fichas-carrito">🛒</span>
+    </button>
     <span id="progreso">Tutorial</span>
     <button id="btn-historia">▶ Historia</button>
     <button id="btn-mesa-libre">🃏 Mesa Libre</button>
@@ -27,6 +29,12 @@
   <p id="estructura-caja">
     <span id="estructura-label">Estructura</span>
     <span id="estructura" aria-label="Estructura de una página"></span>
+  </p>
+  <p id="objetivo-caja" hidden>
+    <span id="objetivo-label">📅 Hoy</span>
+    <span id="objetivo-texto"></span>
+    <span id="objetivo-progreso"></span>
+    <span id="objetivo-racha"></span>
   </p>
 </header>
 
@@ -158,8 +166,10 @@
 </main>
 
 <footer>
-  <p>LeoCell · Se juega sin internet, tu progreso se guarda en este aparato.</p>
-  <p>Hecho por Christian Lagunes</p>
+  <p id="footer-caja">
+    <span id="footer-label">LeoCell</span>
+    <span id="footer-texto">Se juega sin internet, tu progreso se guarda en este aparato. Hecho por Christian Lagunes</span>
+  </p>
 </footer>
 
 <!-- Botón flotante: tu página, siempre a la mano -->
@@ -213,6 +223,27 @@
       <button id="btn-consola-ver">▶ Ver cómo quedó</button>
       <button id="btn-consola-plantilla">↺ Plantilla limpia</button>
     </p>
+  </div>
+</dialog>
+
+<!-- POPUP: La tiendita de Leo -->
+<dialog id="popup-tienda" aria-label="La tiendita de Leo">
+  <div id="tienda">
+    <div class="popup-cabecera">
+      <h3>🛒 La tiendita de Leo</h3>
+      <button class="popup-cerrar" data-cerrar="popup-tienda" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="tienda-saldo">🁢 0 fichas</p>
+    <p id="tienda-frase">Pásale, pásale. ¿Qué vas a llevar?</p>
+
+    <h4>🎴 Estilos de cartas</h4>
+    <div id="tienda-estilos" class="tienda-lista"></div>
+
+    <h4>♠ Palos</h4>
+    <div id="tienda-palos" class="tienda-lista"></div>
+
+    <h4>↺ Reintentos</h4>
+    <div id="tienda-reintentos" class="tienda-lista"></div>
   </div>
 </dialog>
 
