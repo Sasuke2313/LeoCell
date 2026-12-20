@@ -1,5 +1,5 @@
 /* ===== LeoCell · style.css =====
-   La foto de fondo se ve tal cual, sin velo azul.
+   La foto de fondo se ve completa, sin recorte.
    Leo siempre de blanco. */
 
 :root{
@@ -20,7 +20,7 @@ body{
   margin:0;
   padding:16px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:url("img/fondo-puerto.jpeg") center/cover fixed;
+  background:#062a5e url("img/fondo-puerto.jpeg") center top/contain no-repeat fixed;
   color:var(--blanco);
   text-align:center;
   text-shadow:0 2px 8px rgba(0,0,0,.7);
@@ -115,7 +115,14 @@ button:disabled{opacity:.4;cursor:default}
   display:flex;align-items:flex-end;gap:12px;
   max-width:540px;margin:16px auto;text-align:left;
 }
-#leo-img{width:110px;flex:0 0 auto}
+/* Leo trae fondo blanco pintado: se presenta como calcomanía.
+   Cuando subas el PNG transparente, quita border y box-shadow. */
+#leo-img{
+  width:110px;flex:0 0 auto;
+  border-radius:16px;
+  border:3px solid var(--blanco);
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+}
 #leo-globo{
   background:var(--blanco);color:var(--texto);
   border-radius:16px;padding:12px 14px;flex:1;
