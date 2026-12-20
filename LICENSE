@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Sasuke2313
+Copyright (c) 2026 Chris LC
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +19,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+NOTA SOBRE LEO
+
+Esta licencia MIT cubre únicamente el código de LeoCell
+(index.html, style.css, script.js, sw.js y manifest.json).
+
+El personaje Leo, sus imágenes en la carpeta img/, el nombre
+LeoCell y los textos de Leo NO están cubiertos por esta licencia.
+Son © 2026 Chris LC, todos los derechos reservados, y no se
+pueden usar, copiar, modificar ni distribuir sin permiso por
+escrito.
