@@ -16,23 +16,23 @@ const NIVELES = {
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, las 4 casillas con A. Ahí suben las cartas en orden, una en cada casilla, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color: azul, rojo, verde y dorado. Ahí suben las cartas, cada carta a la casilla de su color, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
       "Y abajo a la derecha está el botón «</> Mi página». Pícalo cuando quieras y sale tu página armándose carta por carta, en código y ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
-      "Listo, a jugar. La primera carta es <body>, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
+      "Listo, a jugar. La primera carta es <body>, azul, de las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
     introGestos: ["feliz", "pensando", "pensando", "pensando", "pensando", "pensando", "pensando", "normal"],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió solita a la primera casilla de los ases. Así van cayendo, una en cada casilla. Sigue <h1>, el título grande. Búscalo y tócalo.",
-      "Esa cayó en la segunda casilla. Ahora va lo que dice el título: Hola.",
-      "Tercera casilla. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1> y cerramos el título.",
-      "Cuarta casilla, ya se llenaron los 4 ases una vez. Sigue <p>, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
-      "Segunda vuelta, esa cayó encima de la primera casilla. Ahora el texto del párrafo: Soy Leo. Ese soy yo.",
-      "Bien. Cierra el párrafo con </p>.",
-      "Y la última cierra todo lo que abrimos: </body>. Tócala.",
+      "¿Viste? Subió solita a la A1, la azul. Así van cayendo, cada carta a su color. Sigue <h1>, roja, el título grande. Búscalo y tócalo.",
+      "Esa cayó en la A2, la roja. Ahora va lo que dice el título: Hola, verde, de las A3.",
+      "A3, la verde. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1>, la dorada, y cerramos el título.",
+      "A4, la dorada, ya se llenaron los 4 ases una vez. Sigue <p>, azul otra vez, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
+      "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, roja. Ese soy yo.",
+      "Bien. Cierra el párrafo con </p>, la verde.",
+      "Y la última, dorada, cierra todo lo que abrimos: </body>. Tócala.",
       "¿Viste? Ya sabes jugar. Pica «</> Mi página» y ahí quedó armada, con su título y su párrafo. Ahora tipéala tú, sin copiar, y ya es tuya. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
@@ -149,6 +149,12 @@ function cargarNivel(n) {
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
 
+// Cada carta pertenece a un palo según su lugar en el orden: A1, A2, A3, A4
+const PALOS = ["♠ A1", "♥ A2", "♣ A3", "♦ A4"];
+function paloDe(carta) {
+  return orden.indexOf(carta) % 4;
+}
+
 function dibujar() {
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
@@ -157,8 +163,8 @@ function dibujar() {
     col.forEach((carta, j) => {
       const esTope = j === col.length - 1;
       const el = document.createElement("div");
-      el.className = "carta" + (esTope ? "" : " tapada");
-      el.innerHTML = "<small>" + (esTope ? "♥" : "·") + "</small>";
+      el.className = "carta palo-" + paloDe(carta) + (esTope ? "" : " tapada");
+      el.innerHTML = "<small>" + (esTope ? PALOS[paloDe(carta)] : "·") + "</small>";
       el.append(document.createTextNode(carta));
       if (esTope) el.onclick = () => tocarColumna(i);
       d.append(el);
@@ -170,8 +176,9 @@ function dibujar() {
   libres.forEach((carta, i) => {
     const el = document.createElement("div");
     if (carta) {
-      el.className = "carta";
-      el.textContent = carta;
+      el.className = "carta palo-" + paloDe(carta);
+      el.innerHTML = "<small>" + PALOS[paloDe(carta)] + "</small>";
+      el.append(document.createTextNode(carta));
       el.onclick = () => tocarLibre(i);
     } else {
       el.className = "celda";
@@ -188,12 +195,12 @@ function dibujar() {
       if (k % 4 === i) { ultima = orden[k]; cuantas++; }
     }
     if (ultima) {
-      el.className = "carta puesta";
-      el.innerHTML = "<small>A · " + cuantas + "</small>";
+      el.className = "carta puesta palo-" + i;
+      el.innerHTML = "<small>" + PALOS[i] + " · " + cuantas + "</small>";
       el.append(document.createTextNode(ultima));
     } else {
-      el.className = "casilla fundacion";
-      el.textContent = "A";
+      el.className = "casilla fundacion palo-" + i;
+      el.textContent = "A" + (i + 1);
     }
     zonaFundaciones.append(el);
   }
