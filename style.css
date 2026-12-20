@@ -1,7 +1,3 @@
-/* ===== LeoCell · style.css =====
-   El fondo se estira al tamaño exacto de la pantalla,
-   se ve completo, sin recorte. Leo siempre de blanco. */
-
 :root{
   --marino:#0a1f44;
   --marino-claro:#123064;
@@ -31,6 +27,12 @@ body::before{
   inset:0;
   z-index:-1;
   background:url("img/fondo-puerto.jpeg") center/100% 100% no-repeat;
+}
+/* En pantalla ancha, la versión horizontal */
+@media (min-width:700px){
+  body::before{
+    background-image:url("img/fondo-puerto-ancho.jpeg");
+  }
 }
 
 main{max-width:640px;margin:0 auto}
