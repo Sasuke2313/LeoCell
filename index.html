@@ -23,6 +23,60 @@
 
 <main>
 
+  <!-- LA MESA DE JUEGO -->
+  <section id="juego" aria-label="Mesa de juego">
+    <h2 id="titulo-nivel">Semana 1 · El Puerto</h2>
+    <p id="nombre-nivel">Nivel 1 · La primera carta</p>
+
+    <div id="leo">
+      <img id="leo-img" src="img/leo-oficial.png" alt="Leo, el camaleón de blanco que te enseña">
+      <div id="leo-globo">
+        <p id="frase">Siéntate. Esto es como el FreeCell: cada carta tiene su momento.</p>
+        <button id="cafe">☕ Organízame un café</button>
+      </div>
+    </div>
+
+    <div id="arriba">
+      <div class="grupo">
+        <p class="grupo-nombre">Libres</p>
+        <div id="libres" class="fila"></div>
+      </div>
+      <div class="grupo">
+        <p class="grupo-nombre">Ases</p>
+        <div id="fundaciones" class="fila">
+          <div class="casilla fundacion" data-fundacion="0">A</div>
+          <div class="casilla fundacion" data-fundacion="1">A</div>
+          <div class="casilla fundacion" data-fundacion="2">A</div>
+          <div class="casilla fundacion" data-fundacion="3">A</div>
+        </div>
+      </div>
+    </div>
+    <p class="ayuda">Libres: guarda la que aún no va. Ases: suben en orden, primero la que abre.</p>
+
+    <h3>La mesa</h3>
+    <div id="mesa" class="fila"></div>
+
+    <h3>Tu página se va armando</h3>
+    <pre id="pagina">&lt;!-- aquí nace tu página --&gt;</pre>
+    <div id="vista" aria-label="Vista previa de tu página"></div>
+
+    <!-- FASE DE TIPEO -->
+    <div id="tipeo" hidden>
+      <h3>Ahora tú, sin copiar</h3>
+      <p id="tipeo-meta"></p>
+      <label for="tipeo-input">Escribe el código:</label>
+      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <button id="btn-revisar">Revisar</button>
+      <p id="tipeo-resultado"></p>
+    </div>
+
+    <p id="controles">
+      <button id="btn-reiniciar">↺ Reiniciar nivel</button>
+      <button id="btn-siguiente" hidden>Siguiente nivel →</button>
+      <button id="btn-mapa">🗺 Volver al mapa</button>
+    </p>
+  </section>
+
   <!-- MAPA DE SEMANAS -->
   <section id="mapa" aria-label="Mapa de semanas">
     <h2>Tu viaje</h2>
@@ -111,62 +165,6 @@
       <button id="btn-mesa-libre">🃏 Mesa Libre</button>
       <button id="btn-partida-dia">📅 Partida del Día</button>
     </p>
-  </section>
-
-  <!-- LA MESA DE JUEGO -->
-  <section id="juego" aria-label="Mesa de juego">
-    <h2 id="titulo-nivel">Semana 1 · El Puerto</h2>
-    <p id="nombre-nivel">Nivel 1 · La primera carta</p>
-
-    <div id="leo">
-      <img id="leo-img" src="img/leo-oficial.png" alt="Leo, el camaleón de blanco que te enseña">
-      <div id="leo-globo">
-        <p id="frase">Siéntate. Esto es como el FreeCell: cada carta tiene su momento.</p>
-        <button id="cafe">☕ Organízame un café</button>
-      </div>
-    </div>
-
-    <div id="arriba">
-      <div class="grupo">
-        <p class="grupo-nombre">Libres</p>
-        <div id="libres" class="fila"></div>
-      </div>
-      <div class="grupo">
-        <p class="grupo-nombre">Ases</p>
-        <div id="fundaciones" class="fila">
-          <div class="casilla fundacion" data-fundacion="0">A</div>
-          <div class="casilla fundacion" data-fundacion="1">A</div>
-          <div class="casilla fundacion" data-fundacion="2">A</div>
-          <div class="casilla fundacion" data-fundacion="3">A</div>
-        </div>
-      </div>
-    </div>
-    <p class="ayuda">Libres: guarda la que aún no va. Ases: suben en orden, primero la que abre.</p>
-
-    <h3>La mesa</h3>
-    <div id="mesa" class="fila"></div>
-
-    <h3>Tu página se va armando</h3>
-    <pre id="pagina">&lt;!-- aquí nace tu página --&gt;</pre>
-    <div id="vista" aria-label="Vista previa de tu página"></div>
-
-    <!-- FASE DE TIPEO -->
-    <div id="tipeo" hidden>
-      <h3>Ahora tú, sin copiar</h3>
-      <p id="tipeo-meta"></p>
-      <label for="tipeo-input">Escribe el código:</label>
-      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-      <button id="btn-revisar">Revisar</button>
-      <p id="tipeo-resultado"></p>
-    </div>
-
-    <p id="controles">
-      <button id="btn-reiniciar">↺ Reiniciar nivel</button>
-      <button id="btn-siguiente" hidden>Siguiente nivel →</button>
-      <button id="btn-mapa">🗺 Volver al mapa</button>
-    </p>
-
-    <p id="carro" aria-hidden="true">🚗</p>
   </section>
 
 </main>
