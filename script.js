@@ -35,7 +35,7 @@ const NIVELES = {
     nombre: "Nivel 5 · Tu primera página completa",
     frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>",
-            "</head>", "<body>", "<h1>", "Veracruz", "</h1>", "<p>", "Aquí empieza todo",
+            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Aquí empieza todo",
             "</p>", "</body>", "</html>"]
   },
   6: {
@@ -61,16 +61,17 @@ function guardar() {
 
 // ---------- Referencias al HTML ----------
 const $ = id => document.getElementById(id);
-const mesa = $("mesa"), zonaLibres = $("libres"), pagina = $("pagina"),
-      vista = $("vista"), frase = $("frase"), leoImg = $("leo-img");
+const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundaciones"),
+      pagina = $("pagina"), vista = $("vista"), frase = $("frase"), leoImg = $("leo-img");
 
 // ---------- Estado de la partida ----------
 let nivelActual = 1, orden = [], columnas = [], libres = [],
     puestas = 0, cafes = 0;
 
-// Leo cambia de gesto
+// Leo cambia de gesto. El serio es leo-oficial.png, no leo-normal.png
 function leo(gesto, texto) {
-  leoImg.src = "img/leo-" + gesto + ".png";
+  const archivo = gesto === "normal" ? "oficial" : gesto;
+  leoImg.src = "img/leo-" + archivo + ".png";
   if (texto) frase.textContent = texto;
 }
 
@@ -139,6 +140,26 @@ function dibujar() {
     }
     zonaLibres.append(el);
   });
+
+  // Fundaciones: las cartas puestas suben aquí, repartidas en las 4
+  zonaFundaciones.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const el = document.createElement("div");
+    // Última carta puesta que cayó en esta fundación
+    let ultima = null, cuantas = 0;
+    for (let k = 0; k < puestas; k++) {
+      if (k % 4 === i) { ultima = orden[k]; cuantas++; }
+    }
+    if (ultima) {
+      el.className = "carta puesta";
+      el.innerHTML = "<small>A · " + cuantas + "</small>";
+      el.append(document.createTextNode(ultima));
+    } else {
+      el.className = "casilla fundacion";
+      el.textContent = "A";
+    }
+    zonaFundaciones.append(el);
+  }
 
   // La página que se arma + vista previa
   const armado = orden.slice(0, puestas).join("\n");
