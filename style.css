@@ -1,0 +1,179 @@
+/* ===== LeoCell · style.css =====
+   Tapete azul marino, cartas blancas, toques rojos.
+   Leo siempre de blanco. */
+
+:root{
+  --marino:#0a1f44;
+  --marino-claro:#123064;
+  --rojo:#c8102e;
+  --blanco:#ffffff;
+  --crema:#fff8ec;
+  --verde-leo:#3da35d;
+  --cafe:#7c2d12;
+  --dorado:#facc15;
+  --texto:#1c2430;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:16px;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--marino);
+  color:var(--blanco);
+  text-align:center;
+}
+
+main{max-width:640px;margin:0 auto}
+
+/* ===== Encabezado ===== */
+#encabezado h1{margin:6px 0 2px;font-size:40px;letter-spacing:1px}
+#subtitulo{margin:0;opacity:.85}
+#marcador{
+  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+  margin:14px 0 4px;font-weight:700;
+}
+#marcador span{
+  background:var(--marino-claro);
+  border:2px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:6px 14px;
+}
+
+/* ===== Botones en general ===== */
+button{
+  font:inherit;font-weight:700;cursor:pointer;
+  border:0;border-radius:999px;
+  padding:10px 18px;
+  background:var(--blanco);color:var(--marino);
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+
+/* ===== Mapa de semanas ===== */
+#mapa h2,#juego h2{margin:22px 0 4px}
+#casa{
+  background:var(--marino-claro);
+  border:2px dashed rgba(255,255,255,.35);
+  border-radius:16px;padding:10px;margin:14px 0;
+}
+#casa-dibujo{font-size:44px;margin:4px 0}
+#casa-texto{margin:0;opacity:.85}
+
+#semanas{list-style:none;padding:0;margin:0;text-align:left}
+.semana{
+  background:var(--crema);color:var(--texto);
+  border-radius:16px;padding:14px 16px;margin:12px 0;
+  border-left:8px solid var(--rojo);
+}
+.semana h3{margin:0 0 2px}
+.semana p{margin:0 0 10px;opacity:.75}
+.niveles{display:flex;gap:8px;flex-wrap:wrap}
+.niveles button{
+  width:44px;height:44px;padding:0;border-radius:12px;
+  background:var(--marino);color:var(--blanco);font-size:17px;
+}
+.niveles button.completado{background:var(--verde-leo)}
+.niveles button.actual{outline:3px solid var(--dorado)}
+.niveles button.bloqueado{opacity:.35}
+
+#modos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+#btn-historia{background:var(--rojo);color:var(--blanco)}
+
+/* ===== La mesa ===== */
+#nombre-nivel{margin:0;opacity:.85}
+#juego h3{margin:20px 0 6px}
+.ayuda{margin:0 0 8px;opacity:.75;font-size:14px}
+
+/* Leo y su globo */
+#leo{
+  display:flex;align-items:flex-end;gap:12px;
+  max-width:540px;margin:16px auto;text-align:left;
+}
+#leo-img{width:110px;flex:0 0 auto}
+#leo-globo{
+  background:var(--blanco);color:var(--texto);
+  border-radius:16px;padding:12px 14px;flex:1;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+#frase{margin:0 0 10px;line-height:1.45}
+#cafe{background:var(--cafe);color:var(--blanco)}
+
+/* Celdas libres y columnas */
+.fila{
+  display:flex;gap:10px;justify-content:center;
+  flex-wrap:wrap;margin:10px 0;
+}
+.columna{display:flex;flex-direction:column;gap:6px;align-items:center}
+
+.celda{
+  width:74px;height:104px;
+  border:2px dashed rgba(255,255,255,.55);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;opacity:.8;
+}
+
+.carta{
+  width:74px;height:104px;padding:4px;
+  background:var(--blanco);color:var(--rojo);
+  border-radius:10px;cursor:pointer;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;font-weight:700;
+  box-shadow:0 3px 8px rgba(0,0,0,.4);
+  word-break:break-all;text-align:center;
+}
+.carta small{color:#666;font-family:system-ui;font-weight:400}
+.carta.tapada{opacity:.45;cursor:default}
+.carta.pista{outline:4px solid var(--dorado)}
+.carta.puesta{outline:4px solid var(--verde-leo)}
+
+/* La página que se arma */
+#pagina{
+  background:#0d1117;color:#4ade80;
+  text-align:left;max-width:540px;margin:10px auto;
+  padding:14px;border-radius:12px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  white-space:pre-wrap;min-height:64px;overflow-x:auto;
+}
+#vista{
+  background:var(--blanco);color:var(--texto);
+  max-width:540px;margin:10px auto;padding:14px;
+  border-radius:12px;text-align:left;min-height:40px;
+}
+#vista:empty{display:none}
+
+/* Fase de tipeo */
+#tipeo{
+  background:var(--crema);color:var(--texto);
+  border-radius:16px;padding:16px;margin:18px auto;
+  max-width:540px;text-align:left;
+}
+#tipeo h3{margin-top:0}
+#tipeo-meta{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  background:#fff;border:2px dashed #ccc;border-radius:10px;
+  padding:10px;white-space:pre-wrap;
+}
+#tipeo-input{
+  width:100%;margin:8px 0;padding:10px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;
+  border:2px solid var(--marino);border-radius:10px;
+}
+#btn-revisar{background:var(--verde-leo);color:var(--blanco)}
+#tipeo-resultado{font-weight:700}
+
+#controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+#btn-siguiente{background:var(--rojo);color:var(--blanco)}
+#carro{font-size:30px;margin:8px 0}
+
+footer{opacity:.7;font-size:14px;margin:26px 0 8px}
+
+/* ===== Celular chico ===== */
+@media (max-width:420px){
+  .carta,.celda{width:62px;height:90px;font-size:11px}
+  #leo-img{width:84px}
+  #encabezado h1{font-size:32px}
+}
