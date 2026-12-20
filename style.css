@@ -20,7 +20,9 @@ body{
   margin:0;
   padding:16px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  background:var(--marino);
+  background:
+    linear-gradient(rgba(10,31,68,.93),rgba(10,31,68,.97)),
+    url("img/fondo-puerto.jpeg") center/cover fixed;
   color:var(--blanco);
   text-align:center;
 }
@@ -29,6 +31,7 @@ main{max-width:640px;margin:0 auto}
 
 /* ===== Encabezado ===== */
 #encabezado h1{margin:6px 0 2px;font-size:40px;letter-spacing:1px}
+#logo{height:46px;width:46px;vertical-align:-10px;border-radius:12px}
 #subtitulo{margin:0;opacity:.85}
 #marcador{
   display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
@@ -63,33 +66,33 @@ button:disabled{opacity:.4;cursor:default}
 #semanas{padding:0;margin:0;text-align:left}
 .semana{
   color:var(--blanco);
-  border-radius:16px;margin:12px 0;
-  border-left:8px solid var(--rojo);
+  border-radius:14px;margin:8px 0;
+  border-left:6px solid var(--rojo);
+  background-color:var(--marino-claro);
   background-size:cover;
-  background-position:center;
+  background-position:right center;
   overflow:hidden;
-  box-shadow:0 4px 14px rgba(0,0,0,.4);
+  box-shadow:0 3px 10px rgba(0,0,0,.35);
 }
-/* Fondo de cada mundo, con velo oscuro para que se lea el texto */
-.semana[data-mundo="1"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-puerto.jpeg")}
-.semana[data-mundo="2"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-cafeteria.jpeg")}
-.semana[data-mundo="3"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-carro.jpeg")}
-.semana[data-mundo="4"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-taller.jpeg")}
-.semana[data-mundo="5"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-domino.jpeg")}
-.semana[data-mundo="6"]{background-image:linear-gradient(rgba(10,31,68,.45),rgba(10,31,68,.75)),url("img/fondo-consulado.jpeg")}
+/* La foto solo se asoma a la derecha, el texto va sobre azul sólido */
+.semana[data-mundo="1"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-puerto.jpeg")}
+.semana[data-mundo="2"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-cafeteria.jpeg")}
+.semana[data-mundo="3"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-carro.jpeg")}
+.semana[data-mundo="4"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-taller.jpeg")}
+.semana[data-mundo="5"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-domino.jpeg")}
+.semana[data-mundo="6"]{background-image:linear-gradient(90deg,var(--marino-claro) 55%,rgba(18,48,100,.25)),url("img/fondo-consulado.jpeg")}
 
 .semana summary{
   cursor:pointer;list-style:none;
-  padding:18px 16px;
-  display:flex;flex-direction:column;gap:2px;
-  text-shadow:0 2px 6px rgba(0,0,0,.8);
+  padding:12px 14px;
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
 }
 .semana summary::-webkit-details-marker{display:none}
-.semana summary strong{font-size:19px}
+.semana summary strong{font-size:16px;white-space:nowrap}
 .semana summary strong::after{content:" ▾";color:var(--dorado)}
 .semana[open] summary strong::after{content:" ▴"}
-.semana summary span{opacity:.9;font-size:14px}
-.semana .niveles{padding:0 16px 16px}
+.semana summary span{opacity:.75;font-size:13px}
+.semana .niveles{padding:2px 14px 14px}
 
 .niveles{display:flex;gap:8px;flex-wrap:wrap}
 .niveles button{
@@ -143,6 +146,23 @@ button:disabled{opacity:.4;cursor:default}
   font-size:30px;font-weight:800;
   background:rgba(250,204,21,.08);
   opacity:1;
+}
+
+/* Libres y ases en la misma línea */
+#arriba{
+  display:flex;justify-content:space-between;gap:18px;
+  max-width:640px;margin:14px auto 4px;
+}
+.grupo{flex:1}
+.grupo-nombre{
+  margin:0 0 6px;font-size:13px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;opacity:.8;
+  text-align:left;
+}
+.grupo:last-child .grupo-nombre{text-align:right}
+#arriba .fila{flex-wrap:nowrap;gap:6px;margin:0;justify-content:space-between}
+#arriba .celda,#arriba .casilla{
+  flex:1;width:auto;height:88px;min-width:0;
 }
 
 .carta{
@@ -206,6 +226,8 @@ footer{opacity:.7;font-size:14px;margin:26px 0 8px}
 @media (max-width:420px){
   .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
   .casilla.fundacion{font-size:24px}
+  #arriba .celda,#arriba .casilla{height:72px}
   #leo-img{width:84px}
   #encabezado h1{font-size:32px}
+  #logo{height:38px;width:38px}
 }
