@@ -13,7 +13,7 @@
 <body>
 
 <header id="encabezado">
-  <h1>🦎 LeoCell</h1>
+  <h1><img id="logo" src="img/icono-512.png" alt=""> LeoCell</h1>
   <p id="subtitulo">Aprende HTML estilo FreeCell, semana a semana</p>
   <p id="marcador">
     <span id="fichas">🁢 0 fichas</span>
@@ -126,18 +126,22 @@
       </div>
     </div>
 
-    <h3>Celdas libres</h3>
-    <p class="ayuda">Toca una carta que aún no va y se guarda aquí. Son 4, como los downs.</p>
-    <div id="libres" class="fila"></div>
-
-    <h3>Fundaciones</h3>
-    <p class="ayuda">Aquí suben las cartas en orden, como los ases: primero la que abre, luego la que sigue.</p>
-    <div id="fundaciones" class="fila">
-      <div class="casilla fundacion" data-fundacion="0">A</div>
-      <div class="casilla fundacion" data-fundacion="1">A</div>
-      <div class="casilla fundacion" data-fundacion="2">A</div>
-      <div class="casilla fundacion" data-fundacion="3">A</div>
+    <div id="arriba">
+      <div class="grupo">
+        <p class="grupo-nombre">Libres</p>
+        <div id="libres" class="fila"></div>
+      </div>
+      <div class="grupo">
+        <p class="grupo-nombre">Ases</p>
+        <div id="fundaciones" class="fila">
+          <div class="casilla fundacion" data-fundacion="0">A</div>
+          <div class="casilla fundacion" data-fundacion="1">A</div>
+          <div class="casilla fundacion" data-fundacion="2">A</div>
+          <div class="casilla fundacion" data-fundacion="3">A</div>
+        </div>
+      </div>
     </div>
+    <p class="ayuda">Libres: guarda la que aún no va. Ases: suben en orden, primero la que abre.</p>
 
     <h3>La mesa</h3>
     <div id="mesa" class="fila"></div>
@@ -169,6 +173,7 @@
 
 <footer>
   <p>LeoCell · Se juega sin internet, tu progreso se guarda en este aparato.</p>
+  <p>Hecho por Christian Lagunes</p>
 </footer>
 
 <script src="script.js"></script>
