@@ -1,9 +1,6 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
-// Roadmap: El Puerto, La Cafetería, El Carro Rojo.
-// Curva: 18 a 26, 27 a 32, 34 a 42 cartas. Tutorial aparte.
-// Los paquetes se reparten al revés, para hacer escaleras.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -244,7 +241,6 @@ const MISIONES = {
   18: "Partida de cierre: arma el viaje con paradas enlazadas"
 };
 
-// El porqué, la primera vez que colocas cada etiqueta.
 const PORQUE = {
   "!doctype": "El DOCTYPE no se ve, pero le dice al navegador: esto es HTML moderno, trátalo como tal.",
   html: "Html es la casa entera. Todo lo demás vive adentro de ella.",
@@ -295,7 +291,6 @@ function leo(gesto, texto) {
   if (texto) frase.textContent = texto;
 }
 
-// Semilla: la misma página, pero la mesa cambia cada partida.
 function azarDe(semilla) {
   let s = semilla >>> 0;
   return () => {
@@ -304,9 +299,9 @@ function azarDe(semilla) {
   };
 }
 
-// El reparto en paquetes: cada paquete queda al revés en su
-// columna, con el cierre tapando la apertura, y la estructura
-// cae encima. La semilla revuelve qué paquete va en qué columna.
+// El reparto en paquetes, a columnas al azar.
+// Unas quedan con dos paquetes y otras con uno o ninguno,
+// para que no se vea el patrón de filas de colores.
 function repartir(cartas, nivel, semilla) {
   if (nivel === 0) { // tutorial con escalera guiada
     return [["<body>"], ["<h1>", "Hola", "</h1>"],
@@ -320,7 +315,7 @@ function repartir(cartas, nivel, semilla) {
       const paquete = [carta];
       while (!cartas[++i].startsWith("</")) paquete.push(cartas[i]);
       paquete.push(cartas[i]);
-      paquetes.push(paquete);
+      paquetes.push({ cartas: paquete, protegido: true });
     } else if (/^<(h1|h2|h3|p|blockquote)[\s>]/.test(carta)) {
       const paquete = [carta];
       let profundidad = 1;
@@ -330,23 +325,43 @@ function repartir(cartas, nivel, semilla) {
         if (/^<(h1|h2|h3|p|blockquote|strong|em|small|a)[\s>]/.test(siguiente)) profundidad++;
         else if (siguiente.startsWith("</")) profundidad--;
       }
-      paquetes.push(paquete);
+      paquetes.push({ cartas: paquete, protegido: paquetes.length === 1 });
     } else {
-      estructura.push(carta); // doctype, html, head, /head, body, /body, /html, br, hr
+      estructura.push(carta);
     }
   }
+
   const azar = azarDe(semilla);
-  for (let i = paquetes.length - 1; i > 0; i--) {
-    const j = Math.floor(azar() * (i + 1));
-    [paquetes[i], paquetes[j]] = [paquetes[j], paquetes[i]];
-  }
-  const arranque = Math.floor(azar() * 6);
-  paquetes.forEach((paquete, i) => cols[(i + arranque) % 6].push(...paquete));
-  // La estructura cae en orden inverso para que el DOCTYPE quede arriba.
+  const columnaAlAzar = () => Math.floor(azar() * 6);
+
+  const protegidas = new Set();
+  paquetes
+    .filter(p => p.protegido)
+    .forEach(p => {
+      let col = columnaAlAzar();
+      while (protegidas.has(col)) col = columnaAlAzar();
+      protegidas.add(col);
+      cols[col].push(...p.cartas);
+    });
+  paquetes
+    .filter(p => !p.protegido)
+    .forEach(p => {
+      let col = columnaAlAzar();
+      let intentos = 0;
+      while ((protegidas.has(col) || cols[col].length + p.cartas.length > 7) &&
+             intentos++ < 20) {
+        col = columnaAlAzar();
+      }
+      if (protegidas.has(col)) {
+        col = cols.findIndex((c, k) => !protegidas.has(k));
+      }
+      cols[col].push(...p.cartas);
+    });
+
   const sueltas = estructura.filter(c => c !== "<br>" && c !== "<hr>");
   const saltos = estructura.filter(c => c === "<br>" || c === "<hr>");
-  [...sueltas].reverse().forEach((c, i) => cols[(i + arranque) % 6].push(c));
-  saltos.forEach((c, i) => cols[(i + arranque + 2) % 6].push(c));
+  [...sueltas].reverse().forEach(c => cols[columnaAlAzar()].push(c));
+  saltos.forEach(c => cols[columnaAlAzar()].push(c));
   return cols;
 }
 
@@ -587,7 +602,6 @@ function dibujar() {
   pintarMision();
 }
 
-// ¿Queda alguna jugada? Si no, la partida está muerta.
 function hayJugada() {
   if (puestas >= orden.length) return true;
   const siguiente = orden[puestas];
@@ -1449,7 +1463,6 @@ function pintarCasa() {
 document.querySelectorAll("[data-nivel]").forEach(btn => {
   btn.onclick = () => cargarNivel(Number(btn.dataset.nivel));
 });
-// Reiniciar reparte la misma mesa; entrar de nuevo, mesa distinta.
 $("btn-reiniciar").onclick = () => cargarNivel(nivelActual, semillaActual);
 $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
 $("btn-mapa").onclick = () =>
@@ -1472,7 +1485,6 @@ $("btn-partida-dia").onclick = () => {
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
-  // La partida del día se reparte con la fecha: la misma mesa todo el día.
   const h = new Date();
   cargarNivel(datos.nivel,
     h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate());
