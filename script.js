@@ -1,9 +1,9 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
-// Semanas 1 y 2: de 18 a 32 cartas. Tutorial aparte.
-// Los paquetes <p> + texto + </p> se reparten al revés,
-// para que haya que hacer escaleras como en el FreeCell.
+// Roadmap: El Puerto, La Cafetería, El Carro Rojo.
+// Curva: 18 a 26, 27 a 32, 34 a 42 cartas. Tutorial aparte.
+// Los paquetes se reparten al revés, para hacer escaleras.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -11,32 +11,32 @@ const NIVELES = {
     frase: "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell.",
     intro: [
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
-      "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
-      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. La carta que sigue sube solita a su as nomás tocarla. Y si una carta tapa a la que necesitas, la marcas y la mueves a otra columna: eso es hacer una escalera. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno con su dibujo: el barco, el tiburón, el camaleón y el café. Cada carta tiene su palo fijo, como en las cartas de verdad: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Pero colores hay dos nomás, como en el FreeCell: el barco y el camaleón azules, el tiburón y el café dorados. Azul sobre dorado, dorado sobre azul, así se arman las escaleras. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista: te digo qué carta mover y a dónde, y te la marco con un marquito amarillo. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
+      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Los gestos son estos: un tap marca la carta, y si hay una columna vacía, el tap la manda para allá. El doble tap es el que hace: si es la que sigue, sube a los ases, y si no, se guarda en una celda libre. Otro café y seguimos.",
+      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno con su dibujo: el barco, el tiburón, el camaleón y el café. Cada carta tiene su palo fijo: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Pero colores hay dos nomás, como en el FreeCell: el barco y el camaleón azules, el tiburón y el café dorados. Azul sobre dorado, dorado sobre azul, así se arman las escaleras. Y arriba a la izquierda están las celdas libres. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Y en la caja que dice Tu página se va formando lo que llevas, con un hueco donde va la que sigue. Otro café.",
       "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
-      "Listo, a jugar. La primera carta es <body>, del barco azul, las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
+      "Listo, a jugar. La primera carta es <body>, del barco azul, las A1, que es donde vive todo lo que se ve en la página. Búscala y dale doble tap para que suba. Y si no la ves, ya sabes: pídeme un café."
     ],
     introGestos: ["feliz", "pensando", "pensando", "pensando", "pensando", "pensando", "pensando", "normal"],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió solita a la A1, la del barco, porque <body> es estructura. Y mira arriba, tu página ya empezó. Sigue <h1>, del café dorado, las A4, el título grande. Búscalo y tócalo.",
-      "Esa cayó en la A4, la del café. Ahora va lo que dice el título: Hola, del camaleón azul, las A3. Todo el texto es del camaleón, ese soy yo.",
-      "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja. Toca </h1>, la del café, y cerramos el título.",
-      "Encima de la A4, con su pareja. Sigue <p>, del café también, un párrafo, porque también es contenido. Y ojo: si tocas una carta que no va, se marca, y tú decides si la mueves a otra columna o la guardas en una celda libre.",
-      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón azul.",
-      "Bien, a la A3 con los demás textos. Cierra el párrafo con </p>, la del café.",
-      "Y la última, del barco, cierra todo lo que abrimos: </body>. Tócala.",
-      "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas y paquetes tapados."
+      "¿Viste? Subió a la A1, la del barco. Ahora fíjate: el <h1> está tapado por Hola y por </h1>. Hay que hacer una escalera. Marca </h1> y ponlo sobre </body>, que es azul. Luego Hola, azul, sobre </p>, dorado. Ahí se destapa el <h1>: doble tap y sube.",
+      "Esa cayó en la A4, la del café. Ahora Hola quedó arriba de su columna: doble tap y sube a la A3, la del camaleón. Todo el texto es del camaleón, ese soy yo.",
+      "A3. Y el </h1> quedó arriba de </body>: doble tap y cierra el título en la A4. Regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja.",
+      "Encima de la A4, con su pareja. Sigue <p>, del café también, pero está tapado por Soy Leo y por </p>. Marca </p> y guárdalo con doble tap en una celda libre, o ponlo sobre una azul. Ahí se destapa el <p>.",
+      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón azul. Doble tap.",
+      "Bien, a la A3 con los demás textos. Cierra el párrafo con </p>, la del café, doble tap donde lo hayas guardado.",
+      "Y la última, del barco, cierra todo lo que abrimos: </body>. Doble tap.",
+      "¿Viste? Ya sabes jugar, y ya hiciste escaleras. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada."
     ]
   },
   1: { // 18 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 1 · La primera carta",
-    frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento, y los paquetes vienen tapados. Si una carta tapa a la que sigue, márcala y muévela de color contrario.",
+    frase: "Toda página empieza con la misma carta. Mira la estructura arriba de la mesa y piensa dónde estacionar cada paquete.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi página", "</title>",
             "</head>", "<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo,",
             "el camaleón", "de blanco", "</p>", "</body>", "</html>"]
@@ -44,7 +44,7 @@ const NIVELES = {
   2: { // 20 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 2 · Abre y cierra",
-    frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales. Y el cierre tapa a su pareja, así que a hacer escaleras.",
+    frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Abre y cierra", "</title>",
             "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Ya llegué",
             "al puerto", "</p>", "<p>", "Huele a mar", "</p>", "</body>", "</html>"]
@@ -71,7 +71,7 @@ const NIVELES = {
   5: { // 24 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 5 · Tu primera página completa",
-    frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden. Piensa dónde vas a estacionar cada paquete.",
+    frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>",
             "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
             "Aquí empieza todo,", "con calma", "</p>", "<p>", "Huele a mar y a café",
@@ -81,16 +81,147 @@ const NIVELES = {
   6: { // 26 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 6 · Partida de cierre",
-    frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante, que las celdas libres no alcanzan para todo. Yo nomás miro.",
+    frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante. Yo nomás miro.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa", "</title>",
             "</head>", "<body>", "<h1>", "Cimientos", "puestos", "</h1>", "<p>",
             "Semana 1 completa,", "sin prisa", "</p>", "<p>", "Sigue la cafetería",
             "</p>", "<h1>", "La casa", "</h1>", "<p>", "Ya tiene cimientos",
             "</p>", "<p>", "Con calma", "</p>", "</body>", "</html>"]
+  },
+  7: { // 27 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 7 · Títulos grandes y chicos",
+    frase: "El h1 es el nombre del lugar. El h2, las secciones. El h3, lo que va adentro de cada sección.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La Cafetería", "</title>",
+            "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<h2>", "Cafés",
+            "</h2>", "<h3>", "De la casa", "</h3>", "<p>", "Recién", "hecho", "</p>",
+            "<p>", "Huele", "a canela", "</p>", "</body>", "</html>"]
+  },
+  8: { // 28 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 8 · Párrafos",
+    frase: "Cada idea en su párrafo. Si todo va junto, nadie lo lee.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La Cafetería", "</title>",
+            "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "Abre temprano",
+            "</p>", "<p>", "Cierra tarde", "</p>", "<p>", "Hay café lechero", "</p>",
+            "<p>", "Y pan de dulce", "</p>", "<p>", "Siéntate tantito", "</p>",
+            "</body>", "</html>"]
+  },
+  9: { // 29 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 9 · Énfasis",
+    frase: "Strong es decirlo fuerte. Em es decirlo con intención. Los dos van adentro del párrafo.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Énfasis", "</title>",
+            "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "El café",
+            "<strong>", "lechero", "</strong>", "</p>", "<p>", "Sabe", "<em>",
+            "a Veracruz", "</em>", "</p>", "<p>", "Pídelo", "con calma", "</p>",
+            "</body>", "</html>"]
+  },
+  10: { // 30 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 10 · Saltos y líneas",
+    frase: "Br salta de renglón y hr dibuja una línea. Esos dos no cierran, son de una sola pieza.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Saltos y líneas", "</title>",
+            "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "Primera línea",
+            "</p>", "<br>", "<p>", "Segunda línea", "</p>", "<hr>", "<p>",
+            "Abajo de la línea", "</p>", "<h2>", "El menú", "</h2>", "<p>", "Café y pan",
+            "</p>", "</body>", "</html>"]
+  },
+  11: { // 31 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 11 · Citas y texto chico",
+    frase: "Blockquote es lo que dijo alguien más. Small es la letra chica, la que casi nadie lee.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Citas", "</title>",
+            "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<blockquote>",
+            "<p>", "El café se toma", "con calma", "</p>", "</blockquote>", "<p>",
+            "Precio", "<small>", "con propina", "</small>", "</p>", "<h2>", "La casa",
+            "</h2>", "<p>", "Desde siempre", "</p>", "</body>", "</html>"]
+  },
+  12: { // 32 cartas
+    semana: "Semana 2 · La Cafetería",
+    nombre: "Nivel 12 · Partida de cierre",
+    frase: "El menú completo de la cafetería. Muros levantados si lo cierras.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Menú", "</title>",
+            "</head>", "<body>", "<h1>", "Menú", "</h1>", "<h2>", "Cafés", "</h2>",
+            "<p>", "Lechero", "<strong>", "de la casa", "</strong>", "</p>", "<h2>",
+            "Pan", "</h2>", "<p>", "Concha", "<em>", "recién hecha", "</em>", "</p>",
+            "<hr>", "</body>", "</html>"]
+  },
+  13: { // 34 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 13 · Tu primer enlace",
+    frase: "La a es una puerta y href dice a dónde lleva. Sin href, la puerta no abre a ningún lado.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Carro Rojo", "</title>",
+            "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>",
+            "Salimos del puerto", "</p>", "<p>", "Mira",
+            "<a href=\"https://example.com\">", "esta página", "</a>", "</p>", "<p>",
+            "Es la primera puerta", "</p>", "<h2>", "La ruta", "</h2>", "<p>", "Sigue",
+            "<a href=\"https://example.org\">", "por aquí", "</a>", "</p>",
+            "</body>", "</html>"]
+  },
+  14: { // 36 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 14 · Enlace a otra página tuya",
+    frase: "Si la página es tuya, no necesitas la dirección completa, nomás su nombre de archivo.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Carro Rojo", "</title>",
+            "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Ve a",
+            "<a href=\"menu.html\">", "el menú", "</a>", "</p>", "<p>", "Vuelve a",
+            "<a href=\"index.html\">", "la casa", "</a>", "</p>", "<p>", "Cada página",
+            "es una parada", "</p>", "<p>", "Y esta es", "<a href=\"puerto.html\">",
+            "el puerto", "</a>", "</p>", "<p>", "Sin salir", "del sitio", "</p>",
+            "</body>", "</html>"]
+  },
+  15: { // 37 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 15 · Abrir en otra pestaña",
+    frase: "Target blank abre la puerta sin cerrar la tuya. Úsalo cuando mandas a la gente a otro sitio.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Otra pestaña", "</title>",
+            "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Abre",
+            "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña",
+            "</a>", "</p>", "<p>", "Sin perder esta", "</p>", "<h2>", "Otra ventana",
+            "</h2>", "<p>", "También", "<a href=\"https://example.org\">", "esta",
+            "</a>", "</p>", "<p>", "Y regresas", "cuando quieras", "</p>",
+            "</body>", "</html>"]
+  },
+  16: { // 39 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 16 · Enlace a una parte de la misma página",
+    frase: "El id es el nombre de una parada y el # es decir: llévame ahí mismo, sin salir.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La misma página", "</title>",
+            "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>",
+            "<h2 id=\"menu\">", "El menú", "</h2>", "<p>", "Aquí está", "el menú",
+            "</p>", "<p>", "Salta a", "<a href=\"#menu\">", "el menú", "</a>", "</p>",
+            "<h2>", "El viaje", "</h2>", "<p>", "Sin salir", "de la página", "</p>",
+            "<p>", "Y regresa a", "<a href=\"#menu\">", "arriba", "</a>", "</p>",
+            "</body>", "</html>"]
+  },
+  17: { // 40 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 17 · Enlaces de correo y teléfono",
+    frase: "Mailto abre el correo y tel marca el número. En el celular eso se siente como magia.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Contacto", "</title>",
+            "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Escríbeme a",
+            "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>",
+            "O llámame al", "<a href=\"tel:+522281234567\">", "228 123 4567", "</a>",
+            "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Leo contesta con café", "</p>",
+            "<p>", "También por", "<a href=\"mailto:hola@leocell.mx\">", "aquí",
+            "</a>", "</p>", "<p>", "Con calma", "</p>", "</body>", "</html>"]
+  },
+  18: { // 42 cartas
+    semana: "Semana 3 · El Carro Rojo",
+    nombre: "Nivel 18 · Partida de cierre",
+    frase: "Un viaje con paradas enlazadas. Si lo cierras, la puerta de la casa queda puesta.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El viaje", "</title>",
+            "</head>", "<body>", "<h1>", "El viaje", "</h1>", "<p>", "Salimos de",
+            "<a href=\"puerto.html\">", "El Puerto", "</a>", "</p>", "<p>", "Paramos en",
+            "<a href=\"menu.html\">", "La Cafetería", "</a>", "</p>", "<p>", "Y seguimos",
+            "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña",
+            "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Escríbeme a",
+            "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>",
+            "Puerta", "puesta", "</p>", "</body>", "</html>"]
   }
 };
 
-// La orden del nivel, como en los ejercicios: qué te piden armar.
 const MISIONES = {
   0: "Arma tu primera página: un título que diga Hola y un párrafo que diga Soy Leo",
   1: "Arma tu primera página completa, con título en la pestaña",
@@ -98,7 +229,39 @@ const MISIONES = {
   3: "Arma la página y fíjate qué vive en la cabeza y qué en el cuerpo",
   4: "Arma la página de El Puerto, todo lo que se ve va en el cuerpo",
   5: "Arma la página entera de Mi puerto, cimientos, cabeza y cuerpo",
-  6: "Partida de cierre: arma la página de La casa, con dos títulos"
+  6: "Partida de cierre: arma la página de La casa, con dos títulos",
+  7: "Arma la página de La Cafetería con títulos grandes y chicos",
+  8: "Arma la página de La Cafetería, cada idea en su párrafo",
+  9: "Arma la página con strong y em adentro de los párrafos",
+  10: "Arma la página con un salto br y una línea hr",
+  11: "Arma la página con una cita blockquote y letra chica small",
+  12: "Partida de cierre: arma el menú completo de la cafetería",
+  13: "Arma la página con tu primer enlace y su href",
+  14: "Arma la página enlazando a otras páginas tuyas",
+  15: "Arma la página con un enlace que abre en otra pestaña",
+  16: "Arma la página con un id y un enlace que salta ahí mismo",
+  17: "Arma la página con enlace de correo y de teléfono",
+  18: "Partida de cierre: arma el viaje con paradas enlazadas"
+};
+
+// El porqué, la primera vez que colocas cada etiqueta.
+const PORQUE = {
+  "!doctype": "El DOCTYPE no se ve, pero le dice al navegador: esto es HTML moderno, trátalo como tal.",
+  html: "Html es la casa entera. Todo lo demás vive adentro de ella.",
+  head: "La cabeza no se ve en la página. Ahí va lo que el navegador necesita saber.",
+  title: "El title sale en la pestaña y en Google. Si lo pones en el cuerpo, se ve como texto feo.",
+  body: "El body es lo que la gente sí ve. Todo lo visible vive aquí.",
+  h1: "El h1 es el título principal. Uno por página, como un solo nombre en la puerta.",
+  h2: "El h2 parte la página en secciones, como los letreros de un menú.",
+  h3: "El h3 va adentro de una sección. Si te saltas el h2, el orden se rompe.",
+  p: "El p es un párrafo. El navegador le deja aire arriba y abajo solito.",
+  strong: "Strong no es nomás negrita: es decir esto importa. El lector de pantalla lo lee fuerte.",
+  em: "Em es énfasis, como cuando levantas la voz en una palabra al hablar.",
+  br: "Br salta de renglón sin abrir párrafo nuevo. No cierra porque no abre nada.",
+  hr: "Hr es una línea que separa temas, como cambiar de asunto en la plática.",
+  blockquote: "Blockquote avisa: esto lo dijo alguien más, no yo.",
+  small: "Small es la letra chica: precios, notas, lo que va en voz baja.",
+  a: "La a es una puerta. El href dice a dónde lleva y el texto es lo que la gente pica."
 };
 
 // ---------- Estado guardado ----------
@@ -116,16 +279,15 @@ function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(progreso));
 }
 
-// ---------- Referencias al HTML ----------
 const $ = id => document.getElementById(id);
 const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundaciones"),
       frase = $("frase"), leoImg = $("leo-img");
 
-// ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
     puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0,
     historial = [], deshizo = false, erroresTipeo = 0,
-    marcada = null; // la escalera marcada: { col, desde } o { libre }
+    marcada = null, pista = null, semillaActual = 1,
+    ultimoToque = { clave: "", carta: "", cuando: 0, autoVacia: false };
 
 function leo(gesto, texto) {
   const archivo = gesto === "normal" ? "oficial" : gesto;
@@ -133,26 +295,58 @@ function leo(gesto, texto) {
   if (texto) frase.textContent = texto;
 }
 
-// El reparto en paquetes: cada <p> + texto + </p> queda al revés
-// en su columna, con el cierre tapando la apertura, y las cartas
-// de estructura caen encima. Para destapar hay que hacer escaleras.
-function repartir(cartas, semilla) {
-  const cols = [[], [], [], []];
-  if (semilla === 0) { // el tutorial, suavecito
-    [...cartas].reverse().forEach((c, i) => cols[i % 4].push(c));
-    return cols;
+// Semilla: la misma página, pero la mesa cambia cada partida.
+function azarDe(semilla) {
+  let s = semilla >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+// El reparto en paquetes: cada paquete queda al revés en su
+// columna, con el cierre tapando la apertura, y la estructura
+// cae encima. La semilla revuelve qué paquete va en qué columna.
+function repartir(cartas, nivel, semilla) {
+  if (nivel === 0) { // tutorial con escalera guiada
+    return [["<body>"], ["<h1>", "Hola", "</h1>"],
+            ["<p>", "Soy Leo", "</p>"], ["</body>"]];
   }
+  const cols = [[], [], [], [], [], []];
   const paquetes = [], estructura = [];
   for (let i = 0; i < cartas.length; i++) {
-    if (["<title>", "<h1>", "<p>"].includes(cartas[i])) {
-      const paquete = [cartas[i]];
+    const carta = cartas[i];
+    if (carta === "<title>") {
+      const paquete = [carta];
       while (!cartas[++i].startsWith("</")) paquete.push(cartas[i]);
       paquete.push(cartas[i]);
       paquetes.push(paquete);
-    } else estructura.push(cartas[i]);
+    } else if (/^<(h1|h2|h3|p|blockquote)[\s>]/.test(carta)) {
+      const paquete = [carta];
+      let profundidad = 1;
+      while (profundidad > 0) {
+        const siguiente = cartas[++i];
+        paquete.push(siguiente);
+        if (/^<(h1|h2|h3|p|blockquote|strong|em|small|a)[\s>]/.test(siguiente)) profundidad++;
+        else if (siguiente.startsWith("</")) profundidad--;
+      }
+      paquetes.push(paquete);
+    } else {
+      estructura.push(carta); // doctype, html, head, /head, body, /body, /html, br, hr
+    }
   }
-  paquetes.forEach((paquete, i) => cols[i % 4].push(...paquete));
-  [...estructura].reverse().forEach((c, i) => cols[i % 4].push(c));
+  const azar = azarDe(semilla);
+  for (let i = paquetes.length - 1; i > 0; i--) {
+    const j = Math.floor(azar() * (i + 1));
+    [paquetes[i], paquetes[j]] = [paquetes[j], paquetes[i]];
+  }
+  const arranque = Math.floor(azar() * 6);
+  paquetes.forEach((paquete, i) => cols[(i + arranque) % 6].push(...paquete));
+  // La estructura cae en orden inverso para que el DOCTYPE quede arriba.
+  const sueltas = estructura.filter(c => c !== "<br>" && c !== "<hr>");
+  const saltos = estructura.filter(c => c === "<br>" || c === "<hr>");
+  [...sueltas].reverse().forEach((c, i) => cols[(i + arranque) % 6].push(c));
+  saltos.forEach((c, i) => cols[(i + arranque + 2) % 6].push(c));
   return cols;
 }
 
@@ -160,10 +354,10 @@ function recordar() {
   historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
 
-function cargarNivel(n) {
+function cargarNivel(n, semilla) {
   const datos = NIVELES[n];
   if (!datos) {
-    leo("pensando", "Esa semana todavía está en construcción. Estamos en El Puerto, con calma.");
+    leo("pensando", "Esa semana todavía está en construcción. Vamos por partes, con calma.");
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
@@ -173,17 +367,17 @@ function cargarNivel(n) {
   intro = datos.intro || null;
   introGestos = datos.introGestos || null;
   introPaso = 0;
-  columnas = repartir(orden, n);
+  semillaActual = semilla ?? Math.floor(Math.random() * 1000000000);
+  columnas = repartir(orden, n, semillaActual);
   libres = [null, null, null, null];
   puestas = 0;
   cafes = 0;
   historial = [];
   deshizo = false;
   marcada = null;
-  // La pareja de colores y el fondo cambian cada semana.
+  pista = null;
   document.body.dataset.mundo = n === 0 ? 1 : Math.ceil(n / 6);
-  // La mesa crece con las cartas, como el FreeCell de verdad.
-  mesa.dataset.columnas = n <= 12 ? 4 : n <= 24 ? 6 : 8;
+  mesa.dataset.columnas = n === 0 ? 4 : n <= 24 ? 6 : 8;
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
@@ -200,22 +394,16 @@ function cargarNivel(n) {
 // ---------- Los 4 palos, 2 colores ----------
 const TEMAS_PALOS = {
   clasicos: [
-    { nombre: "A1", dibujo: "⛵" },
-    { nombre: "A2", dibujo: "🦈" },
-    { nombre: "A3", dibujo: "🦎" },
-    { nombre: "A4", dibujo: "☕" }
+    { nombre: "A1", dibujo: "⛵" }, { nombre: "A2", dibujo: "🦈" },
+    { nombre: "A3", dibujo: "🦎" }, { nombre: "A4", dibujo: "☕" }
   ],
   casa: [
-    { nombre: "A1", dibujo: "🏠" },
-    { nombre: "A2", dibujo: "🚪" },
-    { nombre: "A3", dibujo: "🪟" },
-    { nombre: "A4", dibujo: "💡" }
+    { nombre: "A1", dibujo: "🏠" }, { nombre: "A2", dibujo: "🚪" },
+    { nombre: "A3", dibujo: "🪟" }, { nombre: "A4", dibujo: "💡" }
   ],
   puerto: [
-    { nombre: "A1", dibujo: "⚓" },
-    { nombre: "A2", dibujo: "🐚" },
-    { nombre: "A3", dibujo: "🌊" },
-    { nombre: "A4", dibujo: "⛵" }
+    { nombre: "A1", dibujo: "⚓" }, { nombre: "A2", dibujo: "🐚" },
+    { nombre: "A3", dibujo: "🌊" }, { nombre: "A4", dibujo: "⛵" }
   ]
 };
 function palosActuales() {
@@ -226,15 +414,17 @@ const PALO_DE_ETIQUETA = {
   "!doctype": 3,
   html: 0, body: 0,
   head: 1, title: 1,
-  h1: 3, p: 3
+  h1: 3, h2: 3, h3: 3, p: 3,
+  strong: 3, em: 3, br: 3, hr: 3,
+  blockquote: 3, small: 3, a: 3
 };
+function etiquetaDe(carta) {
+  return carta.replace(/^<\/?/, "").split(/[\s>]/)[0].toLowerCase();
+}
 function paloDe(carta) {
   if (!carta.startsWith("<")) return 2;
-  const etiqueta = carta.replace(/^<\/?/, "").split(/[\s>]/)[0].toLowerCase();
-  return PALO_DE_ETIQUETA[etiqueta] ?? 0;
+  return PALO_DE_ETIQUETA[etiquetaDe(carta)] ?? 0;
 }
-// Dos colores nomás: palo 0 y 2 de un color, 1 y 3 del otro.
-// Así <p> y </p> salen de un color y el texto del contrario.
 function colorDe(carta) {
   return paloDe(carta) % 2;
 }
@@ -276,8 +466,6 @@ function pintarPagina() {
   tira.scrollLeft = tira.scrollWidth;
 }
 
-// Cómo debe quedar la página, como la tablita de resultado.
-// Se arma solito de las cartas del nivel, no hay que escribirlo.
 function resultadoEsperado() {
   const partes = [];
   let dentro = null, texto = "";
@@ -286,14 +474,15 @@ function resultadoEsperado() {
     const limpio = texto.replace(/\s+/g, " ").trim();
     if (dentro === "title") partes.push('pestaña "' + limpio + '"');
     if (dentro === "h1") partes.push('título "' + limpio + '"');
+    if (dentro === "h2") partes.push('sección "' + limpio + '"');
     if (dentro === "p") partes.push('párrafo "' + limpio + '"');
     dentro = null; texto = "";
   };
   orden.forEach(carta => {
-    if (carta === "<title>") dentro = "title";
-    else if (carta === "<h1>") dentro = "h1";
-    else if (carta === "<p>") dentro = "p";
-    else if (["</title>", "</h1>", "</p>"].includes(carta)) cerrar();
+    if (["<title>", "<h1>", "<p>"].includes(carta) ||
+        /^<h2[\s>]/.test(carta)) {
+      dentro = etiquetaDe(carta);
+    } else if (["</title>", "</h1>", "</h2>", "</p>"].includes(carta)) cerrar();
     else if (dentro && !carta.startsWith("<")) texto += carta + " ";
   });
   return "👀 Resultado: " + partes.join(" · ");
@@ -306,7 +495,7 @@ function pintarMision() {
 
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
-  const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
+  const hayCuerpo = /<body>/.test(armado) && /<h1>|<h2>|<p>/.test(armado);
   if (!hayCuerpo) {
     destino.innerHTML =
       "<p>🗂️ Pestaña del navegador: <strong>" +
@@ -321,7 +510,6 @@ function pintarVista(armado, destino) {
 
 function dibujar() {
   const palos = palosActuales();
-
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
@@ -334,8 +522,10 @@ function dibujar() {
     col.forEach((carta, j) => {
       const esTope = j === col.length - 1;
       const enEscalera = marcada && marcada.col === i && j >= marcada.desde;
+      const esPista = pista && pista.col === i && pista.desde === j;
       const el = crearCarta(carta, paloDe(carta),
-        (esTope ? "" : "tapada") + (enEscalera ? " marcada" : ""));
+        (esTope ? "" : "tapada") + (enEscalera ? " marcada" : "") +
+        (esPista ? " pista" : ""));
       el.style.top = "calc(" + j + " * var(--encime))";
       el.onclick = e => { e.stopPropagation(); tocarColumna(i, j); };
       d.append(el);
@@ -347,7 +537,8 @@ function dibujar() {
   libres.forEach((carta, i) => {
     if (carta) {
       const el = crearCarta(carta, paloDe(carta),
-        marcada && marcada.libre === i ? "marcada" : "");
+        (marcada && marcada.libre === i ? "marcada " : "") +
+        (pista && pista.libre === i ? "pista" : ""));
       el.onclick = () => tocarLibre(i);
       zonaLibres.append(el);
     } else {
@@ -377,10 +568,12 @@ function dibujar() {
   }
 
   const ayuda = $("ayuda-escalera");
-  ayuda.hidden = !marcada;
-  if (marcada) {
+  ayuda.hidden = !marcada && !pista;
+  if (pista) {
+    ayuda.textContent = "☕ Doble tap a la carta del marquito amarillo y se mueve a donde te dije.";
+  } else if (marcada) {
     ayuda.textContent = cuantasMarcadas() === 1
-      ? "Traes una carta marcada. Toca una columna de color contrario, o una celda libre."
+      ? "Traes una carta marcada. Toca una columna de color contrario, o dale doble tap para la libre."
       : "Traes una escalera de " + cuantasMarcadas() +
         ". Toca una columna de color contrario.";
   }
@@ -394,9 +587,40 @@ function dibujar() {
   pintarMision();
 }
 
+// ¿Queda alguna jugada? Si no, la partida está muerta.
+function hayJugada() {
+  if (puestas >= orden.length) return true;
+  const siguiente = orden[puestas];
+  if (libres.includes(siguiente)) return true;
+  if (columnas.some(c => c[c.length - 1] === siguiente)) return true;
+  if (libres.includes(null) && columnas.some(c => c.length)) return true;
+  if (columnas.some(c => !c.length) &&
+      (columnas.some(c => c.length) || libres.some(c => c))) return true;
+  for (let i = 0; i < columnas.length; i++) {
+    const col = columnas[i];
+    for (let j = 0; j < col.length; j++) {
+      if (!esEscalera(col, j)) continue;
+      const guardada = marcada;
+      marcada = { col: i, desde: j };
+      const puede = columnas.some((c, k) => k !== i && c.length && puedeCaer(k));
+      marcada = guardada;
+      if (puede) return true;
+    }
+  }
+  return false;
+}
+
+function revisarMesa() {
+  if (!hayJugada()) {
+    leo("pensando", "Esta partida ya se murió, campeón. No queda jugada. Deshaz una o reinicia el nivel, la mesa se reparte distinta.");
+  }
+}
+
 function colocar() {
+  const colocada = orden[puestas];
   puestas++;
   marcada = null;
+  pista = null;
   registrarObjetivo("colocar");
   if (deshizo) { registrarObjetivo("deshacer"); deshizo = false; }
   if (guia && guia[puestas]) {
@@ -406,16 +630,23 @@ function colocar() {
     leo("feliz", "Eso. Todas en su lugar. Ahora la cerramos, tú eliges cómo.");
     abrirTipeo();
   } else {
-    leo("normal", "Bien. Mira tu página arriba, ahí está el hueco que sigue.");
+    const etiqueta = colocada.startsWith("<") && !colocada.startsWith("</")
+      ? etiquetaDe(colocada) : null;
+    const primeraVez = etiqueta &&
+      orden.slice(0, puestas - 1).every(c =>
+        !c.startsWith("<") || c.startsWith("</") || etiquetaDe(c) !== etiqueta);
+    leo("normal", primeraVez && PORQUE[etiqueta]
+      ? PORQUE[etiqueta]
+      : "Bien. Mira tu página arriba, ahí está el hueco que sigue.");
   }
   dibujar();
+  revisarMesa();
 }
 
 function enIntro() {
   return intro && introPaso < intro.length - 1;
 }
 
-// ---------- Las escaleras ----------
 function esEscalera(col, desde) {
   for (let j = desde; j < col.length - 1; j++) {
     if (colorDe(col[j]) === colorDe(col[j + 1])) return false;
@@ -434,8 +665,6 @@ function cuantasMarcadas() {
     ? 1 : columnas[marcada.col].length - marcada.desde;
 }
 
-// Como en el FreeCell: lo que puedes mover de una vez
-// depende de las celdas libres y las columnas vacías.
 function capacidad(destino) {
   const libresVacias = libres.filter(c => !c).length;
   const colsVacias = columnas.filter((c, i) => !c.length && i !== destino).length;
@@ -458,11 +687,46 @@ function moverEscalera(destino) {
   if (marcada.libre !== undefined) libres[marcada.libre] = null;
   columnas[destino].push(...cartas);
   marcada = null;
+  pista = null;
   registrarObjetivo("escalera");
   leo("normal", cartas.length > 1
     ? "Eso, escalera movida. Azul sobre dorado, dorado sobre azul."
     : "Ahí quedó. Fíjate qué se destapó.");
   dibujar();
+  revisarMesa();
+}
+
+function aLaLibre(col) {
+  const hueco = libres.indexOf(null);
+  if (hueco < 0) {
+    leo("pensando", "Celdas llenas. Esa no cabe en libre, hay que hacer escalera.");
+    return;
+  }
+  recordar();
+  libres[hueco] = col.pop();
+  marcada = null;
+  pista = null;
+  leo("normal", "A la libre, sin escalas. Fíjate qué se destapó.");
+  dibujar();
+  revisarMesa();
+}
+
+function hacerPista() {
+  if (pista.destino === "ases") {
+    recordar();
+    if (pista.libre !== undefined) {
+      libres[pista.libre] = null;
+      registrarObjetivo("libre");
+    } else {
+      columnas[pista.col].pop();
+    }
+    colocar();
+  } else if (pista.destino === "libre") {
+    aLaLibre(columnas[pista.col]);
+  } else {
+    marcada = { col: pista.col, desde: pista.desde };
+    moverEscalera(pista.destino);
+  }
 }
 
 function tocarColumna(i, j) {
@@ -471,46 +735,89 @@ function tocarColumna(i, j) {
     return;
   }
   const col = columnas[i];
+  if (!col.length && !marcada) return;
+  const esTope = j === col.length - 1;
+  const carta = col[j];
 
-  // Ya traigo algo marcado y toqué otra columna: a moverlo.
-  if (marcada && marcada.col !== i && j === col.length - 1) {
+  const clave = i + ":" + j + ":" + carta;
+  const ahora = Date.now();
+  const doble = ultimoToque.clave === clave && ahora - ultimoToque.cuando < 400;
+  const dobleTrasVacia = ultimoToque.autoVacia &&
+    ultimoToque.carta === carta && ahora - ultimoToque.cuando < 400;
+  ultimoToque = { clave, carta, cuando: ahora, autoVacia: false };
+
+  if (doble && pista && pista.col === i && pista.desde === j) {
+    hacerPista();
+    return;
+  }
+  if ((doble || dobleTrasVacia) && esTope) {
+    if (carta === orden[puestas]) {
+      recordar();
+      col.pop();
+      colocar();
+    } else {
+      aLaLibre(col);
+    }
+    return;
+  }
+
+  if (marcada && marcada.col !== i && esTope) {
     if (puedeCaer(i)) { moverEscalera(i); return; }
     leo("pensando", cuantasMarcadas() > capacidad(i)
       ? "Esa escalera está muy larga para moverla de una vez. Libera celdas o una columna y se puede."
       : "Ahí no cae. Azul sobre dorado, dorado sobre azul, como en el FreeCell.");
     return;
   }
-
   if (!col.length) return;
-  const carta = col[col.length - 1];
 
-  // La de arriba y es la que sigue: sube solita a su as.
-  if (!marcada && j === col.length - 1 && carta === orden[puestas]) {
-    recordar();
-    col.pop();
-    colocar();
+  if (pista && pista.col === i && pista.desde === j) {
+    marcada = { col: i, desde: j };
+    dibujar();
     return;
   }
-
-  // Marcar o desmarcar una escalera.
   if (marcada && marcada.col === i && marcada.desde === j) {
     marcada = null;
     dibujar();
     return;
   }
-  if (esEscalera(col, j)) {
-    marcada = { col: i, desde: j };
-    dibujar();
-  } else {
+  if (!esEscalera(col, j)) {
     leo("pensando", "Esa no forma escalera, los colores no alternan. Busca donde azul y dorado se turnen.");
+    return;
   }
+
+  const vacia = columnas.findIndex((c, k) => !c.length && k !== i);
+  const esSolaYSigue = j === col.length - 1 && carta === orden[puestas];
+  if (vacia >= 0 && !esSolaYSigue) {
+    marcada = { col: i, desde: j };
+    if (puedeCaer(vacia)) {
+      moverEscalera(vacia);
+      ultimoToque = { clave: "", carta, cuando: Date.now(), autoVacia: true };
+      return;
+    }
+    marcada = null;
+  }
+  marcada = { col: i, desde: j };
+  dibujar();
 }
 
 function tocarLibre(i) {
   if (enIntro()) return;
+  const carta = libres[i];
+  const clave = "libre:" + i + ":" + carta;
+  const ahora = Date.now();
+  const doble = ultimoToque.clave === clave && ahora - ultimoToque.cuando < 400;
+  ultimoToque = { clave, carta, cuando: ahora, autoVacia: false };
 
-  // Guardar la marcada en la celda libre. Nomás de una en una.
-  if (marcada && !libres[i]) {
+  if (doble && pista && pista.libre === i) { hacerPista(); return; }
+  if (doble && carta === orden[puestas]) {
+    recordar();
+    libres[i] = null;
+    registrarObjetivo("libre");
+    colocar();
+    return;
+  }
+
+  if (marcada && !carta) {
     if (cuantasMarcadas() > 1) {
       leo("pensando", "En la celda libre cabe una carta, no la escalera entera.");
       return;
@@ -518,17 +825,19 @@ function tocarLibre(i) {
     recordar();
     libres[i] = columnas[marcada.col].pop();
     marcada = null;
+    pista = null;
     leo("normal", "Guardada en celda libre. Fíjate qué se destapó.");
     dibujar();
+    revisarMesa();
     return;
   }
 
-  if (!libres[i]) return;
-  if (!marcada && libres[i] === orden[puestas]) {
-    recordar();
-    libres[i] = null;
-    registrarObjetivo("libre");
-    colocar();
+  if (!carta) return;
+  const vacia = columnas.findIndex(c => !c.length);
+  if (vacia >= 0 && carta !== orden[puestas] &&
+      !(pista && pista.libre === i)) {
+    marcada = { libre: i };
+    moverEscalera(vacia);
     return;
   }
   marcada = marcada && marcada.libre === i ? null : { libre: i };
@@ -547,6 +856,7 @@ $("btn-deshacer").onclick = () => {
   puestas = antes.puestas;
   deshizo = true;
   marcada = null;
+  pista = null;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
   leo("pensando", "Listo, como si no hubiera pasado. Piénsala con calma.");
@@ -561,18 +871,55 @@ $("cafe").onclick = () => {
   }
   if (puestas >= orden.length) return;
   cafes++;
+  marcada = null;
   const siguiente = orden[puestas];
-  const tapada = !columnas.some(col => col[col.length - 1] === siguiente) &&
-                 !libres.includes(siguiente);
-  leo("pista", tapada
-    ? "☕ Ahí está tu café. La que sigue es " + siguiente +
-      ", pero está tapada. Mueve lo que trae encima, de color contrario."
-    : "☕ Ahí está tu café. La que sigue es " + siguiente + ", búscala en la mesa, te la marqué.");
-  document.querySelectorAll(".carta").forEach(el => {
-    if (el.querySelector(".esquina").textContent === siguiente) {
-      el.classList.add("pista");
+
+  const enLibre = libres.indexOf(siguiente);
+  if (enLibre >= 0) {
+    pista = { libre: enLibre, destino: "ases" };
+    leo("pista", "☕ Ahí está tu café. La que sigue es " + siguiente +
+      " y está en una celda libre, te la marqué. Doble tap y sube a los ases.");
+    dibujar();
+    return;
+  }
+
+  const col = columnas.findIndex(c => c.includes(siguiente));
+  const donde = columnas[col].indexOf(siguiente);
+  if (donde === columnas[col].length - 1) {
+    pista = { col, desde: donde, destino: "ases" };
+    leo("pista", "☕ Ahí está tu café. La que sigue es " + siguiente +
+      ", te la marqué en amarillo. Doble tap y sube a los ases.");
+    dibujar();
+    return;
+  }
+
+  const tapa = columnas[col][columnas[col].length - 1];
+  const destino = columnas.findIndex((c, k) =>
+    k !== col && c.length &&
+    colorDe(c[c.length - 1]) !== colorDe(tapa));
+  if (destino >= 0) {
+    pista = { col, desde: columnas[col].length - 1, destino };
+    leo("pista", "☕ Ahí está tu café. La que sigue es " + siguiente +
+      ", pero la tapa " + tapa + ". Te marqué " + tapa +
+      ": doble tap y lo mando a la columna del " +
+      columnas[destino][columnas[destino].length - 1] + ".");
+  } else {
+    const vacia = columnas.findIndex((c, k) => !c.length && k !== col);
+    if (vacia >= 0) {
+      pista = { col, desde: columnas[col].length - 1, destino: vacia };
+      leo("pista", "☕ Ahí está tu café. La que sigue es " + siguiente +
+        ", pero la tapa " + tapa + ". Te lo marqué: doble tap y lo mando a la columna vacía.");
+    } else if (libres.includes(null)) {
+      pista = { col, desde: columnas[col].length - 1, destino: "libre" };
+      leo("pista", "☕ Ahí está tu café. La que sigue es " + siguiente +
+        ", pero la tapa " + tapa + ". Te lo marqué: doble tap y lo guardo en una celda libre.");
+    } else {
+      pista = null;
+      leo("pensando", "☕ Uy. La que sigue es " + siguiente +
+        " y está tapada, sin columna ni celda donde estacionar lo que la tapa. Deshaz una jugada y lo pensamos.");
     }
-  });
+  }
+  dibujar();
 };
 
 // ---------- Popups ----------
@@ -714,11 +1061,6 @@ $("btn-modo-clasica").onclick = () => {
   $("tipeo-input").focus();
 };
 
-function normalizar(texto) {
-  return texto.replace(/\s+/g, " ").trim().toLowerCase();
-}
-
-// Las etiquetas da igual cómo vayan, el texto no: "El Puerto" no es "El puerto".
 function normalizarCarta(carta) {
   const limpia = carta.replace(/\s+/g, " ").trim();
   return limpia.startsWith("<") ? limpia.toLowerCase() : limpia;
@@ -753,7 +1095,6 @@ $("tipeo-meta").addEventListener("copy", e => e.preventDefault());
 $("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
 
 $("btn-revisar").onclick = () => {
-  // Carta por carta, da igual si va en renglones o todo junto.
   const cartas = ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
     .map(c => c.trim()).filter(c => c);
   let cual = -1;
@@ -1108,13 +1449,15 @@ function pintarCasa() {
 document.querySelectorAll("[data-nivel]").forEach(btn => {
   btn.onclick = () => cargarNivel(Number(btn.dataset.nivel));
 });
-$("btn-reiniciar").onclick = () => cargarNivel(nivelActual);
+// Reiniciar reparte la misma mesa; entrar de nuevo, mesa distinta.
+$("btn-reiniciar").onclick = () => cargarNivel(nivelActual, semillaActual);
 $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
 $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
 $("btn-tutorial").onclick = () => cargarNivel(0);
 $("btn-historia").onclick = () => {
-  const siguiente = [0,1,2,3,4,5,6].find(n => !progreso.completados.includes(n)) || 1;
+  const todos = Array.from({ length: 19 }, (_, i) => i);
+  const siguiente = todos.find(n => !progreso.completados.includes(n)) ?? 1;
   cargarNivel(siguiente);
 };
 $("btn-partida-dia").onclick = () => {
@@ -1129,7 +1472,10 @@ $("btn-partida-dia").onclick = () => {
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
-  cargarNivel(datos.nivel);
+  // La partida del día se reparte con la fecha: la misma mesa todo el día.
+  const h = new Date();
+  cargarNivel(datos.nivel,
+    h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate());
   pintarObjetivo();
   leo("normal", "Hoy nomás te pido esto: " + datos.texto.toLowerCase() +
     ". No tienes que terminar la partida.");
