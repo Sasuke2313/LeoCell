@@ -30,12 +30,11 @@
     <span id="estructura-label">Estructura</span>
     <span id="estructura" aria-label="Estructura de una página"></span>
   </p>
-  <p id="objetivo-caja" hidden>
-    <span id="objetivo-label">📅 Hoy</span>
-    <span id="objetivo-texto"></span>
-    <span id="objetivo-progreso"></span>
-    <span id="objetivo-racha"></span>
-  </p>
+  <div id="pagina-caja">
+    <span id="pagina-label">Tu página</span>
+    <div id="pagina-tira" aria-label="Tu página se va formando aquí"></div>
+    <span id="objetivo-mini"></span>
+  </div>
 </header>
 
 <main>
@@ -180,7 +179,6 @@
       <button class="popup-cerrar" data-cerrar="popup-tipeo" aria-label="Cerrar">✕</button>
     </div>
 
-    <!-- Elegir modo -->
     <div id="cierre-eleccion">
       <p id="cierre-aviso"></p>
       <button id="btn-modo-clasica" class="modo">
@@ -193,7 +191,6 @@
       </button>
     </div>
 
-    <!-- Modo Clásica: tipeo -->
     <div id="tipeo-formulario" hidden>
       <p id="tipeo-meta"></p>
       <label for="tipeo-input">Escribe el código:</label>
@@ -202,7 +199,6 @@
       <p id="tipeo-resultado"></p>
     </div>
 
-    <!-- Modo IA: cacha el error, 3 rondas -->
     <div id="ia" hidden>
       <p id="ia-ronda">Ronda 1 de 3</p>
       <p id="ia-frase">La IA dice que ya quedó. ¿Está bien o algo está mal?</p>
@@ -218,7 +214,6 @@
       <p id="ia-resultado"></p>
     </div>
 
-    <!-- Al terminar, esto reemplaza a todo: tu página hecha -->
     <div id="tipeo-logro" hidden>
       <div id="tipeo-pagina" aria-label="Tu página ya hecha"></div>
       <p id="tipeo-fichas"></p>
