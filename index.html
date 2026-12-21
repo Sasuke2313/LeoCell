@@ -189,15 +189,29 @@
   <div id="vista" aria-label="Vista previa de tu página" hidden></div>
 </dialog>
 
-<!-- POPUP: fase de tipeo, sin copiar. Al acertar se convierte en tu página. -->
-<dialog id="popup-tipeo" aria-label="Ahora tú, sin copiar">
+<!-- POPUP: cierre del nivel. Clásica o IA, y al final tu página hecha. -->
+<dialog id="popup-tipeo" aria-label="Cierre del nivel">
   <div id="tipeo">
     <div class="popup-cabecera">
-      <h3 id="tipeo-titulo">Ahora tú, sin copiar</h3>
+      <h3 id="tipeo-titulo">¿Cómo lo cerramos?</h3>
       <button class="popup-cerrar" data-cerrar="popup-tipeo" aria-label="Cerrar">✕</button>
     </div>
 
-    <div id="tipeo-formulario">
+    <!-- Elegir modo -->
+    <div id="cierre-eleccion">
+      <p id="cierre-aviso"></p>
+      <button id="btn-modo-clasica" class="modo">
+        <strong>✍️ Clásica</strong>
+        <span>Tipéalo tú, sin copiar</span>
+      </button>
+      <button id="btn-modo-ia" class="modo">
+        <strong>🤖 IA</strong>
+        <span>La IA lo hizo. Revisa si está bien</span>
+      </button>
+    </div>
+
+    <!-- Modo Clásica: tipeo -->
+    <div id="tipeo-formulario" hidden>
       <p id="tipeo-meta"></p>
       <label for="tipeo-input">Escribe el código:</label>
       <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
@@ -205,7 +219,23 @@
       <p id="tipeo-resultado"></p>
     </div>
 
-    <!-- Al acertar, esto reemplaza al formulario: tu página hecha -->
+    <!-- Modo IA: cacha el error, 3 rondas -->
+    <div id="ia" hidden>
+      <p id="ia-ronda">Ronda 1 de 3</p>
+      <p id="ia-frase">La IA dice que ya quedó. ¿Está bien o algo está mal?</p>
+      <div id="ia-cartas" aria-label="Código que hizo la IA"></div>
+      <p id="ia-botones">
+        <button id="btn-ia-bien">✅ Está bien</button>
+        <button id="btn-ia-mal">🔍 Algo está mal</button>
+      </p>
+      <div id="ia-correcciones" hidden>
+        <p>¿Con qué carta se corrige?</p>
+        <div id="ia-opciones"></div>
+      </div>
+      <p id="ia-resultado"></p>
+    </div>
+
+    <!-- Al terminar, esto reemplaza a todo: tu página hecha -->
     <div id="tipeo-logro" hidden>
       <div id="tipeo-pagina" aria-label="Tu página ya hecha"></div>
       <p id="tipeo-fichas"></p>
