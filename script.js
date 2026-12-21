@@ -1,10 +1,5 @@
-// ===== LeoCell · script.js =====
-// Aprende HTML estilo FreeCell, semana a semana.
-
 "use strict";
-
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
-
 // ---------- Los niveles ----------
 // Semanas 1 y 2: mínimo 20 cartas, máximo 24. Tutorial aparte.
 const NIVELES = {
@@ -541,6 +536,7 @@ $("btn-modo-clasica").onclick = () => {
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
+  pintarVista("", $("tipeo-vista"));
   $("tipeo-input").focus();
 };
 
@@ -571,6 +567,7 @@ tipeoInput.addEventListener("input", () => {
     return;
   }
   tipeoAnterior = tipeoInput.value;
+  pintarVista(tipeoInput.value, $("tipeo-vista"));
 });
 $("tipeo-meta").addEventListener("copy", e => e.preventDefault());
 $("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
