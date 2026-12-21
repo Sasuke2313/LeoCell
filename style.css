@@ -9,11 +9,27 @@
   --dorado:#facc15;
   --texto:#1c2430;
 
+  /* Los dos colores del mundo. Los palos se quedan, el color alterna:
+     palo 0 y 2 van de color A, palo 1 y 3 de color B.
+     Así <p> y </p> salen de un color y el texto del otro. */
+  --color-a:#123064;        /* azul */
+  --color-b:#b45309;        /* dorado oscuro, legible sobre blanco */
+  --color-a-claro:#79c0ff;  /* para fondo oscuro: chips y ases */
+  --color-b-claro:#facc15;
+
   /* Las cartas, como las normales */
   --carta-ancho:74px;
   --carta-alto:104px;
   --encime:30px;
 }
+
+/* La pareja de colores cambia cada semana, los palos no */
+body[data-mundo="1"]{--color-a:#123064;--color-b:#b45309;--color-a-claro:#79c0ff;--color-b-claro:#facc15} /* El Puerto: azul y dorado */
+body[data-mundo="2"]{--color-a:#7c2d12;--color-b:#a16207;--color-a-claro:#fdba74;--color-b-claro:#fde047} /* La Cafetería: café y mostaza */
+body[data-mundo="3"]{--color-a:#c8102e;--color-b:#1c2430;--color-a-claro:#ff7b72;--color-b-claro:#c9d1d9} /* El Carro Rojo: rojo y negro */
+body[data-mundo="4"]{--color-a:#155e75;--color-b:#c2410c;--color-a-claro:#67e8f9;--color-b-claro:#fdba74} /* El Taller: acero y naranja */
+body[data-mundo="5"]{--color-a:#111827;--color-b:#991b1b;--color-a-claro:#e5e7eb;--color-b-claro:#fca5a5} /* El Dominó: negro y rojo ficha */
+body[data-mundo="6"]{--color-a:#047857;--color-b:#b45309;--color-a-claro:#6ee7b7;--color-b-claro:#facc15} /* El Consulado: verde quetzal y dorado */
 
 *{box-sizing:border-box}
 
@@ -32,8 +48,13 @@ body::before{
   z-index:-1;
   background:url("img/fondo-puerto.jpeg") center/100% 100% no-repeat;
 }
+body[data-mundo="2"]::before{background-image:url("img/fondo-cafeteria.jpeg")}
+body[data-mundo="3"]::before{background-image:url("img/fondo-carro.jpeg")}
+body[data-mundo="4"]::before{background-image:url("img/fondo-taller.jpeg")}
+body[data-mundo="5"]::before{background-image:url("img/fondo-domino.jpeg")}
+body[data-mundo="6"]::before{background-image:url("img/fondo-consulado.jpeg")}
 @media (min-width:700px){
-  body::before{background-image:url("img/fondo-puerto-ancho.jpeg")}
+  body[data-mundo="1"]::before{background-image:url("img/fondo-puerto-ancho.jpeg")}
 }
 
 main{max-width:640px;margin:0 auto}
@@ -146,10 +167,8 @@ main{max-width:640px;margin:0 auto}
   font-size:14px;font-weight:700;
   color:#c9d1d9;
 }
-.chip.palo-0{color:#79c0ff}
-.chip.palo-1{color:#ff7b72}
-.chip.palo-2{color:#7ee787}
-.chip.palo-3{color:#facc15}
+.chip.palo-0,.chip.palo-2{color:var(--color-a-claro)}
+.chip.palo-1,.chip.palo-3{color:var(--color-b-claro)}
 .chip.hueco{
   color:var(--dorado);
   border:1.5px dashed var(--dorado);
@@ -253,13 +272,27 @@ button:disabled{opacity:.4;cursor:default}
 
 .fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 
+/* La mesa crece con el nivel y las cartas se achican para caber */
+#mesa{flex-wrap:nowrap}
+#mesa[data-columnas="6"]{--carta-ancho:64px;--carta-alto:92px;gap:7px}
+#mesa[data-columnas="8"]{--carta-ancho:56px;--carta-alto:82px;gap:6px}
+
 /* Las pilas encimadas, como FreeCell */
 .columna{
   position:relative;
   width:var(--carta-ancho);
   flex:0 0 auto;
+  border-radius:10px;
 }
 .columna .carta{position:absolute;left:0}
+/* Columna vacía: ahí puede caer cualquier escalera */
+.columna.vacia{
+  height:var(--carta-alto);
+  border:2px dashed rgba(255,255,255,.55);
+  background:rgba(0,0,0,.2);
+}
+/* Columna donde sí puede caer la escalera marcada */
+.columna.destino{outline:3px dashed var(--dorado);outline-offset:3px}
 
 .celda,.casilla{
   width:var(--carta-ancho);height:var(--carta-alto);
@@ -290,7 +323,7 @@ button:disabled{opacity:.4;cursor:default}
 .carta{
   width:var(--carta-ancho);height:var(--carta-alto);
   padding:5px 6px;
-  background:var(--blanco);color:var(--rojo);
+  background:var(--blanco);color:var(--color-a);
   border-radius:10px;cursor:pointer;
   display:flex;flex-direction:column;
   align-items:center;justify-content:space-between;
@@ -317,23 +350,34 @@ button:disabled{opacity:.4;cursor:default}
 .carta .pie{
   font-family:system-ui;font-size:11px;font-weight:800;
 }
-.carta.tapada{cursor:default}
+.carta.tapada{cursor:pointer}
 .carta.pista{outline:4px solid var(--dorado)}
 .carta.puesta{outline:4px solid var(--verde-leo)}
+/* La escalera marcada, lista para moverse */
+.carta.marcada{
+  outline:4px solid var(--dorado);
+  transform:translateY(-8px);
+  box-shadow:0 10px 16px rgba(0,0,0,.5);
+  z-index:5;
+}
 
-.carta.palo-0{color:var(--marino);border-top:8px solid var(--marino)}
-.carta.palo-1{color:var(--rojo);border-top:8px solid var(--rojo)}
-.carta.palo-2{color:var(--verde-leo);border-top:8px solid var(--verde-leo)}
-.carta.palo-3{color:#b45309;border-top:8px solid var(--dorado)}
-.carta.palo-0 .pie{color:var(--marino)}
-.carta.palo-1 .pie{color:var(--rojo)}
-.carta.palo-2 .pie{color:var(--verde-leo)}
-.carta.palo-3 .pie{color:#b45309}
+.carta.palo-0,.carta.palo-2{color:var(--color-a);border-top:8px solid var(--color-a)}
+.carta.palo-1,.carta.palo-3{color:var(--color-b);border-top:8px solid var(--color-b-claro)}
+.carta.palo-0 .pie,.carta.palo-2 .pie{color:var(--color-a)}
+.carta.palo-1 .pie,.carta.palo-3 .pie{color:var(--color-b)}
 
-.casilla.fundacion.palo-0{border-color:#5b8def;color:#5b8def}
-.casilla.fundacion.palo-1{border-color:#ff6b81;color:#ff6b81}
-.casilla.fundacion.palo-2{border-color:#4ade80;color:#4ade80}
-.casilla.fundacion.palo-3{border-color:var(--dorado);color:var(--dorado)}
+.casilla.fundacion.palo-0,.casilla.fundacion.palo-2{border-color:var(--color-a-claro);color:var(--color-a-claro)}
+.casilla.fundacion.palo-1,.casilla.fundacion.palo-3{border-color:var(--color-b-claro);color:var(--color-b-claro)}
+
+/* La línea que dice qué traes marcado */
+#ayuda-escalera{
+  max-width:640px;margin:8px auto 0;
+  background:rgba(0,0,0,.55);
+  border:2px solid var(--dorado);
+  border-radius:999px;padding:6px 14px;
+  font-weight:700;font-size:14px;
+  text-shadow:none;
+}
 
 /* Carcasas del Centro Electrónico */
 body[data-estilo="cafeteria"] .carta{
@@ -344,10 +388,10 @@ body[data-estilo="carro"] .carta{
   background:linear-gradient(160deg,#3a0d16,#7f1d1d);
   box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.25);
 }
-body[data-estilo="carro"] .carta.palo-0{color:#93c5fd}
-body[data-estilo="carro"] .carta.palo-1{color:#fca5a5}
-body[data-estilo="carro"] .carta.palo-2{color:#86efac}
-body[data-estilo="carro"] .carta.palo-3{color:var(--dorado)}
+body[data-estilo="carro"] .carta.palo-0,
+body[data-estilo="carro"] .carta.palo-2{color:var(--color-a-claro)}
+body[data-estilo="carro"] .carta.palo-1,
+body[data-estilo="carro"] .carta.palo-3{color:var(--color-b-claro)}
 body[data-estilo="carro"] .carta .pie{color:inherit}
 body[data-estilo="dorada"] .carta{
   background:linear-gradient(160deg,#fff7cc,#facc15 55%,#eab308);
@@ -557,6 +601,10 @@ dialog[open]{animation:sube .22s ease-out}
     --carta-alto:90px;
     --encime:26px;
   }
+  #mesa[data-columnas="6"]{--carta-ancho:52px;--carta-alto:78px;gap:5px}
+  #mesa[data-columnas="8"]{--carta-ancho:40px;--carta-alto:62px;gap:4px}
+  #mesa[data-columnas="8"] .carta .dibujo{font-size:18px}
+  #mesa[data-columnas="8"] .carta .pie{display:none}
 
   body{padding:8px 10px 20px}
   #encabezado h1{font-size:26px;margin:2px 0 0}
@@ -594,6 +642,7 @@ dialog[open]{animation:sube .22s ease-out}
   #arriba .carta .dibujo{font-size:20px}
   #arriba .casilla.fundacion{font-size:22px}
   #controles{margin:12px 0}
+  #ayuda-escalera{font-size:13px}
 
   #tipeo-partido{grid-template-columns:1fr}
   #tipeo-vista{min-height:90px}
