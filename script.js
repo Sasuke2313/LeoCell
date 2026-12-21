@@ -17,7 +17,7 @@ const NIVELES = {
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
       "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color y su dibujo: el barco azul, el tiburón rojo, el camaleón verde y el café dorado. Cada carta tiene su palo fijo, como en las cartas de verdad: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
-      "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
+      "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Y en la caja que dice Tu página se va formando lo que llevas, con un hueco donde va la que sigue. Otro café.",
       "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
       "Listo, a jugar. La primera carta es <body>, del barco azul, las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
@@ -26,7 +26,7 @@ const NIVELES = {
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió solita a la A1, la del barco, porque <body> es estructura. Sigue <h1>, del café dorado, las A4, el título grande. Búscalo y tócalo.",
+      "¿Viste? Subió solita a la A1, la del barco, porque <body> es estructura. Y mira arriba, tu página ya empezó. Sigue <h1>, del café dorado, las A4, el título grande. Búscalo y tócalo.",
       "Esa cayó en la A4, la del café. Ahora va lo que dice el título: Hola, del camaleón verde, las A3. Todo el texto es del camaleón, ese soy yo.",
       "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja. Toca </h1>, la del café, y cerramos el título.",
       "Encima de la A4, con su pareja. Sigue <p>, del café también, un párrafo, porque también es contenido. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
@@ -232,6 +232,25 @@ function crearCarta(carta, palo, extra = "", etiqueta = "") {
   return el;
 }
 
+// Tu página formándose arriba, con el hueco de la que sigue.
+function pintarPagina() {
+  const tira = $("pagina-tira");
+  tira.innerHTML = "";
+  orden.slice(0, puestas).forEach(carta => {
+    const chip = document.createElement("span");
+    chip.className = "chip palo-" + paloDe(carta);
+    chip.textContent = carta;
+    tira.append(chip);
+  });
+  if (puestas < orden.length) {
+    const hueco = document.createElement("span");
+    hueco.className = "chip hueco";
+    hueco.textContent = "?";
+    tira.append(hueco);
+  }
+  tira.scrollLeft = tira.scrollWidth;
+}
+
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
@@ -304,6 +323,7 @@ function dibujar() {
   pintarMapa();
   pintarEntrevista();
   pintarObjetivo();
+  pintarPagina();
 }
 
 function colocar() {
@@ -317,7 +337,7 @@ function colocar() {
     leo("feliz", "Eso. Todas en su lugar. Ahora la cerramos, tú eliges cómo.");
     abrirTipeo();
   } else {
-    leo("normal", "Bien. Sigue la que va después de " + orden[puestas - 1]);
+    leo("normal", "Bien. Mira tu página arriba, ahí está el hueco que sigue.");
   }
   dibujar();
 }
@@ -342,8 +362,8 @@ function tocarColumna(i) {
       recordar();
       libres[hueco] = columnas[i].pop();
       leo("normal", guia
-        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera, y si te arrepientes, Deshacer. Primero va " + orden[puestas]
-        : "Guardada en celda libre. Piensa, no hay prisa.");
+        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera, y si te arrepientes, Deshacer."
+        : "Guardada en celda libre. Piensa qué toca en el hueco, o pídeme un café.");
       dibujar();
     } else {
       leo("pensando", "Celdas llenas, cuarto down. Esa carta todavía no va, busca la que sigue, o deshaz una jugada.");
@@ -359,7 +379,7 @@ function tocarLibre(i) {
     registrarObjetivo("libre");
     colocar();
   } else {
-    leo("pensando", "Esa todavía no. Primero va " + orden[puestas]);
+    leo("pensando", "Esa todavía no. Fíjate en el hueco de tu página, ¿qué toca ahí?");
   }
 }
 
@@ -376,7 +396,7 @@ $("btn-deshacer").onclick = () => {
   deshizo = true;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
-  leo("pensando", "Listo, como si no hubiera pasado. La que sigue es " + orden[puestas] + ", piénsala con calma.");
+  leo("pensando", "Listo, como si no hubiera pasado. Piénsala con calma.");
   dibujar();
 };
 
@@ -830,20 +850,16 @@ function objetivoDeHoy() {
 }
 
 function pintarObjetivo() {
-  const caja = $("objetivo-caja");
   const o = progreso.objetivo;
   $("btn-partida-dia").textContent =
     o && o.fecha === fechaHoy() && o.hecho
       ? "✅ Partida hecha" : "📅 Partida del Día";
-  if (!o || o.fecha !== fechaHoy()) { caja.hidden = true; return; }
-  const datos = OBJETIVOS.find(x => x.id === o.id);
-  if (!datos) { caja.hidden = true; return; }
-  caja.hidden = false;
-  $("objetivo-texto").textContent = datos.texto;
-  $("objetivo-progreso").textContent =
-    o.hecho ? "✅ +5 fichas" : o.avance + "/" + datos.meta;
-  $("objetivo-racha").textContent =
-    progreso.racha > 1 ? "🔥 " + progreso.racha + " días" : "";
+  const datos = o && o.fecha === fechaHoy()
+    ? OBJETIVOS.find(x => x.id === o.id) : null;
+  $("objetivo-mini").textContent = !datos ? ""
+    : o.hecho ? "✅ Objetivo de hoy hecho"
+    : "🎯 Hoy: " + datos.texto + " (" + o.avance + "/" + datos.meta + ")" +
+      (progreso.racha > 1 ? " · 🔥 " + progreso.racha + " días" : "");
 }
 
 function registrarObjetivo(id, cantidad = 1) {
