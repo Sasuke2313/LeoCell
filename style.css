@@ -91,21 +91,57 @@ main{max-width:640px;margin:0 auto}
   line-height:1.5;
 }
 
-#objetivo-caja{
+/* Tu página formándose, estilo consola */
+#pagina-caja{
   max-width:640px;margin:8px auto 4px;
-  background:rgba(124,45,18,.88);
-  border:2px solid var(--dorado);
-  border-radius:14px;padding:8px 14px;
-  display:flex;gap:10px;align-items:center;justify-content:center;
-  flex-wrap:wrap;
-  text-shadow:none;font-weight:700;
+  background:#0d1117;
+  border:2px solid rgba(255,255,255,.25);
+  border-radius:14px;
+  overflow:hidden;
+  text-shadow:none;text-align:left;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
 }
-#objetivo-caja[hidden]{display:none}
-#objetivo-label{
-  font-size:12px;font-weight:800;letter-spacing:2px;
-  text-transform:uppercase;color:var(--dorado);
+#pagina-barra{
+  display:flex;align-items:center;gap:10px;
+  background:#161b22;
+  border-bottom:1px solid rgba(255,255,255,.14);
+  padding:6px 12px;
 }
-#objetivo-progreso{background:rgba(0,0,0,.35);border-radius:999px;padding:2px 10px}
+#pagina-puntos{font-size:10px;letter-spacing:2px}
+#pagina-label{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:12.5px;font-weight:700;color:#c9d1d9;
+}
+#pagina-tira{
+  display:flex;gap:6px;
+  padding:10px 12px 6px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+#pagina-tira::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;
+  font-size:14px;font-weight:700;
+  color:#c9d1d9;
+}
+.chip.palo-0{color:#79c0ff}
+.chip.palo-1{color:#ff7b72}
+.chip.palo-2{color:#7ee787}
+.chip.palo-3{color:#facc15}
+.chip.hueco{
+  color:var(--dorado);
+  border:1.5px dashed var(--dorado);
+  border-radius:6px;
+  padding:0 8px;
+  animation:parpadea 1.2s steps(2) infinite;
+}
+@keyframes parpadea{50%{opacity:.35}}
+#objetivo-mini{
+  display:block;
+  padding:0 12px 9px;
+  font-size:12.5px;color:#8b949e;
+}
 
 button{
   font:inherit;font-weight:700;cursor:pointer;
@@ -250,6 +286,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 .carta .esquina{
   align-self:flex-start;
+  width:100%;
   font-size:11px;font-weight:800;line-height:1.15;
   text-align:left;word-break:break-all;
 }
@@ -491,7 +528,9 @@ dialog[open]{animation:sube .22s ease-out}
   #fichas-saldo,#fichas-carrito{padding:5px 9px}
   #estructura-caja{padding:6px 10px;margin:6px auto 2px}
   #estructura{font-size:11px}
-  #objetivo-caja{padding:6px 10px;font-size:13px}
+  #pagina-tira{padding:8px 10px 4px}
+  .chip{font-size:12.5px}
+  #objetivo-mini{padding:0 10px 8px}
 
   #juego h2{font-size:19px;margin:8px 0 0}
   #nombre-nivel{font-size:13px}
