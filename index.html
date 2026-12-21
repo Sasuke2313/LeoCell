@@ -10,7 +10,7 @@
 <link rel="icon" href="img/icono-512.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-mundo="1">
 
 <header id="encabezado">
   <h1><img id="logo" src="img/icono-512.png" alt=""> LeoCell</h1>
@@ -61,10 +61,10 @@
 
     <div id="arriba">
       <div class="grupo">
-        <div id="libres" class="fila"></div>
+        <div id="libres" class="fila" aria-label="Celdas libres"></div>
       </div>
       <div class="grupo">
-        <div id="fundaciones" class="fila">
+        <div id="fundaciones" class="fila" aria-label="Ases">
           <div class="casilla fundacion" data-fundacion="0">A</div>
           <div class="casilla fundacion" data-fundacion="1">A</div>
           <div class="casilla fundacion" data-fundacion="2">A</div>
@@ -73,7 +73,11 @@
       </div>
     </div>
 
-    <div id="mesa" class="fila"></div>
+    <!-- Las columnas las crea el JS. data-columnas crece con el nivel:
+         4 en las semanas 1 y 2, 6 en la 3 y 4, 8 en la 5 y 6. -->
+    <div id="mesa" class="fila" data-columnas="4" aria-label="Columnas de cartas"></div>
+
+    <p id="ayuda-escalera" hidden></p>
 
     <p id="controles">
       <button id="btn-deshacer">↩ Deshacer</button>
