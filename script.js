@@ -1,6 +1,9 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
+// Roadmap: El Puerto, La Cafetería, El Carro Rojo.
+// Curva: 18 a 26, 27 a 32, 34 a 42 cartas. Tutorial aparte.
+// Los paquetes se reparten al revés, para hacer escaleras.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -1061,13 +1064,31 @@ $("btn-modo-clasica").onclick = () => {
   $("tipeo-formulario").hidden = false;
   const meta = $("tipeo-meta");
   meta.innerHTML = "";
-  orden.forEach((carta, i) => {
-    const span = document.createElement("span");
-    span.className = "meta-carta";
-    span.textContent = carta;
-    meta.append(span);
-    if (i < orden.length - 1) meta.append("\n");
+  // La meta se pinta como se escribe: <p>texto</p> en un renglón,
+  // no carta por renglón, para que en celular no haya que scrollear.
+  const esBloque = c => /^<(title|h1|h2|h3|p|blockquote)[\s>]/.test(c);
+  const esEstructura = c =>
+    ["<!DOCTYPE html>", "<html>", "<head>", "</head>", "<body>",
+     "</body>", "</html>", "<br>", "<hr>", "</blockquote>"].includes(c);
+  let renglon = [];
+  const soltarRenglon = () => {
+    if (!renglon.length) return;
+    renglon.forEach(carta => {
+      const span = document.createElement("span");
+      span.className = "meta-carta";
+      span.textContent = carta;
+      meta.append(span);
+    });
+    meta.append("\n");
+    renglon = [];
+  };
+  orden.forEach(carta => {
+    if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
+    renglon.push(carta);
+    if (esEstructura(carta) ||
+        /^<\/(title|h1|h2|h3|p)>$/.test(carta)) soltarRenglon();
   });
+  soltarRenglon();
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
@@ -1108,12 +1129,31 @@ tipeoInput.addEventListener("input", () => {
 $("tipeo-meta").addEventListener("copy", e => e.preventDefault());
 $("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
 
+// Las cartas de texto seguidas se fusionan: "Huele a mar" + "y a café"
+// se puede escribir junto, como en la vida real.
+function fusionarTextos(cartas) {
+  const fusionadas = [];
+  cartas.forEach((carta, i) => {
+    const anterior = fusionadas[fusionadas.length - 1];
+    if (anterior && !carta.startsWith("<") &&
+        !anterior.texto.startsWith("<")) {
+      anterior.texto += " " + carta;
+    } else {
+      fusionadas.push({ texto: carta, indice: i });
+    }
+  });
+  return fusionadas;
+}
+
 $("btn-revisar").onclick = () => {
-  const cartas = ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
-    .map(c => c.trim()).filter(c => c);
+  const escritas = fusionarTextos(
+    ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
+      .map(c => c.trim()).filter(c => c));
+  const meta = fusionarTextos(orden);
   let cual = -1;
-  for (let i = 0; i < Math.max(cartas.length, orden.length); i++) {
-    if (normalizarCarta(cartas[i] || "") !== normalizarCarta(orden[i] || "")) {
+  for (let i = 0; i < Math.max(escritas.length, meta.length); i++) {
+    if (normalizarCarta(escritas[i]?.texto || "") !==
+        normalizarCarta(meta[i]?.texto || "")) {
       cual = i;
       break;
     }
@@ -1123,15 +1163,16 @@ $("btn-revisar").onclick = () => {
     return;
   }
   erroresTipeo++;
+  const indiceMeta = meta[cual] ? meta[cual].indice : orden.length - 1;
   const donde = cual === 0 ? "La primera carta"
-    : cual === orden.length - 1 ? "La última carta"
-    : "La carta " + (cual + 1);
+    : cual === meta.length - 1 ? "La última carta"
+    : "La carta " + (indiceMeta + 1);
   leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
   $("tipeo-resultado").textContent =
     "Todavía no. " + donde + " quedó distinta a la meta.";
   document.querySelectorAll(".meta-carta").forEach((span, i) => {
-    span.classList.toggle("error", i === cual);
-    if (i === cual) span.scrollIntoView({ block: "center", behavior: "smooth" });
+    span.classList.toggle("error", i === indiceMeta);
+    if (i === indiceMeta) span.scrollIntoView({ block: "center", behavior: "smooth" });
   });
 };
 
