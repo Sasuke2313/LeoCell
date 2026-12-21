@@ -20,6 +20,7 @@
     <button id="fichas" title="Centro Electrónico">
       <span id="fichas-saldo">🁢 0</span><span id="fichas-carrito">🛒</span>
     </button>
+    <button id="btn-nube" title="Guardar tu progreso en la nube" aria-label="Guardar tu progreso en la nube">☁️</button>
     <span id="progreso">Tutorial</span>
     <button id="btn-historia">▶ Historia</button>
     <button id="btn-mesa-libre">🃏 Mesa Libre</button>
@@ -284,6 +285,91 @@
   </div>
 </dialog>
 
+<!-- POPUP: la nube. Tu progreso guardado con tu cuenta de Google. -->
+<dialog id="popup-nube" aria-label="Tu progreso en la nube">
+  <div id="nube">
+    <div class="popup-cabecera">
+      <h3>☁️ Tu progreso en la nube</h3>
+      <button class="popup-cerrar" data-cerrar="popup-nube" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="nube-estado">Tu progreso se guarda en este aparato. Entra con Google para guardarlo en la nube y recuperarlo en otro celular o compu.</p>
+    <button id="btn-nube-entrar">Entrar con Google</button>
+    <button id="btn-nube-salir" hidden>Salir de mi cuenta</button>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCSKosBe2yW-Y9RKLJ7ze7PH_9pBGuR8NM",
+  authDomain: "leocell-dbb3b.firebaseapp.com",
+  projectId: "leocell-dbb3b",
+  storageBucket: "leocell-dbb3b.firebasestorage.app",
+  messagingSenderId: "959099223916",
+  appId: "1:959099223916:web:f0562ef91ab1ebe992fd49"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const btnNube = document.getElementById("btn-nube");
+const popupNube = document.getElementById("popup-nube");
+const nubeEstado = document.getElementById("nube-estado");
+const btnEntrar = document.getElementById("btn-nube-entrar");
+const btnSalir = document.getElementById("btn-nube-salir");
+
+btnNube.addEventListener("click", () => popupNube.showModal());
+
+btnEntrar.addEventListener("click", async () => {
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    nubeEstado.textContent = "No se pudo entrar. Revisa tu conexión e inténtalo otra vez.";
+  }
+});
+
+btnSalir.addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, (usuario) => {
+  if (usuario) {
+    btnNube.textContent = "☁️✅";
+    btnNube.title = "Progreso guardado en la nube: " + usuario.email;
+    nubeEstado.textContent = "Ya estás dentro como " + usuario.email + ". Tu progreso se guarda solo en la nube.";
+    btnEntrar.hidden = true;
+    btnSalir.hidden = false;
+  } else {
+    btnNube.textContent = "☁️";
+    btnNube.title = "Guardar tu progreso en la nube";
+    nubeEstado.textContent = "Tu progreso se guarda en este aparato. Entra con Google para guardarlo en la nube y recuperarlo en otro celular o compu.";
+    btnEntrar.hidden = false;
+    btnSalir.hidden = true;
+  }
+  // El JS del juego escucha esto para bajar o subir el progreso.
+  window.dispatchEvent(new CustomEvent("nube-usuario", { detail: usuario }));
+});
+
+// Lo que el JS del juego va a usar para sincronizar.
+// guardar: recibe el objeto de progreso. cargar: devuelve el de la nube o null.
+window.nube = {
+  usuario: () => auth.currentUser,
+  async guardar(progreso) {
+    if (!auth.currentUser) return false;
+    await setDoc(doc(db, "usuarios", auth.currentUser.uid), progreso);
+    return true;
+  },
+  async cargar() {
+    if (!auth.currentUser) return null;
+    const foto = await getDoc(doc(db, "usuarios", auth.currentUser.uid));
+    return foto.exists() ? foto.data() : null;
+  }
+};
+</script>
 <script src="script.js"></script>
 </body>
 </html>
