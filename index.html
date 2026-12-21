@@ -9,6 +9,29 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icono-512.png">
 <link rel="stylesheet" href="style.css">
+<style>
+/* Tutorial y nube: una sola ficha partida, como la de fichas */
+#tut-nube {
+  display: inline-flex;
+  vertical-align: middle;
+  border: 2px solid #111;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+#tut-nube button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  padding: 0.35em 0.6em;
+  cursor: pointer;
+}
+#tut-nube #btn-nube {
+  border-left: 2px solid #111;
+}
+</style>
 </head>
 <body data-mundo="1">
 
@@ -16,11 +39,10 @@
   <h1><img id="logo" src="img/icono-512.png" alt=""> LeoCell</h1>
   <p id="subtitulo">Aprende HTML estilo FreeCell, semana a semana</p>
   <p id="marcador">
-    <button id="btn-tutorial">🎓 Tutorial</button>
+    <span id="tut-nube"><button id="btn-tutorial" title="Tutorial">🎓 Tut</button><button id="btn-nube" title="Guardar tu progreso en la nube" aria-label="Guardar tu progreso en la nube">☁️</button></span>
     <button id="fichas" title="Centro Electrónico">
       <span id="fichas-saldo">🁢 0</span><span id="fichas-carrito">🛒</span>
     </button>
-    <button id="btn-nube" title="Guardar tu progreso en la nube" aria-label="Guardar tu progreso en la nube">☁️</button>
     <span id="progreso">Tutorial</span>
     <button id="btn-historia">▶ Historia</button>
     <button id="btn-mesa-libre">🃏 Mesa Libre</button>
@@ -125,7 +147,7 @@
 
       <details class="semana" data-mundo="3">
         <summary>
-          <strong>Semana 3 · El Carro Rojo</strong>
+          <strong>Semana 3 · El Laurel</strong>
           <span>Enlaces, las puertas</span>
         </summary>
         <div class="niveles">
@@ -379,8 +401,6 @@ onAuthStateChanged(auth, (usuario) => {
   window.dispatchEvent(new CustomEvent("nube-usuario", { detail: usuario }));
 });
 
-// Lo que el JS del juego va a usar para sincronizar.
-// guardar: recibe el objeto de progreso. cargar: devuelve el de la nube o null.
 window.nube = {
   usuario: () => auth.currentUser,
   async guardar(progreso) {
