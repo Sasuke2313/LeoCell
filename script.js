@@ -249,38 +249,32 @@ function pintarPagina() {
   tira.scrollLeft = tira.scrollWidth;
 }
 
-// Qué te piden ahorita, carta por carta. Esto no es café:
-// el café te marca dónde está, esto nomás dice qué sigue.
-function instruccionSiguiente() {
-  if (puestas >= orden.length) return "// Listo, página completa";
-  const carta = orden[puestas];
-  const antes = orden[puestas - 1] || "";
-  if (!carta.startsWith("<")) {
-    if (antes === "<title>") return '// Ahora: el texto del título, "' + carta + '"';
-    if (antes === "<h1>") return '// Ahora: el texto del título grande, "' + carta + '"';
-    return '// Ahora: el texto, "' + carta + '"';
-  }
-  const que = {
-    "<!DOCTYPE html>": "declara que esto es HTML",
-    "<html>": "abre la página",
-    "<head>": "abre la cabeza, lo que no se ve",
-    "<title>": "abre el título de la pestaña",
-    "</title>": "cierra el título de la pestaña",
-    "</head>": "cierra la cabeza",
-    "<body>": "abre el cuerpo, lo que sí se ve",
-    "<h1>": "abre el título grande",
-    "</h1>": "cierra el título grande",
-    "<p>": "abre un párrafo",
-    "</p>": "cierra el párrafo",
-    "</body>": "cierra el cuerpo",
-    "</html>": "cierra la página"
-  }[carta] || "pon la que sigue";
-  return "// Ahora: " + que;
+// Cómo debe quedar la página, como la tablita de resultado.
+// Se arma solito de las cartas del nivel, no hay que escribirlo.
+function resultadoEsperado() {
+  const partes = [];
+  let dentro = null, texto = "";
+  const cerrar = () => {
+    if (!dentro) return;
+    const limpio = texto.replace(/\s+/g, " ").trim();
+    if (dentro === "title") partes.push('pestaña "' + limpio + '"');
+    if (dentro === "h1") partes.push('título "' + limpio + '"');
+    if (dentro === "p") partes.push('párrafo "' + limpio + '"');
+    dentro = null; texto = "";
+  };
+  orden.forEach(carta => {
+    if (carta === "<title>") dentro = "title";
+    else if (carta === "<h1>") dentro = "h1";
+    else if (carta === "<p>") dentro = "p";
+    else if (["</title>", "</h1>", "</p>"].includes(carta)) cerrar();
+    else if (dentro && !carta.startsWith("<")) texto += carta + " ";
+  });
+  return "👀 Resultado: " + partes.join(" · ");
 }
 
 function pintarMision() {
   $("mision").textContent = "🎯 Misión: " + (MISIONES[nivelActual] || "");
-  $("ahora").textContent = instruccionSiguiente();
+  $("ahora").textContent = resultadoEsperado();
 }
 
 function pintarVista(armado, destino) {
