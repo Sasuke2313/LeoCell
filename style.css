@@ -51,8 +51,15 @@ body[data-mundo="3"]::before{background-image:url("img/fondo-carro.jpeg")}
 body[data-mundo="4"]::before{background-image:url("img/fondo-taller.jpeg")}
 body[data-mundo="5"]::before{background-image:url("img/fondo-domino.jpeg")}
 body[data-mundo="6"]::before{background-image:url("img/fondo-consulado.jpeg")}
+/* En computadora, la versión ancha de cada mundo,
+   para que la foto no se estire. */
 @media (min-width:700px){
   body[data-mundo="1"]::before{background-image:url("img/fondo-puerto-ancho.jpeg")}
+  body[data-mundo="2"]::before{background-image:url("img/fondo-cafeteria-ancho.jpeg")}
+  body[data-mundo="3"]::before{background-image:url("img/fondo-carro-ancho.jpeg")}
+  body[data-mundo="4"]::before{background-image:url("img/fondo-taller-ancho.jpeg")}
+  body[data-mundo="5"]::before{background-image:url("img/fondo-domino-ancho.jpeg")}
+  body[data-mundo="6"]::before{background-image:url("img/fondo-consulado-ancho.jpeg")}
 }
 
 main{max-width:640px;margin:0 auto}
@@ -193,13 +200,32 @@ button:disabled{opacity:.4;cursor:default}
 
 /* ===== Mapa de semanas ===== */
 #mapa h2{margin:22px 0 4px}
+/* La casa es una franja ancha con foto, como las tarjetas
+   de las semanas. La imagen ancha sirve en celular y en lap;
+   se recorta quedándose con la parte baja, donde está la casa. */
 #casa{
-  background:rgba(0,0,0,.45);
+  position:relative;
   border:2px dashed rgba(255,255,255,.45);
-  border-radius:16px;padding:10px;margin:14px 0;
+  border-radius:16px;margin:14px 0;
+  overflow:hidden;
+  padding:0;
+  background:none;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);
 }
-#casa-dibujo{font-size:44px;margin:4px 0}
-#casa-texto{margin:0;opacity:.9}
+#casa-dibujo{margin:0;line-height:0}
+#casa-dibujo img{
+  width:100%;height:150px;
+  object-fit:cover;
+  object-position:center 68%;
+  display:block;
+}
+#casa-texto{
+  position:absolute;left:0;right:0;bottom:0;
+  margin:0;padding:22px 10px 8px;
+  background:linear-gradient(transparent,rgba(0,0,0,.75));
+  font-weight:700;
+  text-shadow:0 2px 6px rgba(0,0,0,.8);
+}
 
 #semanas{padding:0;margin:0;text-align:left}
 .semana{
@@ -676,6 +702,8 @@ dialog[open]{animation:sube .22s ease-out}
   #arriba .casilla.fundacion{font-size:22px}
   #controles{margin:12px 0}
   #ayuda-escalera{font-size:13px;border-radius:14px}
+
+  #casa-dibujo img{height:120px}
 
   #tipeo-partido{grid-template-columns:1fr}
   #tipeo-meta{font-size:12.5px;max-height:170px}
