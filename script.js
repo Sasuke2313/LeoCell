@@ -85,6 +85,11 @@ const CLAVE = "leocell_progreso";
 let progreso = JSON.parse(localStorage.getItem(CLAVE) || "{}");
 progreso.completados = progreso.completados || [];
 progreso.fichas = progreso.fichas || 0;
+progreso.tienda = progreso.tienda ||
+  { estilo: "clasica", palos: "clasicos", comprados: [], reintentos: 0, cafesEntrevista: 0 };
+progreso.objetivo = progreso.objetivo || null;
+progreso.racha = progreso.racha || 0;
+progreso.ultimoDia = progreso.ultimoDia || "";
 
 function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(progreso));
@@ -98,7 +103,7 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
     puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0,
-    historial = [];
+    historial = [], deshizo = false, erroresTipeo = 0;
 
 function leo(gesto, texto) {
   const archivo = gesto === "normal" ? "oficial" : gesto;
@@ -136,6 +141,7 @@ function cargarNivel(n) {
   puestas = 0;
   cafes = 0;
   historial = [];
+  deshizo = false;
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
@@ -150,7 +156,14 @@ function cargarNivel(n) {
 }
 
 // Cada carta pertenece a un palo según su lugar en el orden: A1, A2, A3, A4
-const PALOS = ["♠ A1", "♥ A2", "♣ A3", "♦ A4"];
+const TEMAS_PALOS = {
+  clasicos: ["♠ A1", "♥ A2", "♣ A3", "♦ A4"],
+  casa:     ["🏠 A1", "🚪 A2", "🪟 A3", "💡 A4"],
+  puerto:   ["⚓ A1", "🐚 A2", "🌊 A3", "⛵ A4"]
+};
+function palosActuales() {
+  return TEMAS_PALOS[progreso.tienda.palos] || TEMAS_PALOS.clasicos;
+}
 function paloDe(carta) {
   return orden.indexOf(carta) % 4;
 }
@@ -176,6 +189,7 @@ function pintarVista(armado) {
 }
 
 function dibujar() {
+  const palos = palosActuales();
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
@@ -184,7 +198,7 @@ function dibujar() {
       const esTope = j === col.length - 1;
       const el = document.createElement("div");
       el.className = "carta palo-" + paloDe(carta) + (esTope ? "" : " tapada");
-      el.innerHTML = "<small>" + (esTope ? PALOS[paloDe(carta)] : "·") + "</small>";
+      el.innerHTML = "<small>" + (esTope ? palos[paloDe(carta)] : "·") + "</small>";
       el.append(document.createTextNode(carta));
       if (esTope) el.onclick = () => tocarColumna(i);
       d.append(el);
@@ -197,7 +211,7 @@ function dibujar() {
     const el = document.createElement("div");
     if (carta) {
       el.className = "carta palo-" + paloDe(carta);
-      el.innerHTML = "<small>" + PALOS[paloDe(carta)] + "</small>";
+      el.innerHTML = "<small>" + palos[paloDe(carta)] + "</small>";
       el.append(document.createTextNode(carta));
       el.onclick = () => tocarLibre(i);
     } else {
@@ -216,7 +230,7 @@ function dibujar() {
     }
     if (ultima) {
       el.className = "carta puesta palo-" + i;
-      el.innerHTML = "<small>" + PALOS[i] + " · " + cuantas + "</small>";
+      el.innerHTML = "<small>" + palos[i] + " · " + cuantas + "</small>";
       el.append(document.createTextNode(ultima));
     } else {
       el.className = "casilla fundacion palo-" + i;
@@ -228,13 +242,17 @@ function dibujar() {
   const armado = orden.slice(0, puestas).join("\n");
   pagina.textContent = puestas ? armado : "<!-- aquí nace tu página -->";
   pintarVista(armado);
-  $("fichas").textContent = "🁢 " + progreso.fichas + " fichas";
+  $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
+  document.body.dataset.estilo = progreso.tienda.estilo;
   pintarMapa();
   pintarEntrevista();
+  pintarObjetivo();
 }
 
 function colocar() {
   puestas++;
+  registrarObjetivo("colocar");
+  if (deshizo) { registrarObjetivo("deshacer"); deshizo = false; }
   if (guia && guia[puestas]) {
     leo(puestas === orden.length ? "feliz" : "normal", guia[puestas]);
     if (puestas === orden.length) abrirTipeo();
@@ -281,6 +299,7 @@ function tocarLibre(i) {
   if (libres[i] === orden[puestas]) {
     recordar();
     libres[i] = null;
+    registrarObjetivo("libre");
     colocar();
   } else {
     leo("pensando", "Esa todavía no. Primero va " + orden[puestas]);
@@ -298,6 +317,7 @@ $("btn-deshacer").onclick = () => {
   columnas = antes.columnas;
   libres = antes.libres;
   puestas = antes.puestas;
+  deshizo = true;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
   leo("pensando", "Listo, como si no hubiera pasado. La que sigue es " + orden[puestas] + ", piénsala con calma.");
@@ -345,6 +365,7 @@ function mostrarPestana(cual) {
   vista.hidden = esCodigo;
   $("pestana-codigo").classList.toggle("activa", esCodigo);
   $("pestana-vista").classList.toggle("activa", !esCodigo);
+  if (!esCodigo) registrarObjetivo("vista");
 }
 $("pestana-codigo").onclick = () => mostrarPestana("codigo");
 $("pestana-vista").onclick = () => mostrarPestana("vista");
@@ -369,7 +390,13 @@ function consolaMostrar(cual) {
   $("consola-vista").hidden = esCodigo;
   $("consola-pestana-codigo").classList.toggle("activa", esCodigo);
   $("consola-pestana-vista").classList.toggle("activa", !esCodigo);
-  if (!esCodigo) $("consola-vista").srcdoc = $("consola-input").value;
+  if (!esCodigo) {
+    $("consola-vista").srcdoc = $("consola-input").value;
+    const codigo = $("consola-input").value.toLowerCase();
+    if (codigo.includes("<h1>") && codigo.includes("<p>")) {
+      registrarObjetivo("consola");
+    }
+  }
 }
 $("consola-pestana-codigo").onclick = () => consolaMostrar("codigo");
 $("consola-pestana-vista").onclick = () => consolaMostrar("vista");
@@ -391,6 +418,7 @@ function abrirTipeo() {
   $("tipeo-meta").textContent = orden.join("\n");
   $("tipeo-input").value = "";
   tipeoAnterior = "";
+  erroresTipeo = 0;
   $("tipeo-resultado").textContent = "";
   abrirPopup($("popup-tipeo"));
   $("tipeo-input").focus();
@@ -445,10 +473,13 @@ $("btn-revisar").onclick = () => {
       ? "¡Eso! Tutorial completo. Ya sabes cómo va esto. Ahora sí, al Puerto: toca Siguiente nivel."
       : "¿Ves? Sí podías. +" + ganadas + " fichas" +
         (cafes === 0 ? ", y sin café. Así me gusta." : "."));
+    if (cafes <= 1) registrarObjetivo("sin-cafe");
+    if (!erroresTipeo) registrarObjetivo("tipeo");
     $("btn-siguiente").hidden = false;
     pintarCasa();
     dibujar();
   } else {
+    erroresTipeo++;
     // Leo señala la primera línea distinta, sin dar la respuesta
     const lineas = $("tipeo-input").value.split("\n")
       .map(l => l.trim()).filter(l => l);
@@ -467,6 +498,139 @@ $("btn-revisar").onclick = () => {
       "Todavía no. " + donde + " quedó distinta a la meta.";
   }
 };
+
+// ---------- La tiendita de Leo ----------
+const CATALOGO = {
+  estilos: [
+    { id: "clasica",   nombre: "🎴 Clásica",     precio: 0 },
+    { id: "cafeteria", nombre: "☕ Cafetería",   precio: 30 },
+    { id: "carro",     nombre: "🚗 Carro Rojo",  precio: 40 },
+    { id: "dorada",    nombre: "✨ Dorada",      precio: 80 }
+  ],
+  palos: [
+    { id: "clasicos", nombre: "♠♥♣♦ Clásicos",  precio: 0 },
+    { id: "casa",     nombre: "🏠 De la casa",   precio: 25 },
+    { id: "puerto",   nombre: "⚓ Del puerto",   precio: 25 }
+  ],
+  reintentos: [
+    { id: "reintento", nombre: "↺ Reintento del objetivo", precio: 15 },
+    { id: "cafe-entrevista", nombre: "☕ Café en la entrevista", precio: 20 }
+  ]
+};
+
+function pintarTienda() {
+  $("tienda-saldo").textContent = "🁢 " + progreso.fichas + " fichas" +
+    " · ↺ " + progreso.tienda.reintentos +
+    " · ☕🎤 " + progreso.tienda.cafesEntrevista;
+
+  const pintar = (zona, lista, tipo) => {
+    zona.innerHTML = "";
+    lista.forEach(item => {
+      const fila = document.createElement("div");
+      fila.className = "tienda-item";
+      const nombre = document.createElement("span");
+      nombre.textContent = item.nombre;
+      const btn = document.createElement("button");
+      const esReintento = tipo === "reintentos";
+      const comprado = item.precio === 0 ||
+        progreso.tienda.comprados.includes(item.id);
+      const puesto = !esReintento &&
+        progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] === item.id;
+
+      if (puesto) { btn.textContent = "Puesto ✓"; btn.disabled = true; }
+      else if (comprado && !esReintento) btn.textContent = "Ponérmelo";
+      else btn.textContent = "🁢 " + item.precio;
+
+      btn.onclick = () => {
+        if (!comprado || esReintento) {
+          if (progreso.fichas < item.precio) {
+            $("tienda-frase").textContent =
+              "Te faltan fichas, campeón. Termina un nivel y regresas.";
+            return;
+          }
+          progreso.fichas -= item.precio;
+          if (item.id === "reintento") progreso.tienda.reintentos++;
+          else if (item.id === "cafe-entrevista") progreso.tienda.cafesEntrevista++;
+          else progreso.tienda.comprados.push(item.id);
+          $("tienda-frase").textContent = "Vendido. Buena compra.";
+        }
+        if (!esReintento) {
+          progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] = item.id;
+        }
+        guardar();
+        pintarTienda();
+        dibujar();
+      };
+      fila.append(nombre, btn);
+      zona.append(fila);
+    });
+  };
+
+  pintar($("tienda-estilos"), CATALOGO.estilos, "estilos");
+  pintar($("tienda-palos"), CATALOGO.palos, "palos");
+  pintar($("tienda-reintentos"), CATALOGO.reintentos, "reintentos");
+}
+
+$("fichas").onclick = () => {
+  $("tienda-frase").textContent = "Pásale, pásale. ¿Qué vas a llevar?";
+  pintarTienda();
+  abrirPopup($("popup-tienda"));
+};
+
+// ---------- Objetivo del día ----------
+const OBJETIVOS = [
+  { id: "colocar",  texto: "Coloca 8 cartas en los ases", meta: 8, nivel: 5 },
+  { id: "sin-cafe", texto: "Termina un nivel con 1 café o menos", meta: 1, nivel: 2 },
+  { id: "libre",    texto: "Guarda una carta en libre y luego sácala", meta: 1, nivel: 4 },
+  { id: "deshacer", texto: "Deshaz una jugada y luego acierta", meta: 1, nivel: 4 },
+  { id: "tipeo",    texto: "Tipéale un nivel sin equivocarte", meta: 1, nivel: 3 },
+  { id: "vista",    texto: "Abre tu página en Vista 3 veces", meta: 3, nivel: 1 },
+  { id: "consola",  texto: "En Mesa Libre, pon un título y un párrafo", meta: 1, nivel: 1 }
+];
+
+function fechaDe(d) {
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function fechaHoy() {
+  return fechaDe(new Date());
+}
+function objetivoDeHoy() {
+  const h = new Date();
+  const semilla = h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate();
+  return OBJETIVOS[semilla % OBJETIVOS.length];
+}
+
+function pintarObjetivo() {
+  const caja = $("objetivo-caja");
+  const o = progreso.objetivo;
+  if (!o || o.fecha !== fechaHoy()) { caja.hidden = true; return; }
+  const datos = OBJETIVOS.find(x => x.id === o.id);
+  caja.hidden = false;
+  $("objetivo-texto").textContent = datos.texto;
+  $("objetivo-progreso").textContent =
+    o.hecho ? "✅ +10 fichas" : o.avance + "/" + datos.meta;
+  $("objetivo-racha").textContent =
+    progreso.racha > 1 ? "🔥 " + progreso.racha + " días" : "";
+}
+
+function registrarObjetivo(id, cantidad = 1) {
+  const o = progreso.objetivo;
+  if (!o || o.hecho || o.fecha !== fechaHoy() || o.id !== id) return;
+  o.avance += cantidad;
+  const datos = OBJETIVOS.find(x => x.id === o.id);
+  if (o.avance >= datos.meta) {
+    o.hecho = true;
+    progreso.fichas += 10;
+    const fechaAyer = fechaDe(new Date(Date.now() - 86400000));
+    progreso.racha = progreso.ultimoDia === fechaAyer
+      ? progreso.racha + 1 : 1;
+    progreso.ultimoDia = fechaHoy();
+    leo("feliz", "¡Objetivo del día cumplido! +10 fichas. Mañana otro, no faltes.");
+  }
+  guardar();
+  pintarObjetivo();
+  $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
+}
 
 // ---------- Entrevista: se desbloquea al llegar al Taller (nivel 19) ----------
 function entrevistaDesbloqueada() {
@@ -526,9 +690,17 @@ $("btn-historia").onclick = () => {
   cargarNivel(siguiente);
 };
 $("btn-partida-dia").onclick = () => {
-  const hoy = new Date();
-  const semilla = hoy.getFullYear() * 372 + (hoy.getMonth() + 1) * 31 + hoy.getDate();
-  cargarNivel(1 + (semilla % 6));
+  const datos = objetivoDeHoy();
+  if (!progreso.objetivo || progreso.objetivo.fecha !== fechaHoy()) {
+    progreso.objetivo = { fecha: fechaHoy(), id: datos.id, avance: 0, hecho: false };
+    guardar();
+  }
+  cargarNivel(datos.nivel);
+  pintarObjetivo();
+  leo("normal", progreso.objetivo.hecho
+    ? "El objetivo de hoy ya lo cumpliste. Juega nomás por gusto."
+    : "Hoy nomás te pido esto: " + datos.texto.toLowerCase() +
+      ". No tienes que terminar la partida.");
 };
 
 // ---------- Arranque ----------
