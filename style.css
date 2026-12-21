@@ -20,7 +20,6 @@ body{
   text-align:center;
   text-shadow:0 2px 8px rgba(0,0,0,.7);
 }
-/* Fondo fijo: 100% de ancho y 100% de alto de la pantalla */
 body::before{
   content:"";
   position:fixed;
@@ -28,7 +27,6 @@ body::before{
   z-index:-1;
   background:url("img/fondo-puerto.jpeg") center/100% 100% no-repeat;
 }
-/* En pantalla ancha, la versión horizontal */
 @media (min-width:700px){
   body::before{
     background-image:url("img/fondo-puerto-ancho.jpeg");
@@ -71,7 +69,7 @@ main{max-width:640px;margin:0 auto}
   border-left:2px solid rgba(255,255,255,.35);
 }
 
-/* La estructura, en su cajita oscura para que se lea */
+/* La estructura, en su cajita oscura */
 #estructura-caja{
   max-width:640px;margin:10px auto 4px;
   background:rgba(10,31,68,.82);
@@ -91,7 +89,7 @@ main{max-width:640px;margin:0 auto}
   line-height:1.5;
 }
 
-/* Objetivo del día, cajita como la de estructura */
+/* Objetivo del día */
 #objetivo-caja{
   max-width:640px;margin:8px auto 4px;
   background:rgba(124,45,18,.88);
@@ -141,7 +139,6 @@ button:disabled{opacity:.4;cursor:default}
   overflow:hidden;
   box-shadow:0 3px 10px rgba(0,0,0,.35);
 }
-/* Solo una sombra negra a la izquierda para leer, la foto se ve */
 .semana[data-mundo="1"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-puerto.jpeg")}
 .semana[data-mundo="2"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-cafeteria.jpeg")}
 .semana[data-mundo="3"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-carro.jpeg")}
@@ -168,7 +165,6 @@ button:disabled{opacity:.4;cursor:default}
   position:relative;
 }
 .niveles button.completado{background:var(--verde-leo);color:var(--blanco)}
-/* La palomita del nivel ya pasado */
 .niveles button.completado::after{
   content:"✓";
   position:absolute;top:-6px;right:-6px;
@@ -184,13 +180,10 @@ button:disabled{opacity:.4;cursor:default}
 #nombre-nivel{margin:0;opacity:.9}
 #juego h3{margin:20px 0 6px}
 
-/* Leo y su globo */
 #leo{
   display:flex;align-items:flex-end;gap:12px;
   max-width:540px;margin:16px auto;text-align:left;
 }
-/* Leo trae fondo blanco pintado: se presenta como calcomanía.
-   Cuando subas el PNG transparente, quita border y box-shadow. */
 #leo-img{
   width:110px;flex:0 0 auto;
   border-radius:16px;
@@ -206,7 +199,6 @@ button:disabled{opacity:.4;cursor:default}
 #frase{margin:0 0 10px;line-height:1.45}
 #cafe{background:var(--cafe);color:var(--blanco)}
 
-/* Celdas libres, fundaciones y columnas */
 .fila{
   display:flex;gap:10px;justify-content:center;
   flex-wrap:wrap;margin:10px 0;
@@ -221,7 +213,6 @@ button:disabled{opacity:.4;cursor:default}
   font-size:13px;
   background:rgba(0,0,0,.25);
 }
-/* Las de los ases: cada una con el color de su palo */
 .casilla.fundacion{
   border:2px solid var(--dorado);
   color:var(--dorado);
@@ -229,7 +220,6 @@ button:disabled{opacity:.4;cursor:default}
   background:rgba(0,0,0,.35);
 }
 
-/* Libres y ases en la misma línea */
 #arriba{
   display:flex;justify-content:space-between;gap:18px;
   max-width:640px;margin:14px auto 4px;
@@ -257,7 +247,6 @@ button:disabled{opacity:.4;cursor:default}
 .carta.pista{outline:4px solid var(--dorado)}
 .carta.puesta{outline:4px solid var(--verde-leo)}
 
-/* Los 4 palos: cada casilla de ases tiene su color */
 .carta.palo-0{color:var(--marino);border-top:8px solid var(--marino)}
 .carta.palo-1{color:var(--rojo);border-top:8px solid var(--rojo)}
 .carta.palo-2{color:var(--verde-leo);border-top:8px solid var(--verde-leo)}
@@ -274,12 +263,10 @@ button:disabled{opacity:.4;cursor:default}
 .casilla.fundacion.palo-3{border-color:var(--dorado);color:var(--dorado)}
 
 /* Carcasas del Centro Electrónico */
-/* Cafetería: crema y café */
 body[data-estilo="cafeteria"] .carta{
   background:var(--crema);
   box-shadow:0 3px 8px rgba(124,45,18,.55),inset 0 0 0 2px #e7c9a9;
 }
-/* Carro Rojo: fondo oscuro, letras claras */
 body[data-estilo="carro"] .carta{
   background:linear-gradient(160deg,#3a0d16,#7f1d1d);
   box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.25);
@@ -289,7 +276,6 @@ body[data-estilo="carro"] .carta.palo-1{color:#fca5a5}
 body[data-estilo="carro"] .carta.palo-2{color:#86efac}
 body[data-estilo="carro"] .carta.palo-3{color:var(--dorado)}
 body[data-estilo="carro"] .carta small{color:inherit}
-/* Dorada: todo dorado, como trofeo */
 body[data-estilo="dorada"] .carta{
   background:linear-gradient(160deg,#fff7cc,#facc15 55%,#eab308);
   box-shadow:0 4px 12px rgba(250,204,21,.45),inset 0 0 0 2px #fff3b0;
@@ -298,7 +284,6 @@ body[data-estilo="dorada"] .carta{
 #controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
 #btn-siguiente{background:var(--rojo);color:var(--blanco)}
 
-/* El footer, en su cajita como la de estructura */
 footer{margin:26px 0 8px}
 #footer-caja{
   max-width:640px;margin:0 auto;
@@ -354,7 +339,6 @@ dialog[open]{animation:sube .22s ease-out}
 .popup-pestanas button{background:rgba(255,255,255,.18);color:var(--blanco)}
 .popup-pestanas button.activa{background:var(--dorado);color:var(--marino)}
 
-/* La página que se arma, dentro del popup */
 #pagina{
   background:#0d1117;color:#4ade80;
   text-align:left;margin:10px 0;
@@ -370,19 +354,34 @@ dialog[open]{animation:sube .22s ease-out}
   text-shadow:none;
 }
 
-/* Fase de tipeo, dentro del popup */
+/* Cierre del nivel */
 #tipeo{
   background:var(--crema);color:var(--texto);
   border-radius:20px;padding:16px;
   text-align:left;
   text-shadow:none;
+  max-height:88dvh;overflow:auto;
 }
 #tipeo .popup-cerrar{background:rgba(0,0,0,.08)}
+
+/* Elegir modo */
+#cierre-aviso{margin:10px 0;font-weight:700}
+.modo{
+  display:block;width:100%;text-align:left;
+  border-radius:16px;padding:16px;margin:10px 0;
+  background:var(--blanco);color:var(--texto);
+  border:2px solid #e7c9a9;
+}
+.modo strong{display:block;font-size:20px;margin-bottom:4px}
+.modo span{opacity:.8;font-weight:400}
+#btn-modo-ia{background:var(--marino);color:var(--blanco);border-color:var(--dorado)}
+#btn-modo-clasica:disabled{opacity:.4}
+
+/* Modo Clásica */
 #tipeo-meta{
   font-family:ui-monospace,Menlo,Consolas,monospace;
   background:#fff;border:2px dashed #ccc;border-radius:10px;
   padding:10px;white-space:pre-wrap;
-  /* Anticheat: la meta no se selecciona ni se copia */
   user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;
 }
@@ -394,7 +393,34 @@ dialog[open]{animation:sube .22s ease-out}
 #btn-revisar{background:var(--verde-leo);color:var(--blanco)}
 #tipeo-resultado{font-weight:700}
 
-/* El logro: la página hecha dentro del popup de tipeo */
+/* Modo IA */
+#ia-ronda{
+  margin:10px 0 2px;font-size:12px;font-weight:800;
+  letter-spacing:2px;text-transform:uppercase;color:var(--cafe);
+}
+#ia-frase{margin:0 0 10px;font-weight:700}
+#ia-cartas{display:flex;flex-direction:column;gap:6px}
+.ia-carta{
+  text-align:left;border-radius:10px;
+  padding:10px 14px;
+  background:var(--blanco);color:var(--marino);
+  border:2px solid #e7c9a9;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:15px;
+}
+.ia-carta.corregida{
+  border-color:var(--verde-leo);
+  background:#e8f7ee;color:var(--verde-leo);
+}
+#ia-botones{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+#btn-ia-bien{background:var(--verde-leo);color:var(--blanco)}
+#btn-ia-mal{background:var(--rojo);color:var(--blanco)}
+#ia-correcciones p{font-weight:700;margin:14px 0 8px}
+#ia-opciones{display:flex;gap:8px;flex-wrap:wrap}
+#ia-opciones .ia-carta{border-color:var(--dorado)}
+#ia-resultado{font-weight:700}
+
+/* El logro */
 #tipeo-pagina{
   background:var(--blanco);color:var(--texto);
   border:2px solid var(--verde-leo);border-radius:12px;
@@ -404,7 +430,7 @@ dialog[open]{animation:sube .22s ease-out}
 #tipeo-fichas{font-weight:800;color:var(--cafe)}
 #btn-tipeo-siguiente{background:var(--rojo);color:var(--blanco)}
 
-/* Mesa Libre: la consola, oscura como terminal */
+/* Mesa Libre */
 #consola{
   background:var(--marino);color:var(--blanco);
   border:2px solid rgba(255,255,255,.35);
@@ -427,7 +453,7 @@ dialog[open]{animation:sube .22s ease-out}
 #consola-controles{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
 #btn-consola-ver{background:var(--verde-leo);color:var(--blanco)}
 
-/* Centro Electrónico, el negocio de Leo */
+/* Centro Electrónico */
 #tienda{
   background:var(--marino);color:var(--blanco);
   border:2px solid rgba(255,255,255,.35);
@@ -435,7 +461,6 @@ dialog[open]{animation:sube .22s ease-out}
   text-align:left;text-shadow:none;
   max-height:88dvh;overflow:auto;
 }
-/* El letrero, como los de antes */
 #tienda .popup-cabecera h3{
   color:var(--dorado);
   letter-spacing:1px;
@@ -474,7 +499,6 @@ dialog[open]{animation:sube .22s ease-out}
   #encabezado h1{font-size:32px}
   #logo{height:38px;width:38px}
   #estructura{font-size:11px}
-  /* En celular el popup es hoja pegada abajo */
   dialog{width:100vw;max-width:100vw;margin:auto auto 0}
   #popup-pagina,#tipeo,#consola,#tienda{border-radius:20px 20px 0 0}
 }
