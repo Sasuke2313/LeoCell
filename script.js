@@ -1,7 +1,9 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
-// Semanas 1 y 2: mínimo 20 cartas, máximo 24. Tutorial aparte.
+// Semanas 1 y 2: de 18 a 32 cartas. Tutorial aparte.
+// Los paquetes <p> + texto + </p> se reparten al revés,
+// para que haya que hacer escaleras como en el FreeCell.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -10,8 +12,8 @@ const NIVELES = {
     intro: [
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
-      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color y su dibujo: el barco azul, el tiburón rojo, el camaleón verde y el café dorado. Cada carta tiene su palo fijo, como en las cartas de verdad: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. La carta que sigue sube solita a su as nomás tocarla. Y si una carta tapa a la que necesitas, la marcas y la mueves a otra columna: eso es hacer una escalera. Otro café y seguimos.",
+      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno con su dibujo: el barco, el tiburón, el camaleón y el café. Cada carta tiene su palo fijo, como en las cartas de verdad: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Pero colores hay dos nomás, como en el FreeCell: el barco y el camaleón azules, el tiburón y el café dorados. Azul sobre dorado, dorado sobre azul, así se arman las escaleras. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Y en la caja que dice Tu página se va formando lo que llevas, con un hueco donde va la que sigue. Otro café.",
       "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
@@ -22,71 +24,69 @@ const NIVELES = {
     guia: [
       null,
       "¿Viste? Subió solita a la A1, la del barco, porque <body> es estructura. Y mira arriba, tu página ya empezó. Sigue <h1>, del café dorado, las A4, el título grande. Búscalo y tócalo.",
-      "Esa cayó en la A4, la del café. Ahora va lo que dice el título: Hola, del camaleón verde, las A3. Todo el texto es del camaleón, ese soy yo.",
+      "Esa cayó en la A4, la del café. Ahora va lo que dice el título: Hola, del camaleón azul, las A3. Todo el texto es del camaleón, ese soy yo.",
       "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja. Toca </h1>, la del café, y cerramos el título.",
-      "Encima de la A4, con su pareja. Sigue <p>, del café también, un párrafo, porque también es contenido. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
-      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón.",
+      "Encima de la A4, con su pareja. Sigue <p>, del café también, un párrafo, porque también es contenido. Y ojo: si tocas una carta que no va, se marca, y tú decides si la mueves a otra columna o la guardas en una celda libre.",
+      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón azul.",
       "Bien, a la A3 con los demás textos. Cierra el párrafo con </p>, la del café.",
       "Y la última, del barco, cierra todo lo que abrimos: </body>. Tócala.",
-      "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas."
+      "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas y paquetes tapados."
     ]
   },
-  1: { // 20 cartas
+  1: { // 18 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 1 · La primera carta",
-    frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento. Toda página empieza con la misma carta, mira la estructura arriba de la mesa.",
+    frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento, y los paquetes vienen tapados. Si una carta tapa a la que sigue, márcala y muévela de color contrario.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi página", "</title>",
             "</head>", "<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo,",
-            "el camaleón", "</p>", "<p>", "Aquí empieza todo", "</p>",
-            "</body>", "</html>"]
+            "el camaleón", "de blanco", "</p>", "</body>", "</html>"]
   },
-  2: { // 21 cartas
+  2: { // 20 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 2 · Abre y cierra",
-    frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales.",
+    frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales. Y el cierre tapa a su pareja, así que a hacer escaleras.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Abre y cierra", "</title>",
-            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
-            "Ya llegué al puerto,", "por fin", "</p>", "<p>", "Huele a mar",
-            "y a café", "</p>", "</body>", "</html>"]
+            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Ya llegué",
+            "al puerto", "</p>", "<p>", "Huele a mar", "</p>", "</body>", "</html>"]
   },
-  3: { // 22 cartas
+  3: { // 21 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 3 · La cabeza",
     frase: "La cabeza no se ve en la página, pero ahí vive el título, el que sale en la pestaña.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "LeoCell", "</title>",
             "</head>", "<body>", "<h1>", "La cabeza", "</h1>", "<p>",
-            "El título vive en la pestaña", "</p>", "<p>",
-            "Esto vive en el cuerpo", "</p>", "<p>", "Y esto sí se ve", "</p>",
-            "</body>", "</html>"]
+            "El título vive", "en la pestaña", "</p>", "<p>", "Esto sí se ve",
+            "</p>", "<p>", "Y esto también", "</p>", "</body>", "</html>"]
   },
-  4: { // 22 cartas
+  4: { // 23 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 4 · El cuerpo",
     frase: "El cuerpo es lo que la gente sí ve. Ahí va todo lo que quieres mostrar.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El cuerpo", "</title>",
             "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
-            "Huele a mar y a café", "</p>", "<p>", "Los barcos van y vienen", "</p>",
-            "<p>", "Esto sí se ve", "</p>", "</body>", "</html>"]
+            "Huele a mar", "y a café", "</p>", "<p>", "Los barcos van y vienen",
+            "</p>", "<p>", "Esto sí se ve", "</p>", "<p>", "Todo en el cuerpo",
+            "</p>", "</body>", "</html>"]
   },
-  5: { // 23 cartas
+  5: { // 24 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 5 · Tu primera página completa",
-    frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden.",
+    frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden. Piensa dónde vas a estacionar cada paquete.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>",
             "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
-            "Aquí empieza todo,", "con calma", "</p>", "<p>",
-            "Huele a mar y a café", "</p>", "<p>", "Sigue la cafetería", "</p>",
-            "</body>", "</html>"]
+            "Aquí empieza todo,", "con calma", "</p>", "<p>", "Huele a mar y a café",
+            "</p>", "<p>", "Sigue la cafetería", "</p>", "<h1>", "Mi puerto",
+            "</h1>", "</body>", "</html>"]
   },
-  6: { // 24 cartas
+  6: { // 26 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 6 · Partida de cierre",
-    frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante. Yo nomás miro.",
+    frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante, que las celdas libres no alcanzan para todo. Yo nomás miro.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa", "</title>",
-            "</head>", "<body>", "<h1>", "Cimientos puestos", "</h1>", "<p>",
-            "Semana 1 completa,", "sin prisa", "</p>", "<p>",
-            "Sigue la cafetería", "</p>", "<h1>", "La casa", "</h1>", "<p>",
-            "Ya tiene cimientos", "</p>", "</body>", "</html>"]
+            "</head>", "<body>", "<h1>", "Cimientos", "puestos", "</h1>", "<p>",
+            "Semana 1 completa,", "sin prisa", "</p>", "<p>", "Sigue la cafetería",
+            "</p>", "<h1>", "La casa", "</h1>", "<p>", "Ya tiene cimientos",
+            "</p>", "<p>", "Con calma", "</p>", "</body>", "</html>"]
   }
 };
 
@@ -124,7 +124,8 @@ const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundacion
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
     puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0,
-    historial = [], deshizo = false, erroresTipeo = 0;
+    historial = [], deshizo = false, erroresTipeo = 0,
+    marcada = null; // la escalera marcada: { col, desde } o { libre }
 
 function leo(gesto, texto) {
   const archivo = gesto === "normal" ? "oficial" : gesto;
@@ -132,10 +133,26 @@ function leo(gesto, texto) {
   if (texto) frase.textContent = texto;
 }
 
+// El reparto en paquetes: cada <p> + texto + </p> queda al revés
+// en su columna, con el cierre tapando la apertura, y las cartas
+// de estructura caen encima. Para destapar hay que hacer escaleras.
 function repartir(cartas, semilla) {
   const cols = [[], [], [], []];
-  const copia = [...cartas].reverse();
-  copia.forEach((carta, i) => cols[(i + semilla) % 4].push(carta));
+  if (semilla === 0) { // el tutorial, suavecito
+    [...cartas].reverse().forEach((c, i) => cols[i % 4].push(c));
+    return cols;
+  }
+  const paquetes = [], estructura = [];
+  for (let i = 0; i < cartas.length; i++) {
+    if (["<title>", "<h1>", "<p>"].includes(cartas[i])) {
+      const paquete = [cartas[i]];
+      while (!cartas[++i].startsWith("</")) paquete.push(cartas[i]);
+      paquete.push(cartas[i]);
+      paquetes.push(paquete);
+    } else estructura.push(cartas[i]);
+  }
+  paquetes.forEach((paquete, i) => cols[i % 4].push(...paquete));
+  [...estructura].reverse().forEach((c, i) => cols[i % 4].push(c));
   return cols;
 }
 
@@ -162,6 +179,11 @@ function cargarNivel(n) {
   cafes = 0;
   historial = [];
   deshizo = false;
+  marcada = null;
+  // La pareja de colores y el fondo cambian cada semana.
+  document.body.dataset.mundo = n === 0 ? 1 : Math.ceil(n / 6);
+  // La mesa crece con las cartas, como el FreeCell de verdad.
+  mesa.dataset.columnas = n <= 12 ? 4 : n <= 24 ? 6 : 8;
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
@@ -175,7 +197,7 @@ function cargarNivel(n) {
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
 
-// ---------- Los 4 palos ----------
+// ---------- Los 4 palos, 2 colores ----------
 const TEMAS_PALOS = {
   clasicos: [
     { nombre: "A1", dibujo: "⛵" },
@@ -210,6 +232,11 @@ function paloDe(carta) {
   if (!carta.startsWith("<")) return 2;
   const etiqueta = carta.replace(/^<\/?/, "").split(/[\s>]/)[0].toLowerCase();
   return PALO_DE_ETIQUETA[etiqueta] ?? 0;
+}
+// Dos colores nomás: palo 0 y 2 de un color, 1 y 3 del otro.
+// Así <p> y </p> salen de un color y el texto del contrario.
+function colorDe(carta) {
+  return paloDe(carta) % 2;
 }
 
 function crearCarta(carta, palo, extra = "", etiqueta = "") {
@@ -298,15 +325,19 @@ function dibujar() {
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
-    d.className = "columna";
+    d.className = "columna" + (col.length ? "" : " vacia");
+    if (marcada && marcada.col !== i && puedeCaer(i)) d.classList.add("destino");
     d.style.height = col.length
       ? "calc(var(--carta-alto) + " + (col.length - 1) + " * var(--encime))"
       : "var(--carta-alto)";
+    d.onclick = () => tocarColumna(i, col.length - 1);
     col.forEach((carta, j) => {
       const esTope = j === col.length - 1;
-      const el = crearCarta(carta, paloDe(carta), esTope ? "" : "tapada");
+      const enEscalera = marcada && marcada.col === i && j >= marcada.desde;
+      const el = crearCarta(carta, paloDe(carta),
+        (esTope ? "" : "tapada") + (enEscalera ? " marcada" : ""));
       el.style.top = "calc(" + j + " * var(--encime))";
-      if (esTope) el.onclick = () => tocarColumna(i);
+      el.onclick = e => { e.stopPropagation(); tocarColumna(i, j); };
       d.append(el);
     });
     mesa.append(d);
@@ -315,13 +346,15 @@ function dibujar() {
   zonaLibres.innerHTML = "";
   libres.forEach((carta, i) => {
     if (carta) {
-      const el = crearCarta(carta, paloDe(carta));
+      const el = crearCarta(carta, paloDe(carta),
+        marcada && marcada.libre === i ? "marcada" : "");
       el.onclick = () => tocarLibre(i);
       zonaLibres.append(el);
     } else {
       const el = document.createElement("div");
       el.className = "celda";
       el.textContent = "libre";
+      el.onclick = () => tocarLibre(i);
       zonaLibres.append(el);
     }
   });
@@ -343,6 +376,15 @@ function dibujar() {
     }
   }
 
+  const ayuda = $("ayuda-escalera");
+  ayuda.hidden = !marcada;
+  if (marcada) {
+    ayuda.textContent = cuantasMarcadas() === 1
+      ? "Traes una carta marcada. Toca una columna de color contrario, o una celda libre."
+      : "Traes una escalera de " + cuantasMarcadas() +
+        ". Toca una columna de color contrario.";
+  }
+
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
   document.body.dataset.estilo = progreso.tienda.estilo;
   pintarMapa();
@@ -354,6 +396,7 @@ function dibujar() {
 
 function colocar() {
   puestas++;
+  marcada = null;
   registrarObjetivo("colocar");
   if (deshizo) { registrarObjetivo("deshacer"); deshizo = false; }
   if (guia && guia[puestas]) {
@@ -372,41 +415,124 @@ function enIntro() {
   return intro && introPaso < intro.length - 1;
 }
 
-function tocarColumna(i) {
+// ---------- Las escaleras ----------
+function esEscalera(col, desde) {
+  for (let j = desde; j < col.length - 1; j++) {
+    if (colorDe(col[j]) === colorDe(col[j + 1])) return false;
+  }
+  return true;
+}
+
+function cartaMarcada() {
+  return marcada.libre !== undefined
+    ? libres[marcada.libre]
+    : columnas[marcada.col][marcada.desde];
+}
+
+function cuantasMarcadas() {
+  return marcada.libre !== undefined
+    ? 1 : columnas[marcada.col].length - marcada.desde;
+}
+
+// Como en el FreeCell: lo que puedes mover de una vez
+// depende de las celdas libres y las columnas vacías.
+function capacidad(destino) {
+  const libresVacias = libres.filter(c => !c).length;
+  const colsVacias = columnas.filter((c, i) => !c.length && i !== destino).length;
+  return (libresVacias + 1) * Math.pow(2, colsVacias);
+}
+
+function puedeCaer(destino) {
+  if (!marcada || marcada.col === destino) return false;
+  const col = columnas[destino];
+  if (cuantasMarcadas() > capacidad(destino)) return false;
+  return !col.length ||
+    colorDe(col[col.length - 1]) !== colorDe(cartaMarcada());
+}
+
+function moverEscalera(destino) {
+  recordar();
+  const cartas = marcada.libre !== undefined
+    ? [libres[marcada.libre]]
+    : columnas[marcada.col].splice(marcada.desde);
+  if (marcada.libre !== undefined) libres[marcada.libre] = null;
+  columnas[destino].push(...cartas);
+  marcada = null;
+  registrarObjetivo("escalera");
+  leo("normal", cartas.length > 1
+    ? "Eso, escalera movida. Azul sobre dorado, dorado sobre azul."
+    : "Ahí quedó. Fíjate qué se destapó.");
+  dibujar();
+}
+
+function tocarColumna(i, j) {
   if (enIntro()) {
     leo("pensando", "Espérame tantito, déjame terminar de contarte. Pícale al café.");
     return;
   }
-  const carta = columnas[i][columnas[i].length - 1];
-  if (carta === orden[puestas]) {
+  const col = columnas[i];
+
+  // Ya traigo algo marcado y toqué otra columna: a moverlo.
+  if (marcada && marcada.col !== i && j === col.length - 1) {
+    if (puedeCaer(i)) { moverEscalera(i); return; }
+    leo("pensando", cuantasMarcadas() > capacidad(i)
+      ? "Esa escalera está muy larga para moverla de una vez. Libera celdas o una columna y se puede."
+      : "Ahí no cae. Azul sobre dorado, dorado sobre azul, como en el FreeCell.");
+    return;
+  }
+
+  if (!col.length) return;
+  const carta = col[col.length - 1];
+
+  // La de arriba y es la que sigue: sube solita a su as.
+  if (!marcada && j === col.length - 1 && carta === orden[puestas]) {
     recordar();
-    columnas[i].pop();
+    col.pop();
     colocar();
+    return;
+  }
+
+  // Marcar o desmarcar una escalera.
+  if (marcada && marcada.col === i && marcada.desde === j) {
+    marcada = null;
+    dibujar();
+    return;
+  }
+  if (esEscalera(col, j)) {
+    marcada = { col: i, desde: j };
+    dibujar();
   } else {
-    const hueco = libres.indexOf(null);
-    if (hueco >= 0) {
-      recordar();
-      libres[hueco] = columnas[i].pop();
-      leo("normal", guia
-        ? "Esa se guardó en una celda libre, arriba a la izquierda, porque todavía no va. No pasa nada, ahí espera, y si te arrepientes, Deshacer."
-        : "Guardada en celda libre. Piensa qué toca en el hueco, o pídeme un café.");
-      dibujar();
-    } else {
-      leo("pensando", "Celdas llenas, cuarto down. Esa carta todavía no va, busca la que sigue, o deshaz una jugada.");
-    }
+    leo("pensando", "Esa no forma escalera, los colores no alternan. Busca donde azul y dorado se turnen.");
   }
 }
 
 function tocarLibre(i) {
   if (enIntro()) return;
-  if (libres[i] === orden[puestas]) {
+
+  // Guardar la marcada en la celda libre. Nomás de una en una.
+  if (marcada && !libres[i]) {
+    if (cuantasMarcadas() > 1) {
+      leo("pensando", "En la celda libre cabe una carta, no la escalera entera.");
+      return;
+    }
+    recordar();
+    libres[i] = columnas[marcada.col].pop();
+    marcada = null;
+    leo("normal", "Guardada en celda libre. Fíjate qué se destapó.");
+    dibujar();
+    return;
+  }
+
+  if (!libres[i]) return;
+  if (!marcada && libres[i] === orden[puestas]) {
     recordar();
     libres[i] = null;
     registrarObjetivo("libre");
     colocar();
-  } else {
-    leo("pensando", "Esa todavía no. Fíjate en el hueco de tu página, ¿qué toca ahí?");
+    return;
   }
+  marcada = marcada && marcada.libre === i ? null : { libre: i };
+  dibujar();
 }
 
 $("btn-deshacer").onclick = () => {
@@ -420,6 +546,7 @@ $("btn-deshacer").onclick = () => {
   libres = antes.libres;
   puestas = antes.puestas;
   deshizo = true;
+  marcada = null;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
   leo("pensando", "Listo, como si no hubiera pasado. Piénsala con calma.");
@@ -434,9 +561,17 @@ $("cafe").onclick = () => {
   }
   if (puestas >= orden.length) return;
   cafes++;
-  leo("pista", "☕ Ahí está tu café. La que sigue es " + orden[puestas] + ", búscala en la mesa, te la marqué.");
+  const siguiente = orden[puestas];
+  const tapada = !columnas.some(col => col[col.length - 1] === siguiente) &&
+                 !libres.includes(siguiente);
+  leo("pista", tapada
+    ? "☕ Ahí está tu café. La que sigue es " + siguiente +
+      ", pero está tapada. Mueve lo que trae encima, de color contrario."
+    : "☕ Ahí está tu café. La que sigue es " + siguiente + ", búscala en la mesa, te la marqué.");
   document.querySelectorAll(".carta").forEach(el => {
-    if (el.textContent.includes(orden[puestas])) el.classList.add("pista");
+    if (el.querySelector(".esquina").textContent === siguiente) {
+      el.classList.add("pista");
+    }
   });
 };
 
@@ -872,6 +1007,7 @@ $("fichas").onclick = () => {
 // ---------- Objetivo del día ----------
 const OBJETIVOS = [
   { id: "colocar",  texto: "Coloca 8 cartas en los ases", meta: 8, nivel: 5 },
+  { id: "escalera", texto: "Mueve una escalera de una columna a otra", meta: 1, nivel: 2 },
   { id: "sin-cafe", texto: "Termina un nivel con 1 café o menos", meta: 1, nivel: 2 },
   { id: "libre",    texto: "Guarda una carta en libre y luego sácala", meta: 1, nivel: 4 },
   { id: "deshacer", texto: "Deshaz una jugada y luego acierta", meta: 1, nivel: 4 },
