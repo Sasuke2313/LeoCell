@@ -273,7 +273,7 @@ button:disabled{opacity:.4;cursor:default}
 .casilla.fundacion.palo-2{border-color:#4ade80;color:#4ade80}
 .casilla.fundacion.palo-3{border-color:var(--dorado);color:var(--dorado)}
 
-/* Estilos de cartas de la tienda */
+/* Carcasas del Centro Electrónico */
 /* Cafetería: crema y café */
 body[data-estilo="cafeteria"] .carta{
   background:var(--crema);
@@ -394,6 +394,16 @@ dialog[open]{animation:sube .22s ease-out}
 #btn-revisar{background:var(--verde-leo);color:var(--blanco)}
 #tipeo-resultado{font-weight:700}
 
+/* El logro: la página hecha dentro del popup de tipeo */
+#tipeo-pagina{
+  background:var(--blanco);color:var(--texto);
+  border:2px solid var(--verde-leo);border-radius:12px;
+  padding:14px;margin:10px 0;min-height:140px;
+  text-align:left;
+}
+#tipeo-fichas{font-weight:800;color:var(--cafe)}
+#btn-tipeo-siguiente{background:var(--rojo);color:var(--blanco)}
+
 /* Mesa Libre: la consola, oscura como terminal */
 #consola{
   background:var(--marino);color:var(--blanco);
@@ -417,13 +427,23 @@ dialog[open]{animation:sube .22s ease-out}
 #consola-controles{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
 #btn-consola-ver{background:var(--verde-leo);color:var(--blanco)}
 
-/* La tiendita de Leo */
+/* Centro Electrónico, el negocio de Leo */
 #tienda{
   background:var(--marino);color:var(--blanco);
   border:2px solid rgba(255,255,255,.35);
   border-radius:20px;padding:16px;
   text-align:left;text-shadow:none;
   max-height:88dvh;overflow:auto;
+}
+/* El letrero, como los de antes */
+#tienda .popup-cabecera h3{
+  color:var(--dorado);
+  letter-spacing:1px;
+  text-shadow:0 0 12px rgba(250,204,21,.55);
+}
+#tienda-lema{
+  margin:2px 0 0;font-size:13px;opacity:.85;
+  text-transform:uppercase;letter-spacing:2px;
 }
 #tienda-saldo{
   font-weight:800;font-size:18px;margin:10px 0 2px;color:var(--dorado);
