@@ -79,7 +79,6 @@ main{max-width:640px;margin:0 auto}
   border-radius:999px;padding:6px 14px;
 }
 #marcador button{padding:6px 14px;font-size:15px}
-#btn-tutorial{background:var(--dorado);color:var(--marino)}
 #btn-historia{background:var(--rojo);color:var(--blanco)}
 #btn-entrevista{background:var(--marino);color:var(--dorado);border:2px solid var(--dorado)}
 
@@ -97,15 +96,29 @@ main{max-width:640px;margin:0 auto}
   border-left:2px solid rgba(255,255,255,.35);
 }
 
-/* La nubecita: mismo vidrio que las fichas, nomás el ícono.
-   Sin texto, para que el renglón no se abarrotre más. */
-#marcador #btn-nube{
-  padding:6px 11px;
-  background:rgba(0,0,0,.45);
+/* Tutorial y nube en una sola ficha, gemela de la de fichas:
+   mitad blanca para que se vea el gorrito negro, mitad dorada
+   la nube, y verde cuando estás conectado. Sin texto. */
+#marcador #tut-nube{
+  display:inline-flex;align-items:stretch;
+  padding:0;overflow:hidden;
+  background:var(--blanco);
   border:2px solid rgba(255,255,255,.35);
-  color:var(--blanco);
+  border-radius:999px;
   line-height:1;
 }
+#marcador #tut-nube button{
+  padding:6px 11px;
+  border-radius:0;
+  line-height:1;
+}
+#marcador #btn-tutorial{background:var(--blanco);color:var(--marino)}
+#marcador #btn-nube{
+  background:var(--dorado);
+  border-left:2px solid rgba(255,255,255,.35);
+  color:var(--marino);
+}
+#marcador #btn-nube.conectado{background:var(--verde-leo)}
 
 #estructura-caja{
   max-width:640px;margin:10px auto 4px;
@@ -756,7 +769,8 @@ dialog[open]{animation:sube .22s ease-out}
   #marcador button{padding:5px 10px;font-size:13px}
   #marcador > span{padding:5px 10px;font-size:13px}
   #fichas-saldo,#fichas-carrito{padding:5px 9px}
-  #marcador #btn-nube{padding:5px 9px}
+  #marcador #tut-nube{padding:0}
+  #marcador #tut-nube button{padding:5px 9px}
   #estructura-caja{padding:6px 10px;margin:6px auto 2px}
   #estructura{font-size:11px}
   #mision{padding:7px 10px 0;font-size:12.5px}
