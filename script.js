@@ -33,7 +33,7 @@ const NIVELES = {
       "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, roja. Ese soy yo.",
       "Bien. Cierra el párrafo con </p>, la verde.",
       "Y la última, dorada, cierra todo lo que abrimos: </body>. Tócala.",
-      "¿Viste? Ya sabes jugar. Pica «</> Mi página» y ahí quedó armada, con su título y su párrafo. Ahora tipéala tú, sin copiar, y ya es tuya. El Nivel 1 es igual, nomás con más cartas."
+      "¿Viste? Ya sabes jugar. Pica «</> Mi página» y ahí quedó armada, con su título y su párrafo. Ahora la cerramos, tú eliges cómo. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
   1: {
@@ -169,7 +169,7 @@ function paloDe(carta) {
 }
 
 // La vista previa: si nomás hay cabeza, se enseña la pestaña.
-// Pinta en la caja que le digas: Mi página o el logro del tipeo.
+// Pinta en la caja que le digas: Mi página o el logro del cierre.
 function pintarVista(armado, destino = vista) {
   if (!puestas) {
     destino.innerHTML = "<p><em>Todavía no hay nada. Pon la primera carta.</em></p>";
@@ -258,7 +258,7 @@ function colocar() {
     leo(puestas === orden.length ? "feliz" : "normal", guia[puestas]);
     if (puestas === orden.length) abrirTipeo();
   } else if (puestas === orden.length) {
-    leo("feliz", "Eso. Todas en su lugar. Ahora tipéalo tú, sin copiar, y es tuyo.");
+    leo("feliz", "Eso. Todas en su lugar. Ahora la cerramos, tú eliges cómo.");
     abrirTipeo();
   } else {
     leo("normal", "Bien. Sigue la que va después de " + orden[puestas - 1]);
@@ -414,19 +414,80 @@ $("btn-mesa-libre").onclick = () => {
   abrirPopup($("popup-consola"));
 };
 
-// ---------- Fase de tipeo ----------
+// ---------- Cierre del nivel: Clásica o IA ----------
+function objetivoPideIA() {
+  const o = progreso.objetivo;
+  return o && o.fecha === fechaHoy() && !o.hecho && o.id.startsWith("ia-");
+}
+
 function abrirTipeo() {
-  $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
-  $("tipeo-formulario").hidden = false;
+  $("tipeo-titulo").textContent = "¿Cómo lo cerramos?";
+  $("cierre-eleccion").hidden = false;
+  $("tipeo-formulario").hidden = true;
+  $("ia").hidden = true;
   $("tipeo-logro").hidden = true;
+  erroresTipeo = 0;
+  const pideIA = objetivoPideIA();
+  $("btn-modo-clasica").disabled = pideIA;
+  $("cierre-aviso").textContent = pideIA
+    ? "🤖 Hoy el objetivo es con la IA, eh. La clásica descansa."
+    : "La clásica te enseña a escribirlo. La IA te enseña a revisarlo.";
+  abrirPopup($("popup-tipeo"));
+}
+
+// Al terminar, sea el modo que sea: tu página hecha y botón Siguiente
+function completarNivel(modo, errores) {
+  const ganadas = Math.max(1, 6 - cafes - errores);
+  progreso.fichas += ganadas;
+  if (!progreso.completados.includes(nivelActual)) {
+    progreso.completados.push(nivelActual);
+  }
+  guardar();
+  $("tipeo-titulo").textContent = "¡Mira lo que hiciste!";
+  $("cierre-eleccion").hidden = true;
+  $("tipeo-formulario").hidden = true;
+  $("ia").hidden = true;
+  $("tipeo-logro").hidden = false;
+  pintarVista(orden.join("\n"), $("tipeo-pagina"));
+  $("tipeo-fichas").textContent =
+    "🁢 +" + ganadas + " fichas" +
+    (cafes === 0 && errores === 0 ? ", limpio, sin café y sin errores. Así me gusta." : ".");
+  $("btn-tipeo-siguiente").textContent = NIVELES[nivelActual + 1]
+    ? "Siguiente nivel →" : "Volver al mapa 🗺";
+  leo("feliz", nivelActual === 0
+    ? "¡Eso! Tutorial completo. Ahí está tu página, mírala bien."
+    : modo === "ia"
+      ? "¿Ves? La IA propone y tú dispones. Esa página quedó bien porque la revisaste."
+      : "¿Ves? Sí podías. Esa página la hiciste tú.");
+  if (cafes <= 1) registrarObjetivo("sin-cafe");
+  if (!errores) registrarObjetivo("tipeo");
+  if (modo === "ia" && !errores) registrarObjetivo("ia-perfecto");
+  $("btn-siguiente").hidden = false;
+  pintarCasa();
+  dibujar();
+}
+
+// Salir del logro: directo al siguiente ejercicio
+$("btn-tipeo-siguiente").onclick = () => {
+  cerrarPopup($("popup-tipeo"));
+  if (NIVELES[nivelActual + 1]) {
+    cargarNivel(nivelActual + 1);
+  } else {
+    document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
+  }
+};
+
+// ---------- Modo Clásica: tipeo sin copiar ----------
+$("btn-modo-clasica").onclick = () => {
+  $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
+  $("cierre-eleccion").hidden = true;
+  $("tipeo-formulario").hidden = false;
   $("tipeo-meta").textContent = orden.join("\n");
   $("tipeo-input").value = "";
   tipeoAnterior = "";
-  erroresTipeo = 0;
   $("tipeo-resultado").textContent = "";
-  abrirPopup($("popup-tipeo"));
   $("tipeo-input").focus();
-}
+};
 
 function normalizar(texto) {
   return texto.replace(/\s+/g, " ").trim().toLowerCase();
@@ -466,30 +527,7 @@ $("btn-revisar").onclick = () => {
   const escrito = normalizar($("tipeo-input").value);
   const meta = normalizar(orden.join("\n"));
   if (escrito === meta) {
-    const ganadas = Math.max(1, 6 - cafes);
-    progreso.fichas += ganadas;
-    if (!progreso.completados.includes(nivelActual)) {
-      progreso.completados.push(nivelActual);
-    }
-    guardar();
-    // No se cierra: el popup se convierte en tu página hecha
-    $("tipeo-titulo").textContent = "¡Mira lo que hiciste!";
-    $("tipeo-formulario").hidden = true;
-    $("tipeo-logro").hidden = false;
-    pintarVista(orden.join("\n"), $("tipeo-pagina"));
-    $("tipeo-fichas").textContent =
-      "🁢 +" + ganadas + " fichas" +
-      (cafes === 0 ? ", y sin café. Así me gusta." : ".");
-    $("btn-tipeo-siguiente").textContent = NIVELES[nivelActual + 1]
-      ? "Siguiente nivel →" : "Volver al mapa 🗺";
-    leo("feliz", nivelActual === 0
-      ? "¡Eso! Tutorial completo. Ahí está tu página, mírala bien."
-      : "¿Ves? Sí podías. Esa página la hiciste tú.");
-    if (cafes <= 1) registrarObjetivo("sin-cafe");
-    if (!erroresTipeo) registrarObjetivo("tipeo");
-    $("btn-siguiente").hidden = false;
-    pintarCasa();
-    dibujar();
+    completarNivel("clasica", erroresTipeo);
   } else {
     erroresTipeo++;
     // Leo señala la primera línea distinta, sin dar la respuesta
@@ -511,15 +549,151 @@ $("btn-revisar").onclick = () => {
   }
 };
 
-// Salir del logro: directo al siguiente ejercicio
-$("btn-tipeo-siguiente").onclick = () => {
-  cerrarPopup($("popup-tipeo"));
-  if (NIVELES[nivelActual + 1]) {
-    cargarNivel(nivelActual + 1);
+// ---------- Modo IA: la IA lo hizo, tú revisas ----------
+let ia = null;
+
+function barajar(lista) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+// La IA se equivoca en una sola carta: quita la diagonal,
+// la pone donde no va, o cambia la etiqueta por otra.
+function rondaIA(conError) {
+  const cartas = [...orden];
+  if (!conError) return { cartas, indiceError: -1 };
+  const candidatas = cartas
+    .map((carta, i) => i)
+    .filter(i => /^<\/?[a-z]/.test(cartas[i]));
+  const i = candidatas[Math.floor(Math.random() * candidatas.length)];
+  const original = cartas[i];
+  let mala;
+  if (original.startsWith("</")) mala = "<" + original.slice(2);
+  else if (original.startsWith("<")) mala = "</" + original.slice(1);
+  if (mala === original || cartas.filter(c => c === mala).length > 1) {
+    const otras = [...new Set(orden)].filter(c => c !== original);
+    mala = otras[Math.floor(Math.random() * otras.length)];
+  }
+  cartas[i] = mala;
+  return { cartas, indiceError: i };
+}
+
+$("btn-modo-ia").onclick = () => {
+  $("tipeo-titulo").textContent = "🤖 Revisa a la IA";
+  $("cierre-eleccion").hidden = true;
+  $("ia").hidden = false;
+  // De 3 rondas, una viene bien: no siempre hay error
+  ia = { ronda: 0, errores: 0, plan: barajar([true, true, false]) };
+  siguienteRondaIA();
+};
+
+function siguienteRondaIA() {
+  const { cartas, indiceError } = rondaIA(ia.plan[ia.ronda]);
+  ia.cartas = cartas;
+  ia.indiceError = indiceError;
+  ia.fase = "juzgar";
+  $("ia-ronda").textContent = "Ronda " + (ia.ronda + 1) + " de 3";
+  $("ia-frase").textContent = "La IA dice que ya quedó. ¿Está bien o algo está mal?";
+  $("ia-resultado").textContent = "";
+  $("ia-botones").hidden = false;
+  $("ia-correcciones").hidden = true;
+  pintarCartasIA();
+}
+
+function pintarCartasIA() {
+  const zona = $("ia-cartas");
+  zona.innerHTML = "";
+  ia.cartas.forEach((carta, i) => {
+    const el = document.createElement("button");
+    el.className = "ia-carta" + (ia.corregida === i ? " corregida" : "");
+    el.textContent = carta;
+    el.onclick = () => tocarCartaIA(i);
+    zona.append(el);
+  });
+}
+
+function pasarRondaIA(mensaje) {
+  $("ia-resultado").textContent = mensaje;
+  $("ia-botones").hidden = true;
+  $("ia-correcciones").hidden = true;
+  ia.fase = "pausa";
+  setTimeout(() => {
+    ia.ronda++;
+    ia.corregida = -1;
+    if (ia.ronda >= 3) completarNivel("ia", ia.errores);
+    else siguienteRondaIA();
+  }, 1400);
+}
+
+$("btn-ia-bien").onclick = () => {
+  if (ia.fase !== "juzgar") return;
+  if (ia.indiceError === -1) {
+    pasarRondaIA("✅ Bien visto. Esa sí estaba bien, la IA a veces acierta.");
   } else {
-    document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
+    ia.errores++;
+    ia.fase = "buscar";
+    $("ia-botones").hidden = true;
+    $("ia-frase").textContent = "Mmm, algo huele mal ahí. Toca la carta que está mal.";
+    $("ia-resultado").textContent = "☕ Revísala con calma, carta por carta.";
   }
 };
+
+$("btn-ia-mal").onclick = () => {
+  if (ia.fase !== "juzgar") return;
+  if (ia.indiceError === -1) {
+    ia.errores++;
+    $("ia-resultado").textContent =
+      "☕ Esa estaba bien, campeón. No todo lo de la IA está mal. Fíjate otra vez y dime.";
+  } else {
+    ia.fase = "buscar";
+    $("ia-botones").hidden = true;
+    $("ia-frase").textContent = "Eso. Ahora toca la carta que está mal.";
+    $("ia-resultado").textContent = "";
+  }
+};
+
+function tocarCartaIA(i) {
+  if (ia.fase !== "buscar") return;
+  if (i !== ia.indiceError) {
+    ia.errores++;
+    $("ia-resultado").textContent =
+      "Esa está bien, déjala. Busca la que no cuadra con lo que abre y cierra.";
+    return;
+  }
+  ia.fase = "corregir";
+  $("ia-frase").textContent = "¡Esa mera! ¿Con qué carta se corrige?";
+  $("ia-resultado").textContent = "";
+  const correcta = orden[ia.indiceError];
+  const distractores = barajar([...new Set(orden)].filter(c => c !== correcta))
+    .slice(0, 2);
+  const zona = $("ia-opciones");
+  zona.innerHTML = "";
+  barajar([correcta, ...distractores]).forEach(opcion => {
+    const btn = document.createElement("button");
+    btn.className = "ia-carta";
+    btn.textContent = opcion;
+    btn.onclick = () => {
+      if (ia.fase !== "corregir") return;
+      if (opcion !== correcta) {
+        ia.errores++;
+        $("ia-resultado").textContent =
+          "Esa no. Piensa qué se abrió antes y qué toca cerrar.";
+        return;
+      }
+      ia.cartas[ia.indiceError] = correcta;
+      ia.corregida = ia.indiceError;
+      pintarCartasIA();
+      registrarObjetivo("ia-cacha");
+      pasarRondaIA("✅ ¡Cachada y corregida! Así se trabaja con la IA.");
+    };
+    zona.append(btn);
+  });
+  $("ia-correcciones").hidden = false;
+}
 
 // ---------- Centro Electrónico, el negocio de Leo ----------
 const CATALOGO = {
@@ -607,9 +781,11 @@ const OBJETIVOS = [
   { id: "sin-cafe", texto: "Termina un nivel con 1 café o menos", meta: 1, nivel: 2 },
   { id: "libre",    texto: "Guarda una carta en libre y luego sácala", meta: 1, nivel: 4 },
   { id: "deshacer", texto: "Deshaz una jugada y luego acierta", meta: 1, nivel: 4 },
-  { id: "tipeo",    texto: "Tipéale un nivel sin equivocarte", meta: 1, nivel: 3 },
+  { id: "tipeo",    texto: "Cierra un nivel sin equivocarte", meta: 1, nivel: 3 },
   { id: "vista",    texto: "Abre tu página en Vista 3 veces", meta: 3, nivel: 1 },
-  { id: "consola",  texto: "En Mesa Libre, pon un título y un párrafo", meta: 1, nivel: 1 }
+  { id: "consola",  texto: "En Mesa Libre, pon un título y un párrafo", meta: 1, nivel: 1 },
+  { id: "ia-cacha", texto: "🤖 Cacha el error de la IA", meta: 1, nivel: 4 },
+  { id: "ia-perfecto", texto: "🤖 Cierra un nivel en modo IA sin fallar", meta: 1, nivel: 4 }
 ];
 
 function fechaDe(d) {
@@ -627,12 +803,15 @@ function objetivoDeHoy() {
 function pintarObjetivo() {
   const caja = $("objetivo-caja");
   const o = progreso.objetivo;
+  $("btn-partida-dia").textContent =
+    o && o.fecha === fechaHoy() && o.hecho
+      ? "✅ Partida hecha" : "📅 Partida del Día";
   if (!o || o.fecha !== fechaHoy()) { caja.hidden = true; return; }
   const datos = OBJETIVOS.find(x => x.id === o.id);
   caja.hidden = false;
   $("objetivo-texto").textContent = datos.texto;
   $("objetivo-progreso").textContent =
-    o.hecho ? "✅ +10 fichas" : o.avance + "/" + datos.meta;
+    o.hecho ? "✅ +5 fichas" : o.avance + "/" + datos.meta;
   $("objetivo-racha").textContent =
     progreso.racha > 1 ? "🔥 " + progreso.racha + " días" : "";
 }
@@ -644,12 +823,12 @@ function registrarObjetivo(id, cantidad = 1) {
   const datos = OBJETIVOS.find(x => x.id === o.id);
   if (o.avance >= datos.meta) {
     o.hecho = true;
-    progreso.fichas += 10;
+    progreso.fichas += 5;
     const fechaAyer = fechaDe(new Date(Date.now() - 86400000));
     progreso.racha = progreso.ultimoDia === fechaAyer
       ? progreso.racha + 1 : 1;
     progreso.ultimoDia = fechaHoy();
-    leo("feliz", "¡Objetivo del día cumplido! +10 fichas. Mañana otro, no faltes.");
+    leo("feliz", "¡Partida del día hecha! +5 fichas. Mañana hay otra, no faltes.");
   }
   guardar();
   pintarObjetivo();
@@ -719,12 +898,16 @@ $("btn-partida-dia").onclick = () => {
     progreso.objetivo = { fecha: fechaHoy(), id: datos.id, avance: 0, hecho: false };
     guardar();
   }
+  if (progreso.objetivo.hecho) {
+    pintarObjetivo();
+    leo("normal", "La partida de hoy ya la hiciste, campeón. Vuelve mañana y hay otra. Si quieres seguir jugando, ahí está Historia.");
+    document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   cargarNivel(datos.nivel);
   pintarObjetivo();
-  leo("normal", progreso.objetivo.hecho
-    ? "El objetivo de hoy ya lo cumpliste. Juega nomás por gusto."
-    : "Hoy nomás te pido esto: " + datos.texto.toLowerCase() +
-      ". No tienes que terminar la partida.");
+  leo("normal", "Hoy nomás te pido esto: " + datos.texto.toLowerCase() +
+    ". No tienes que terminar la partida.");
 };
 
 // ---------- Arranque ----------
