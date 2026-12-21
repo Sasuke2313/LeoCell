@@ -583,6 +583,12 @@ function normalizar(texto) {
   return texto.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+// Las etiquetas da igual cómo vayan, el texto no: "El Puerto" no es "El puerto".
+function normalizarCarta(carta) {
+  const limpia = carta.replace(/\s+/g, " ").trim();
+  return limpia.startsWith("<") ? limpia.toLowerCase() : limpia;
+}
+
 let tipeoAnterior = "";
 const tipeoInput = $("tipeo-input");
 
@@ -612,23 +618,21 @@ $("tipeo-meta").addEventListener("copy", e => e.preventDefault());
 $("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
 
 $("btn-revisar").onclick = () => {
-  const escrito = normalizar($("tipeo-input").value);
-  const meta = normalizar(orden.join("\n"));
-  if (escrito === meta) {
-    completarNivel("clasica", erroresTipeo);
-    return;
-  }
-  erroresTipeo++;
   // Carta por carta, da igual si va en renglones o todo junto.
   const cartas = ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
     .map(c => c.trim()).filter(c => c);
   let cual = -1;
   for (let i = 0; i < Math.max(cartas.length, orden.length); i++) {
-    if (normalizar(cartas[i] || "") !== normalizar(orden[i] || "")) {
+    if (normalizarCarta(cartas[i] || "") !== normalizarCarta(orden[i] || "")) {
       cual = i;
       break;
     }
   }
+  if (cual === -1) {
+    completarNivel("clasica", erroresTipeo);
+    return;
+  }
+  erroresTipeo++;
   const donde = cual === 0 ? "La primera carta"
     : cual === orden.length - 1 ? "La última carta"
     : "La carta " + (cual + 1);
