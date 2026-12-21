@@ -90,6 +90,17 @@ const NIVELES = {
   }
 };
 
+// La orden del nivel, como en los ejercicios: qué te piden armar.
+const MISIONES = {
+  0: "Arma tu primera página: un título que diga Hola y un párrafo que diga Soy Leo",
+  1: "Arma tu primera página completa, con título en la pestaña",
+  2: "Arma la página de El Puerto, abre y cierra todo",
+  3: "Arma la página y fíjate qué vive en la cabeza y qué en el cuerpo",
+  4: "Arma la página de El Puerto, todo lo que se ve va en el cuerpo",
+  5: "Arma la página entera de Mi puerto, cimientos, cabeza y cuerpo",
+  6: "Partida de cierre: arma la página de La casa, con dos títulos"
+};
+
 // ---------- Estado guardado ----------
 const CLAVE = "leocell_progreso";
 let progreso = JSON.parse(localStorage.getItem(CLAVE) || "{}");
@@ -238,6 +249,40 @@ function pintarPagina() {
   tira.scrollLeft = tira.scrollWidth;
 }
 
+// Qué te piden ahorita, carta por carta. Esto no es café:
+// el café te marca dónde está, esto nomás dice qué sigue.
+function instruccionSiguiente() {
+  if (puestas >= orden.length) return "// Listo, página completa";
+  const carta = orden[puestas];
+  const antes = orden[puestas - 1] || "";
+  if (!carta.startsWith("<")) {
+    if (antes === "<title>") return '// Ahora: el texto del título, "' + carta + '"';
+    if (antes === "<h1>") return '// Ahora: el texto del título grande, "' + carta + '"';
+    return '// Ahora: el texto, "' + carta + '"';
+  }
+  const que = {
+    "<!DOCTYPE html>": "declara que esto es HTML",
+    "<html>": "abre la página",
+    "<head>": "abre la cabeza, lo que no se ve",
+    "<title>": "abre el título de la pestaña",
+    "</title>": "cierra el título de la pestaña",
+    "</head>": "cierra la cabeza",
+    "<body>": "abre el cuerpo, lo que sí se ve",
+    "<h1>": "abre el título grande",
+    "</h1>": "cierra el título grande",
+    "<p>": "abre un párrafo",
+    "</p>": "cierra el párrafo",
+    "</body>": "cierra el cuerpo",
+    "</html>": "cierra la página"
+  }[carta] || "pon la que sigue";
+  return "// Ahora: " + que;
+}
+
+function pintarMision() {
+  $("mision").textContent = "🎯 Misión: " + (MISIONES[nivelActual] || "");
+  $("ahora").textContent = instruccionSiguiente();
+}
+
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
@@ -310,6 +355,7 @@ function dibujar() {
   pintarEntrevista();
   pintarObjetivo();
   pintarPagina();
+  pintarMision();
 }
 
 function colocar() {
