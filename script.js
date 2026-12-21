@@ -6,6 +6,7 @@
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 
 // ---------- Los niveles ----------
+// Semanas 1 y 2: mínimo 20 cartas, máximo 24. Tutorial aparte.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -35,47 +36,62 @@ const NIVELES = {
       "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
-  1: {
+  1: { // 20 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 1 · La primera carta",
     frase: "Siéntate. Esto es como el FreeCell: cada carta tiene su momento. Toda página empieza con la misma carta, mira la estructura arriba de la mesa.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi página", "</title>",
-            "</head>", "<body>", "<h1>", "Hola", "</h1>", "</body>", "</html>"]
+            "</head>", "<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo,",
+            "el camaleón", "</p>", "<p>", "Aquí empieza todo", "</p>",
+            "</body>", "</html>"]
   },
-  2: {
+  2: { // 21 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 2 · Abre y cierra",
     frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales.",
-    orden: ["<html>", "<body>", "<p>", "Ya llegué al puerto", "</p>", "</body>", "</html>"]
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Abre y cierra", "</title>",
+            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
+            "Ya llegué al puerto,", "por fin", "</p>", "<p>", "Huele a mar",
+            "y a café", "</p>", "</body>", "</html>"]
   },
-  3: {
+  3: { // 22 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 3 · La cabeza",
     frase: "La cabeza no se ve en la página, pero ahí vive el título, el que sale en la pestaña.",
-    orden: ["<head>", "<title>", "LeoCell", "</title>", "</head>"]
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "LeoCell", "</title>",
+            "</head>", "<body>", "<h1>", "La cabeza", "</h1>", "<p>",
+            "El título vive en la pestaña", "</p>", "<p>",
+            "Esto vive en el cuerpo", "</p>", "<p>", "Y esto sí se ve", "</p>",
+            "</body>", "</html>"]
   },
-  4: {
+  4: { // 22 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 4 · El cuerpo",
     frase: "El cuerpo es lo que la gente sí ve. Ahí va todo lo que quieres mostrar.",
-    orden: ["<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Huele a mar y a café", "</p>", "</body>"]
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El cuerpo", "</title>",
+            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
+            "Huele a mar y a café", "</p>", "<p>", "Los barcos van y vienen", "</p>",
+            "<p>", "Esto sí se ve", "</p>", "</body>", "</html>"]
   },
-  5: {
+  5: { // 23 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 5 · Tu primera página completa",
     frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>",
-            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Aquí empieza todo",
-            "</p>", "</body>", "</html>"]
+            "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
+            "Aquí empieza todo,", "con calma", "</p>", "<p>",
+            "Huele a mar y a café", "</p>", "<p>", "Sigue la cafetería", "</p>",
+            "</body>", "</html>"]
   },
-  6: {
+  6: { // 24 cartas
     semana: "Semana 1 · El Puerto",
     nombre: "Nivel 6 · Partida de cierre",
     frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante. Yo nomás miro.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa", "</title>",
             "</head>", "<body>", "<h1>", "Cimientos puestos", "</h1>", "<p>",
-            "Semana 1 completa", "</p>", "<p>", "Sigue la cafetería", "</p>",
-            "</body>", "</html>"]
+            "Semana 1 completa,", "sin prisa", "</p>", "<p>",
+            "Sigue la cafetería", "</p>", "<h1>", "La casa", "</h1>", "<p>",
+            "Ya tiene cimientos", "</p>", "</body>", "</html>"]
   }
 };
 
@@ -165,8 +181,6 @@ function paloDe(carta) {
   return orden.indexOf(carta) % 4;
 }
 
-// La página hecha, para la pantalla de logro.
-// Si nomás hay cabeza, se enseña la pestaña.
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
@@ -344,7 +358,7 @@ document.querySelectorAll("dialog").forEach(dialogo => {
   });
 });
 
-// ---------- Mesa Libre: la consola, no se guarda nada ----------
+// ---------- Mesa Libre ----------
 const PLANTILLA =
 `<!DOCTYPE html>
 <html>
@@ -446,7 +460,7 @@ $("btn-tipeo-siguiente").onclick = () => {
   }
 };
 
-// ---------- Modo Clásica: tipeo sin copiar ----------
+// ---------- Modo Clásica ----------
 $("btn-modo-clasica").onclick = () => {
   $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
   $("cierre-eleccion").hidden = true;
@@ -514,7 +528,7 @@ $("btn-revisar").onclick = () => {
   }
 };
 
-// ---------- Modo IA: la IA lo hizo, tú revisas ----------
+// ---------- Modo IA ----------
 let ia = null;
 
 function barajar(lista) {
