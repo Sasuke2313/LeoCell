@@ -8,6 +8,11 @@
   --cafe:#7c2d12;
   --dorado:#facc15;
   --texto:#1c2430;
+
+  /* Las cartas, como las normales */
+  --carta-ancho:74px;
+  --carta-alto:104px;
+  --encime:30px;
 }
 
 *{box-sizing:border-box}
@@ -193,10 +198,17 @@ button:disabled{opacity:.4;cursor:default}
 #cafe{background:var(--cafe);color:var(--blanco)}
 
 .fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
-.columna{display:flex;flex-direction:column;gap:6px;align-items:center}
+
+/* Las pilas encimadas, como FreeCell */
+.columna{
+  position:relative;
+  width:var(--carta-ancho);
+  flex:0 0 auto;
+}
+.columna .carta{position:absolute;left:0}
 
 .celda,.casilla{
-  width:74px;height:104px;
+  width:var(--carta-ancho);height:var(--carta-alto);
   border:2px dashed rgba(255,255,255,.7);
   border-radius:10px;
   display:flex;align-items:center;justify-content:center;
@@ -206,7 +218,7 @@ button:disabled{opacity:.4;cursor:default}
 .casilla.fundacion{
   border:2px solid var(--dorado);
   color:var(--dorado);
-  font-size:24px;font-weight:800;
+  font-size:34px;font-weight:800;
   background:rgba(0,0,0,.35);
 }
 
@@ -216,22 +228,41 @@ button:disabled{opacity:.4;cursor:default}
 }
 .grupo{flex:1}
 #arriba .fila{flex-wrap:nowrap;gap:6px;margin:0;justify-content:space-between}
-#arriba .celda,#arriba .casilla{flex:1;width:auto;height:88px;min-width:0}
+#arriba .celda,#arriba .casilla,#arriba .carta{flex:1;width:auto;height:88px;min-width:0}
+#arriba .carta .dibujo{font-size:24px}
+#arriba .casilla.fundacion{font-size:26px}
 
+/* La carta: código en la esquina, dibujo en medio */
 .carta{
-  width:74px;height:104px;padding:4px;
+  width:var(--carta-ancho);height:var(--carta-alto);
+  padding:5px 6px;
   background:var(--blanco);color:var(--rojo);
   border-radius:10px;cursor:pointer;
   display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
+  align-items:center;justify-content:space-between;
   font-family:ui-monospace,Menlo,Consolas,monospace;
   font-size:13px;font-weight:700;
   box-shadow:0 3px 8px rgba(0,0,0,.4);
-  word-break:break-all;text-align:center;
+  text-align:center;
   text-shadow:none;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
 }
-.carta small{color:#666;font-family:system-ui;font-weight:400}
-.carta.tapada{opacity:.45;cursor:default}
+.carta .esquina{
+  align-self:flex-start;
+  font-size:11px;font-weight:800;line-height:1.15;
+  text-align:left;word-break:break-all;
+}
+.carta .esquina.volteada{
+  align-self:flex-end;
+  transform:rotate(180deg);
+  text-align:left;
+}
+.carta .dibujo{font-size:34px;line-height:1}
+.carta .pie{
+  font-family:system-ui;font-size:11px;font-weight:800;
+}
+.carta.tapada{cursor:default}
 .carta.pista{outline:4px solid var(--dorado)}
 .carta.puesta{outline:4px solid var(--verde-leo)}
 
@@ -239,11 +270,10 @@ button:disabled{opacity:.4;cursor:default}
 .carta.palo-1{color:var(--rojo);border-top:8px solid var(--rojo)}
 .carta.palo-2{color:var(--verde-leo);border-top:8px solid var(--verde-leo)}
 .carta.palo-3{color:#b45309;border-top:8px solid var(--dorado)}
-.carta small{font-weight:800;font-size:12px}
-.carta.palo-0 small{color:var(--marino)}
-.carta.palo-1 small{color:var(--rojo)}
-.carta.palo-2 small{color:var(--verde-leo)}
-.carta.palo-3 small{color:#b45309}
+.carta.palo-0 .pie{color:var(--marino)}
+.carta.palo-1 .pie{color:var(--rojo)}
+.carta.palo-2 .pie{color:var(--verde-leo)}
+.carta.palo-3 .pie{color:#b45309}
 
 .casilla.fundacion.palo-0{border-color:#5b8def;color:#5b8def}
 .casilla.fundacion.palo-1{border-color:#ff6b81;color:#ff6b81}
@@ -263,7 +293,7 @@ body[data-estilo="carro"] .carta.palo-0{color:#93c5fd}
 body[data-estilo="carro"] .carta.palo-1{color:#fca5a5}
 body[data-estilo="carro"] .carta.palo-2{color:#86efac}
 body[data-estilo="carro"] .carta.palo-3{color:var(--dorado)}
-body[data-estilo="carro"] .carta small{color:inherit}
+body[data-estilo="carro"] .carta .pie{color:inherit}
 body[data-estilo="dorada"] .carta{
   background:linear-gradient(160deg,#fff7cc,#facc15 55%,#eab308);
   box-shadow:0 4px 12px rgba(250,204,21,.45),inset 0 0 0 2px #fff3b0;
@@ -445,6 +475,12 @@ dialog[open]{animation:sube .22s ease-out}
 
 /* ===== Celular: el juego manda ===== */
 @media (max-width:600px){
+  :root{
+    --carta-ancho:62px;
+    --carta-alto:90px;
+    --encime:26px;
+  }
+
   body{padding:8px 10px 20px}
   #encabezado h1{font-size:26px;margin:2px 0 0}
   #logo{height:32px;width:32px;vertical-align:-7px}
@@ -467,10 +503,16 @@ dialog[open]{animation:sube .22s ease-out}
   #frase{font-size:13.5px;line-height:1.35;margin:0 0 8px}
   #cafe{padding:7px 13px;font-size:13.5px}
 
-  .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
-  .casilla.fundacion{font-size:20px}
+  .carta{font-size:11px}
+  .carta .esquina{font-size:10px}
+  .carta .dibujo{font-size:28px}
+  .carta .pie{font-size:10px}
+  .celda,.casilla{font-size:11px}
+  .casilla.fundacion{font-size:28px}
   #arriba{gap:10px;margin:8px auto 2px}
-  #arriba .celda,#arriba .casilla{height:68px}
+  #arriba .celda,#arriba .casilla,#arriba .carta{height:68px}
+  #arriba .carta .dibujo{font-size:20px}
+  #arriba .casilla.fundacion{font-size:22px}
   #controles{margin:12px 0}
 
   dialog{width:100vw;max-width:100vw;margin:auto auto 0}
