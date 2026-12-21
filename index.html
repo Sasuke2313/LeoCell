@@ -191,10 +191,21 @@
 
     <div id="cierre-eleccion">
       <p id="cierre-aviso"></p>
-      <button id="btn-modo-clasica" class="modo">
+      <!-- La Clásica partida en dos: tipeo o bloques, mismo espacio. -->
+      <div id="modo-clasica" class="modo modo-partido">
         <strong>✍️ Clásica</strong>
-        <span>Tipéalo tú, sin copiar</span>
-      </button>
+        <span>Ármalo tú, como prefieras</span>
+        <div class="modo-mitades">
+          <button id="btn-modo-tipeo">
+            <strong>⌨️ Tipeo</strong>
+            <span>Tipéalo, sin copiar</span>
+          </button>
+          <button id="btn-modo-bloques">
+            <strong>🧱 Bloques</strong>
+            <span>Pícalos en orden</span>
+          </button>
+        </div>
+      </div>
       <button id="btn-modo-ia" class="modo">
         <strong>🤖 IA</strong>
         <span>La IA lo hizo. Revisa si está bien</span>
@@ -216,6 +227,20 @@
       </div>
       <button id="btn-revisar">Revisar</button>
       <p id="tipeo-resultado"></p>
+    </div>
+
+    <!-- Bloques: picas uno de la charola y sube a tu renglón.
+         Picas el que ya pusiste y se regresa. Sin arrastrar. -->
+    <div id="bloques" hidden>
+      <p id="bloques-aviso">Pica los bloques en orden, como se escribe. Si te equivocas, pica el bloque puesto y se regresa.</p>
+      <span id="bloques-puestos-label">🧱 Tu código</span>
+      <div id="bloques-puestos" aria-label="Bloques que llevas puestos"></div>
+      <span id="bloques-charola-label">Charola</span>
+      <div id="bloques-charola" aria-label="Bloques para escoger"></div>
+      <span id="bloques-vista-label">👀 Así se va viendo</span>
+      <div id="bloques-vista"></div>
+      <button id="btn-bloques-revisar">Revisar</button>
+      <p id="bloques-resultado"></p>
     </div>
 
     <div id="ia" hidden>
