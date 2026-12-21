@@ -4,6 +4,7 @@ const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head
 // Roadmap: El Puerto, La Cafetería, El Carro Rojo.
 // Curva: 18 a 26, 27 a 32, 34 a 42 cartas. Tutorial aparte.
 // Los paquetes se reparten al revés, para hacer escaleras.
+// Un solo h1 por página, por convención: el segundo título va en h2.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -75,8 +76,8 @@ const NIVELES = {
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>",
             "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>",
             "Aquí empieza todo,", "con calma", "</p>", "<p>", "Huele a mar y a café",
-            "</p>", "<p>", "Sigue la cafetería", "</p>", "<h1>", "Mi puerto",
-            "</h1>", "</body>", "</html>"]
+            "</p>", "<p>", "Sigue la cafetería", "</p>", "<h2>", "Mi puerto",
+            "</h2>", "</body>", "</html>"]
   },
   6: { // 26 cartas
     semana: "Semana 1 · El Puerto",
@@ -85,7 +86,7 @@ const NIVELES = {
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa", "</title>",
             "</head>", "<body>", "<h1>", "Cimientos", "puestos", "</h1>", "<p>",
             "Semana 1 completa,", "sin prisa", "</p>", "<p>", "Sigue la cafetería",
-            "</p>", "<h1>", "La casa", "</h1>", "<p>", "Ya tiene cimientos",
+            "</p>", "<h2>", "La casa", "</h2>", "<p>", "Ya tiene cimientos",
             "</p>", "<p>", "Con calma", "</p>", "</body>", "</html>"]
   },
   7: { // 27 cartas
@@ -229,7 +230,7 @@ const MISIONES = {
   3: "Arma la página y fíjate qué vive en la cabeza y qué en el cuerpo",
   4: "Arma la página de El Puerto, todo lo que se ve va en el cuerpo",
   5: "Arma la página entera de Mi puerto, cimientos, cabeza y cuerpo",
-  6: "Partida de cierre: arma la página de La casa, con dos títulos",
+  6: "Partida de cierre: arma la página de La casa, título y sección",
   7: "Arma la página de La Cafetería con títulos grandes y chicos",
   8: "Arma la página de La Cafetería, cada idea en su párrafo",
   9: "Arma la página con strong y em adentro de los párrafos",
@@ -250,8 +251,8 @@ const PORQUE = {
   head: "La cabeza no se ve en la página. Ahí va lo que el navegador necesita saber.",
   title: "El title sale en la pestaña y en Google. Si lo pones en el cuerpo, se ve como texto feo.",
   body: "El body es lo que la gente sí ve. Todo lo visible vive aquí.",
-  h1: "El h1 es el título principal. Uno por página, como un solo nombre en la puerta.",
-  h2: "El h2 parte la página en secciones, como los letreros de un menú.",
+  h1: "El h1 es el título principal. Casi siempre uno por página, como un solo nombre en la puerta.",
+  h2: "El h2 parte la página en secciones, como los letreros de un menú. Esos sí pueden ser varios.",
   h3: "El h3 va adentro de una sección. Si te saltas el h2, el orden se rompe.",
   p: "El p es un párrafo. El navegador le deja aire arriba y abajo solito.",
   strong: "Strong no es nomás negrita: es decir esto importa. El lector de pantalla lo lee fuerte.",
