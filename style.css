@@ -97,6 +97,16 @@ main{max-width:640px;margin:0 auto}
   border-left:2px solid rgba(255,255,255,.35);
 }
 
+/* La nubecita: mismo vidrio que las fichas, nomás el ícono.
+   Sin texto, para que el renglón no se abarrotre más. */
+#marcador #btn-nube{
+  padding:6px 11px;
+  background:rgba(0,0,0,.45);
+  border:2px solid rgba(255,255,255,.35);
+  color:var(--blanco);
+  line-height:1;
+}
+
 #estructura-caja{
   max-width:640px;margin:10px auto 4px;
   background:rgba(10,31,68,.82);
@@ -636,6 +646,21 @@ dialog[open]{animation:sube .22s ease-out}
   background:var(--verde-leo);color:var(--blanco);opacity:1;
 }
 
+/* La nube: mismo marino que la consola y la tienda */
+#nube{
+  background:var(--marino);color:var(--blanco);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:20px;padding:16px;
+  text-align:left;text-shadow:none;
+  max-height:88dvh;overflow:auto;
+}
+#nube-estado{margin:10px 0 14px;line-height:1.45;opacity:.95}
+#btn-nube-entrar{background:var(--blanco);color:var(--marino)}
+#btn-nube-salir{
+  background:transparent;color:var(--blanco);
+  border:2px solid rgba(255,255,255,.35);
+}
+
 /* ===== Celular: el juego manda ===== */
 @media (max-width:600px){
   :root{
@@ -672,6 +697,7 @@ dialog[open]{animation:sube .22s ease-out}
   #marcador button{padding:5px 10px;font-size:13px}
   #marcador > span{padding:5px 10px;font-size:13px}
   #fichas-saldo,#fichas-carrito{padding:5px 9px}
+  #marcador #btn-nube{padding:5px 9px}
   #estructura-caja{padding:6px 10px;margin:6px auto 2px}
   #estructura{font-size:11px}
   #mision{padding:7px 10px 0;font-size:12.5px}
@@ -711,5 +737,5 @@ dialog[open]{animation:sube .22s ease-out}
   .ia-carta{font-size:13.5px;padding:9px 11px}
 
   dialog{width:100vw;max-width:100vw;margin:auto auto 0}
-  #tipeo,#consola,#tienda{border-radius:20px 20px 0 0}
+  #tipeo,#consola,#tienda,#nube{border-radius:20px 20px 0 0}
 }
