@@ -199,8 +199,16 @@
     <div id="tipeo-formulario" hidden>
       <p id="tipeo-aviso">En renglones o todo junto, como quieras. Nomás en orden.</p>
       <p id="tipeo-meta"></p>
-      <label for="tipeo-input">Escribe el código:</label>
-      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div id="tipeo-partido">
+        <div>
+          <label for="tipeo-input">Escribe el código:</label>
+          <textarea id="tipeo-input" rows="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <span id="tipeo-vista-label">👀 Así se va viendo</span>
+          <div id="tipeo-vista"></div>
+        </div>
+      </div>
       <button id="btn-revisar">Revisar</button>
       <p id="tipeo-resultado"></p>
     </div>
