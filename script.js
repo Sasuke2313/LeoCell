@@ -168,16 +168,17 @@ function paloDe(carta) {
   return orden.indexOf(carta) % 4;
 }
 
-// La vista previa: si nomás hay cabeza, se enseña la pestaña
-function pintarVista(armado) {
+// La vista previa: si nomás hay cabeza, se enseña la pestaña.
+// Pinta en la caja que le digas: Mi página o el logro del tipeo.
+function pintarVista(armado, destino = vista) {
   if (!puestas) {
-    vista.innerHTML = "<p><em>Todavía no hay nada. Pon la primera carta.</em></p>";
+    destino.innerHTML = "<p><em>Todavía no hay nada. Pon la primera carta.</em></p>";
     return;
   }
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
   if (!hayCuerpo) {
-    vista.innerHTML =
+    destino.innerHTML =
       "<p>🗂️ Pestaña del navegador: <strong>" +
       (titulo && titulo[1].trim() ? titulo[1].trim() : "(sin título todavía)") +
       "</strong></p>" +
@@ -185,7 +186,7 @@ function pintarVista(armado) {
       "Lo que se ve va en el cuerpo.</em></p>";
     return;
   }
-  vista.innerHTML = armado;
+  destino.innerHTML = armado;
 }
 
 function dibujar() {
@@ -415,6 +416,9 @@ $("btn-mesa-libre").onclick = () => {
 
 // ---------- Fase de tipeo ----------
 function abrirTipeo() {
+  $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
+  $("tipeo-formulario").hidden = false;
+  $("tipeo-logro").hidden = true;
   $("tipeo-meta").textContent = orden.join("\n");
   $("tipeo-input").value = "";
   tipeoAnterior = "";
@@ -468,11 +472,19 @@ $("btn-revisar").onclick = () => {
       progreso.completados.push(nivelActual);
     }
     guardar();
-    cerrarPopup($("popup-tipeo"));
+    // No se cierra: el popup se convierte en tu página hecha
+    $("tipeo-titulo").textContent = "¡Mira lo que hiciste!";
+    $("tipeo-formulario").hidden = true;
+    $("tipeo-logro").hidden = false;
+    pintarVista(orden.join("\n"), $("tipeo-pagina"));
+    $("tipeo-fichas").textContent =
+      "🁢 +" + ganadas + " fichas" +
+      (cafes === 0 ? ", y sin café. Así me gusta." : ".");
+    $("btn-tipeo-siguiente").textContent = NIVELES[nivelActual + 1]
+      ? "Siguiente nivel →" : "Volver al mapa 🗺";
     leo("feliz", nivelActual === 0
-      ? "¡Eso! Tutorial completo. Ya sabes cómo va esto. Ahora sí, al Puerto: toca Siguiente nivel."
-      : "¿Ves? Sí podías. +" + ganadas + " fichas" +
-        (cafes === 0 ? ", y sin café. Así me gusta." : "."));
+      ? "¡Eso! Tutorial completo. Ahí está tu página, mírala bien."
+      : "¿Ves? Sí podías. Esa página la hiciste tú.");
     if (cafes <= 1) registrarObjetivo("sin-cafe");
     if (!erroresTipeo) registrarObjetivo("tipeo");
     $("btn-siguiente").hidden = false;
@@ -499,29 +511,39 @@ $("btn-revisar").onclick = () => {
   }
 };
 
-// ---------- La tiendita de Leo ----------
+// Salir del logro: directo al siguiente ejercicio
+$("btn-tipeo-siguiente").onclick = () => {
+  cerrarPopup($("popup-tipeo"));
+  if (NIVELES[nivelActual + 1]) {
+    cargarNivel(nivelActual + 1);
+  } else {
+    document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
+  }
+};
+
+// ---------- Centro Electrónico, el negocio de Leo ----------
 const CATALOGO = {
   estilos: [
-    { id: "clasica",   nombre: "🎴 Clásica",     precio: 0 },
-    { id: "cafeteria", nombre: "☕ Cafetería",   precio: 30 },
-    { id: "carro",     nombre: "🚗 Carro Rojo",  precio: 40 },
-    { id: "dorada",    nombre: "✨ Dorada",      precio: 80 }
+    { id: "clasica",   nombre: "🎴 De fábrica",              precio: 0 },
+    { id: "cafeteria", nombre: "☕ Carcasa Cafetería",       precio: 30 },
+    { id: "carro",     nombre: "🚗 Carcasa Carro Rojo",      precio: 40 },
+    { id: "dorada",    nombre: "✨ Carcasa Dorada, edición especial", precio: 80 }
   ],
   palos: [
-    { id: "clasicos", nombre: "♠♥♣♦ Clásicos",  precio: 0 },
-    { id: "casa",     nombre: "🏠 De la casa",   precio: 25 },
-    { id: "puerto",   nombre: "⚓ Del puerto",   precio: 25 }
+    { id: "clasicos", nombre: "♠♥♣♦ Señal clásica",  precio: 0 },
+    { id: "casa",     nombre: "🏠 Señal de la casa",   precio: 25 },
+    { id: "puerto",   nombre: "⚓ Señal del puerto",   precio: 25 }
   ],
   reintentos: [
-    { id: "reintento", nombre: "↺ Reintento del objetivo", precio: 15 },
-    { id: "cafe-entrevista", nombre: "☕ Café en la entrevista", precio: 20 }
+    { id: "reintento", nombre: "🛡️ Garantía extendida del objetivo", precio: 15 },
+    { id: "cafe-entrevista", nombre: "🔋 Pila extra para la entrevista", precio: 20 }
   ]
 };
 
 function pintarTienda() {
   $("tienda-saldo").textContent = "🁢 " + progreso.fichas + " fichas" +
-    " · ↺ " + progreso.tienda.reintentos +
-    " · ☕🎤 " + progreso.tienda.cafesEntrevista;
+    " · 🛡️ " + progreso.tienda.reintentos +
+    " · 🔋 " + progreso.tienda.cafesEntrevista;
 
   const pintar = (zona, lista, tipo) => {
     zona.innerHTML = "";
@@ -537,22 +559,23 @@ function pintarTienda() {
       const puesto = !esReintento &&
         progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] === item.id;
 
-      if (puesto) { btn.textContent = "Puesto ✓"; btn.disabled = true; }
-      else if (comprado && !esReintento) btn.textContent = "Ponérmelo";
+      if (puesto) { btn.textContent = "Instalado ✓"; btn.disabled = true; }
+      else if (comprado && !esReintento) btn.textContent = "Instálamelo";
       else btn.textContent = "🁢 " + item.precio;
 
       btn.onclick = () => {
         if (!comprado || esReintento) {
           if (progreso.fichas < item.precio) {
             $("tienda-frase").textContent =
-              "Te faltan fichas, campeón. Termina un nivel y regresas.";
+              "No te alcanza, campeón. Aquí no fiamos... y mira que a ti sí te conozco. Termina un nivel y regresas.";
             return;
           }
           progreso.fichas -= item.precio;
           if (item.id === "reintento") progreso.tienda.reintentos++;
           else if (item.id === "cafe-entrevista") progreso.tienda.cafesEntrevista++;
           else progreso.tienda.comprados.push(item.id);
-          $("tienda-frase").textContent = "Vendido. Buena compra.";
+          $("tienda-frase").textContent =
+            "Vendido. Te lo pruebo aquí mismo, como debe ser.";
         }
         if (!esReintento) {
           progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] = item.id;
@@ -572,7 +595,8 @@ function pintarTienda() {
 }
 
 $("fichas").onclick = () => {
-  $("tienda-frase").textContent = "Pásale, pásale. ¿Qué vas a llevar?";
+  $("tienda-frase").textContent =
+    "Pásale, pásale. Este es mi Centro Electrónico, aquí empezó todo. ¿Qué andas buscando?";
   pintarTienda();
   abrirPopup($("popup-tienda"));
 };
