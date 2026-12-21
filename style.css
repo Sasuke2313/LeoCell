@@ -1,376 +1,85 @@
-:root{
-  --marino:#0a1f44;
-  --marino-claro:#123064;
-  --rojo:#c8102e;
-  --blanco:#ffffff;
-  --crema:#fff8ec;
-  --verde-leo:#3da35d;
-  --cafe:#7c2d12;
-  --dorado:#facc15;
-  --texto:#1c2430;
-}
-
-*{box-sizing:border-box}
-
-body{
-  margin:0;
-  padding:16px 16px 96px;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  color:var(--blanco);
-  text-align:center;
-  text-shadow:0 2px 8px rgba(0,0,0,.7);
-}
-/* Fondo fijo: 100% de ancho y 100% de alto de la pantalla */
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  background:url("img/fondo-puerto.jpeg") center/100% 100% no-repeat;
-}
-/* En pantalla ancha, la versión horizontal */
-@media (min-width:700px){
-  body::before{
-    background-image:url("img/fondo-puerto-ancho.jpeg");
-  }
-}
-
-main{max-width:640px;margin:0 auto}
-
-/* ===== Encabezado ===== */
-#encabezado h1{margin:6px 0 2px;font-size:40px;letter-spacing:1px}
-#logo{height:46px;width:46px;vertical-align:-10px;border-radius:12px}
-#subtitulo{margin:0;opacity:.9}
-#marcador{
-  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
-  align-items:center;
-  margin:14px 0 4px;font-weight:700;
-}
-#marcador span{
+/* ===== Fichas partidas: saldo y carrito ===== */
+#marcador #fichas{
+  display:inline-flex;align-items:stretch;gap:0;
+  padding:0;overflow:hidden;
   background:rgba(0,0,0,.45);
   border:2px solid rgba(255,255,255,.35);
-  border-radius:999px;padding:6px 14px;
+  color:var(--blanco);
 }
-#marcador button{padding:6px 14px;font-size:15px}
-#btn-tutorial{background:var(--dorado);color:var(--marino)}
-#btn-historia{background:var(--rojo);color:var(--blanco)}
-#btn-entrevista{background:var(--marino);color:var(--dorado);border:2px solid var(--dorado)}
+#marcador #fichas span{
+  background:none;border:0;border-radius:0;
+  padding:6px 12px;
+}
+#fichas-carrito{
+  background:var(--dorado) !important;
+  border-left:2px solid rgba(255,255,255,.35) !important;
+}
 
-/* La estructura, en su cajita oscura para que se lea */
-#estructura-caja{
-  max-width:640px;margin:10px auto 4px;
-  background:rgba(10,31,68,.82);
-  border:2px solid rgba(255,255,255,.35);
+/* ===== Objetivo del día, cajita como la de estructura ===== */
+#objetivo-caja{
+  max-width:640px;margin:8px auto 4px;
+  background:rgba(124,45,18,.88);
+  border:2px solid var(--dorado);
   border-radius:14px;padding:8px 14px;
   display:flex;gap:10px;align-items:center;justify-content:center;
   flex-wrap:wrap;
-  text-shadow:none;
+  text-shadow:none;font-weight:700;
 }
-#estructura-label{
+#objetivo-caja[hidden]{display:none}
+#objetivo-label{
   font-size:12px;font-weight:800;letter-spacing:2px;
   text-transform:uppercase;color:var(--dorado);
 }
-#estructura{
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:13px;font-weight:700;color:var(--blanco);
-  line-height:1.5;
+#objetivo-progreso{
+  background:rgba(0,0,0,.35);border-radius:999px;padding:2px 10px;
 }
 
-/* ===== Botones en general ===== */
-button{
-  font:inherit;font-weight:700;cursor:pointer;
-  border:0;border-radius:999px;
-  padding:10px 18px;
-  background:var(--blanco);color:var(--marino);
-  text-shadow:none;
-}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.4;cursor:default}
-
-/* ===== Mapa de semanas ===== */
-#mapa h2,#juego h2{margin:22px 0 4px}
-#casa{
-  background:rgba(0,0,0,.45);
-  border:2px dashed rgba(255,255,255,.45);
-  border-radius:16px;padding:10px;margin:14px 0;
-}
-#casa-dibujo{font-size:44px;margin:4px 0}
-#casa-texto{margin:0;opacity:.9}
-
-#semanas{padding:0;margin:0;text-align:left}
-.semana{
-  color:var(--blanco);
-  border-radius:14px;margin:8px 0;
-  border-left:6px solid var(--rojo);
-  background-size:cover;
-  background-position:right center;
-  overflow:hidden;
-  box-shadow:0 3px 10px rgba(0,0,0,.35);
-}
-/* Solo una sombra negra a la izquierda para leer, la foto se ve */
-.semana[data-mundo="1"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-puerto.jpeg")}
-.semana[data-mundo="2"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-cafeteria.jpeg")}
-.semana[data-mundo="3"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-carro.jpeg")}
-.semana[data-mundo="4"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-taller.jpeg")}
-.semana[data-mundo="5"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-domino.jpeg")}
-.semana[data-mundo="6"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-consulado.jpeg")}
-
-.semana summary{
-  cursor:pointer;list-style:none;
-  padding:12px 14px;
-  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
-}
-.semana summary::-webkit-details-marker{display:none}
-.semana summary strong{font-size:16px;white-space:nowrap}
-.semana summary strong::after{content:" ▾";color:var(--dorado)}
-.semana[open] summary strong::after{content:" ▴"}
-.semana summary span{opacity:.85;font-size:13px}
-.semana .niveles{padding:2px 14px 14px}
-
-.niveles{display:flex;gap:8px;flex-wrap:wrap}
-.niveles button{
-  width:44px;height:44px;padding:0;border-radius:12px;
-  background:rgba(255,255,255,.92);color:var(--marino);font-size:17px;
-  position:relative;
-}
-.niveles button.completado{background:var(--verde-leo);color:var(--blanco)}
-/* La palomita del nivel ya pasado */
-.niveles button.completado::after{
-  content:"✓";
-  position:absolute;top:-6px;right:-6px;
-  width:18px;height:18px;border-radius:50%;
-  background:var(--blanco);color:var(--verde-leo);
-  font-size:12px;font-weight:800;line-height:18px;
-  box-shadow:0 2px 6px rgba(0,0,0,.35);
-}
-.niveles button.actual{outline:3px solid var(--dorado)}
-.niveles button.bloqueado{opacity:.35}
-
-/* ===== La mesa ===== */
-#nombre-nivel{margin:0;opacity:.9}
-#juego h3{margin:20px 0 6px}
-
-/* Leo y su globo */
-#leo{
-  display:flex;align-items:flex-end;gap:12px;
-  max-width:540px;margin:16px auto;text-align:left;
-}
-/* Leo trae fondo blanco pintado: se presenta como calcomanía.
-   Cuando subas el PNG transparente, quita border y box-shadow. */
-#leo-img{
-  width:110px;flex:0 0 auto;
-  border-radius:16px;
-  border:3px solid var(--blanco);
-  box-shadow:0 4px 14px rgba(0,0,0,.4);
-}
-#leo-globo{
-  background:var(--blanco);color:var(--texto);
-  border-radius:16px;padding:12px 14px;flex:1;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);
-  text-shadow:none;
-}
-#frase{margin:0 0 10px;line-height:1.45}
-#cafe{background:var(--cafe);color:var(--blanco)}
-
-/* Celdas libres, fundaciones y columnas */
-.fila{
-  display:flex;gap:10px;justify-content:center;
-  flex-wrap:wrap;margin:10px 0;
-}
-.columna{display:flex;flex-direction:column;gap:6px;align-items:center}
-
-.celda,.casilla{
-  width:74px;height:104px;
-  border:2px dashed rgba(255,255,255,.7);
-  border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:13px;
-  background:rgba(0,0,0,.25);
-}
-/* Las de los ases: cada una con el color de su palo */
-.casilla.fundacion{
-  border:2px solid var(--dorado);
-  color:var(--dorado);
-  font-size:24px;font-weight:800;
-  background:rgba(0,0,0,.35);
-}
-
-/* Libres y ases en la misma línea */
-#arriba{
-  display:flex;justify-content:space-between;gap:18px;
-  max-width:640px;margin:14px auto 4px;
-}
-.grupo{flex:1}
-#arriba .fila{flex-wrap:nowrap;gap:6px;margin:0;justify-content:space-between}
-#arriba .celda,#arriba .casilla{
-  flex:1;width:auto;height:88px;min-width:0;
-}
-
-.carta{
-  width:74px;height:104px;padding:4px;
-  background:var(--blanco);color:var(--rojo);
-  border-radius:10px;cursor:pointer;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:13px;font-weight:700;
-  box-shadow:0 3px 8px rgba(0,0,0,.4);
-  word-break:break-all;text-align:center;
-  text-shadow:none;
-}
-.carta small{color:#666;font-family:system-ui;font-weight:400}
-.carta.tapada{opacity:.45;cursor:default}
-.carta.pista{outline:4px solid var(--dorado)}
-.carta.puesta{outline:4px solid var(--verde-leo)}
-
-/* Los 4 palos: cada casilla de ases tiene su color */
-.carta.palo-0{color:var(--marino);border-top:8px solid var(--marino)}
-.carta.palo-1{color:var(--rojo);border-top:8px solid var(--rojo)}
-.carta.palo-2{color:var(--verde-leo);border-top:8px solid var(--verde-leo)}
-.carta.palo-3{color:#b45309;border-top:8px solid var(--dorado)}
-.carta small{font-weight:800;font-size:12px}
-.carta.palo-0 small{color:var(--marino)}
-.carta.palo-1 small{color:var(--rojo)}
-.carta.palo-2 small{color:var(--verde-leo)}
-.carta.palo-3 small{color:#b45309}
-
-.casilla.fundacion.palo-0{border-color:#5b8def;color:#5b8def}
-.casilla.fundacion.palo-1{border-color:#ff6b81;color:#ff6b81}
-.casilla.fundacion.palo-2{border-color:#4ade80;color:#4ade80}
-.casilla.fundacion.palo-3{border-color:var(--dorado);color:var(--dorado)}
-
-#controles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
-#btn-siguiente{background:var(--rojo);color:var(--blanco)}
-
-/* El footer, en su cajita como la de estructura */
-footer{margin:26px 0 8px}
-#footer-caja{
-  max-width:640px;margin:0 auto;
-  background:rgba(10,31,68,.82);
-  border:2px solid rgba(255,255,255,.35);
-  border-radius:14px;padding:8px 14px;
-  display:flex;gap:10px;align-items:center;justify-content:center;
-  flex-wrap:wrap;
-  text-shadow:none;font-size:14px;
-}
-#footer-label{
-  font-size:12px;font-weight:800;letter-spacing:2px;
-  text-transform:uppercase;color:var(--dorado);
-}
-
-/* ===== Botón flotante y popups ===== */
-#btn-pagina{
-  position:fixed;right:16px;bottom:16px;z-index:20;
-  background:var(--marino);color:var(--dorado);
-  border:2px solid var(--dorado);
-  padding:14px 20px;font-size:16px;
-  box-shadow:0 6px 18px rgba(0,0,0,.5);
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-}
-
-dialog{
-  border:0;padding:0;background:transparent;
-  width:min(560px,94vw);max-height:88dvh;
-}
-dialog::backdrop{background:rgba(4,12,30,.72)}
-dialog[open]{animation:sube .22s ease-out}
-@keyframes sube{
-  from{transform:translateY(36px);opacity:0}
-  to{transform:none;opacity:1}
-}
-
-#popup-pagina{
-  background:var(--marino);color:var(--blanco);
-  border:2px solid rgba(255,255,255,.35);
-  border-radius:20px;padding:16px;
-  text-shadow:none;text-align:left;
-  overflow:auto;
-}
-.popup-cabecera{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.popup-cabecera h3{margin:0}
-.popup-cerrar{
-  width:38px;height:38px;padding:0;flex:0 0 auto;
-  background:rgba(0,0,0,.25);color:inherit;
-}
-.popup-pestanas{display:flex;gap:8px;margin:12px 0 4px}
-.popup-pestanas button{background:rgba(255,255,255,.18);color:var(--blanco)}
-.popup-pestanas button.activa{background:var(--dorado);color:var(--marino)}
-
-/* La página que se arma, dentro del popup */
-#pagina{
-  background:#0d1117;color:#4ade80;
-  text-align:left;margin:10px 0;
-  padding:14px;border-radius:12px;
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-  white-space:pre-wrap;min-height:120px;overflow-x:auto;
-  text-shadow:none;
-}
-#vista{
-  background:var(--blanco);color:var(--texto);
-  margin:10px 0;padding:14px;
-  border-radius:12px;text-align:left;min-height:120px;
-  text-shadow:none;
-}
-
-/* Fase de tipeo, dentro del popup */
-#tipeo{
-  background:var(--crema);color:var(--texto);
-  border-radius:20px;padding:16px;
-  text-align:left;
-  text-shadow:none;
-}
-#tipeo .popup-cerrar{background:rgba(0,0,0,.08)}
-#tipeo-meta{
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-  background:#fff;border:2px dashed #ccc;border-radius:10px;
-  padding:10px;white-space:pre-wrap;
-  /* Anticheat: la meta no se selecciona ni se copia */
-  user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none;
-}
-#tipeo-input{
-  width:100%;margin:8px 0;padding:10px;
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;
-  border:2px solid var(--marino);border-radius:10px;
-}
-#btn-revisar{background:var(--verde-leo);color:var(--blanco)}
-#tipeo-resultado{font-weight:700}
-
-/* Mesa Libre: la consola, oscura como terminal */
-#consola{
+/* ===== La tiendita de Leo ===== */
+#tienda{
   background:var(--marino);color:var(--blanco);
   border:2px solid rgba(255,255,255,.35);
   border-radius:20px;padding:16px;
   text-align:left;text-shadow:none;
   max-height:88dvh;overflow:auto;
 }
-#consola-aviso{margin:8px 0 0;opacity:.9;font-size:14px}
-#consola-input{
-  width:100%;margin:10px 0;padding:12px;
-  background:#0d1117;color:#4ade80;
-  border:2px solid rgba(255,255,255,.25);border-radius:12px;
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;
-  line-height:1.5;resize:vertical;
+#tienda-saldo{
+  font-weight:800;font-size:18px;margin:10px 0 2px;color:var(--dorado);
 }
-#consola-vista{
-  width:100%;height:320px;margin:10px 0;
-  background:var(--blanco);border:0;border-radius:12px;
+#tienda-frase{margin:0 0 6px;opacity:.92}
+#tienda h4{margin:18px 0 8px}
+.tienda-lista{display:flex;flex-direction:column;gap:8px}
+.tienda-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(255,255,255,.08);
+  border:2px solid rgba(255,255,255,.18);
+  border-radius:14px;padding:10px 12px;font-weight:700;
 }
-#consola-controles{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
-#btn-consola-ver{background:var(--verde-leo);color:var(--blanco)}
+.tienda-item button{
+  background:var(--dorado);color:var(--marino);
+  padding:8px 14px;flex:0 0 auto;
+}
+.tienda-item button:disabled{
+  background:var(--verde-leo);color:var(--blanco);opacity:1;
+}
 
-/* ===== Celular chico ===== */
-@media (max-width:420px){
-  .carta,.celda,.casilla{width:62px;height:90px;font-size:11px}
-  .casilla.fundacion{font-size:20px}
-  #arriba .celda,#arriba .casilla{height:72px}
-  #leo-img{width:84px}
-  #encabezado h1{font-size:32px}
-  #logo{height:38px;width:38px}
-  #estructura{font-size:11px}
-  /* En celular el popup es hoja pegada abajo */
-  dialog{width:100vw;max-width:100vw;margin:auto auto 0}
-  #popup-pagina,#tipeo,#consola{border-radius:20px 20px 0 0}
+/* ===== Estilos de cartas de la tienda ===== */
+/* Cafetería: crema y café */
+body[data-estilo="cafeteria"] .carta{
+  background:var(--crema);
+  box-shadow:0 3px 8px rgba(124,45,18,.55),inset 0 0 0 2px #e7c9a9;
+}
+/* Carro Rojo: fondo oscuro, letras claras */
+body[data-estilo="carro"] .carta{
+  background:linear-gradient(160deg,#3a0d16,#7f1d1d);
+  box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.25);
+}
+body[data-estilo="carro"] .carta.palo-0{color:#93c5fd}
+body[data-estilo="carro"] .carta.palo-1{color:#fca5a5}
+body[data-estilo="carro"] .carta.palo-2{color:#86efac}
+body[data-estilo="carro"] .carta.palo-3{color:var(--dorado)}
+body[data-estilo="carro"] .carta small{color:inherit}
+/* Dorada: todo dorado, como trofeo */
+body[data-estilo="dorada"] .carta{
+  background:linear-gradient(160deg,#fff7cc,#facc15 55%,#eab308);
+  box-shadow:0 4px 12px rgba(250,204,21,.45),inset 0 0 0 2px #fff3b0;
 }
