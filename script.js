@@ -1525,8 +1525,7 @@ function pintarMapa() {
   });
 }
 
-// La casa ya no es emoji: es foto ancha, una por etapa.
-// El CSS la recorta a franja quedándose con la parte baja.
+
 function pintarCasa() {
   const semanasHechas = Math.floor(
     progreso.completados.filter(n => n >= 1 && n <= 36).length / 6);
@@ -1541,7 +1540,7 @@ function pintarCasa() {
   ];
   const etapa = Math.min(semanasHechas, 6);
   const foto = document.createElement("img");
-  foto.src = "img/casa-" + etapa + ".jpeg";
+  foto.src = "img/casa-" + etapa + "-ancho.jpeg";
   foto.alt = "La casa: " + etapas[etapa].toLowerCase();
   $("casa-dibujo").replaceChildren(foto);
   $("casa-texto").textContent = etapas[etapa];
