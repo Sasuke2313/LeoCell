@@ -16,7 +16,7 @@ const NIVELES = {
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color y su dibujo: el barco azul, el tiburón rojo, el camaleón verde y el café dorado. Ahí suben las cartas, cada carta con los de su palo. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color y su dibujo: el barco azul, el tiburón rojo, el camaleón verde y el café dorado. Cada carta tiene su palo fijo, como en las cartas de verdad: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
       "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
@@ -26,13 +26,13 @@ const NIVELES = {
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió solita a la A1, la del barco. Así van cayendo, cada carta con su palo. Sigue <h1>, del tiburón rojo, el título grande. Búscalo y tócalo.",
-      "Esa cayó en la A2, la del tiburón. Ahora va lo que dice el título: Hola, del camaleón verde, las A3. Ese soy yo.",
-      "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1>, la del café dorado, y cerramos el título.",
-      "A4, la del café, ya se llenaron los 4 ases una vez. Sigue <p>, del barco otra vez, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
-      "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, del tiburón.",
-      "Bien. Cierra el párrafo con </p>, la del camaleón.",
-      "Y la última, la del café, cierra todo lo que abrimos: </body>. Tócala.",
+      "¿Viste? Subió solita a la A1, la del barco, porque <body> es estructura. Sigue <h1>, del café dorado, las A4, el título grande. Búscalo y tócalo.",
+      "Esa cayó en la A4, la del café. Ahora va lo que dice el título: Hola, del camaleón verde, las A3. Todo el texto es del camaleón, ese soy yo.",
+      "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja. Toca </h1>, la del café, y cerramos el título.",
+      "Encima de la A4, con su pareja. Sigue <p>, del café también, un párrafo, porque también es contenido. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
+      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón.",
+      "Bien, a la A3 con los demás textos. Cierra el párrafo con </p>, la del café.",
+      "Y la última, del barco, cierra todo lo que abrimos: </body>. Tócala.",
       "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
@@ -171,6 +171,8 @@ function cargarNivel(n) {
 
 // ---------- Los 4 palos ----------
 // Cada palo tiene su color (en el CSS) y su dibujo en medio de la carta.
+// El palo es de la carta, no de su posición: cada etiqueta tiene el suyo,
+// y el cierre lleva el mismo palo que su apertura.
 const TEMAS_PALOS = {
   clasicos: [
     { nombre: "A1", dibujo: "⛵" },
@@ -194,8 +196,19 @@ const TEMAS_PALOS = {
 function palosActuales() {
   return TEMAS_PALOS[progreso.tienda.palos] || TEMAS_PALOS.clasicos;
 }
+
+// ⛵ 0 barco: la estructura · 🦈 1 tiburón: la cabeza
+// 🦎 2 camaleón: el texto · ☕ 3 café: el contenido
+const PALO_DE_ETIQUETA = {
+  "!doctype": 3,
+  html: 0, body: 0,
+  head: 1, title: 1,
+  h1: 3, p: 3
+};
 function paloDe(carta) {
-  return orden.indexOf(carta) % 4;
+  if (!carta.startsWith("<")) return 2;
+  const etiqueta = carta.replace(/^<\/?/, "").split(/[\s>]/)[0].toLowerCase();
+  return PALO_DE_ETIQUETA[etiqueta] ?? 0;
 }
 
 // Una carta como las normales: el código en la esquina,
@@ -273,7 +286,7 @@ function dibujar() {
   for (let i = 0; i < 4; i++) {
     let ultima = null, cuantas = 0;
     for (let k = 0; k < puestas; k++) {
-      if (k % 4 === i) { ultima = orden[k]; cuantas++; }
+      if (paloDe(orden[k]) === i) { ultima = orden[k]; cuantas++; }
     }
     if (ultima) {
       zonaFundaciones.append(
