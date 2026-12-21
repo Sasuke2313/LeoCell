@@ -17,7 +17,7 @@
   <p id="subtitulo">Aprende HTML estilo FreeCell, semana a semana</p>
   <p id="marcador">
     <button id="btn-tutorial">🎓 Tutorial</button>
-    <button id="fichas" title="La tiendita de Leo">
+    <button id="fichas" title="Centro Electrónico">
       <span id="fichas-saldo">🁢 0</span><span id="fichas-carrito">🛒</span>
     </button>
     <span id="progreso">Tutorial</span>
@@ -189,18 +189,28 @@
   <div id="vista" aria-label="Vista previa de tu página" hidden></div>
 </dialog>
 
-<!-- POPUP: fase de tipeo, sin copiar -->
+<!-- POPUP: fase de tipeo, sin copiar. Al acertar se convierte en tu página. -->
 <dialog id="popup-tipeo" aria-label="Ahora tú, sin copiar">
   <div id="tipeo">
     <div class="popup-cabecera">
-      <h3>Ahora tú, sin copiar</h3>
+      <h3 id="tipeo-titulo">Ahora tú, sin copiar</h3>
       <button class="popup-cerrar" data-cerrar="popup-tipeo" aria-label="Cerrar">✕</button>
     </div>
-    <p id="tipeo-meta"></p>
-    <label for="tipeo-input">Escribe el código:</label>
-    <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-    <button id="btn-revisar">Revisar</button>
-    <p id="tipeo-resultado"></p>
+
+    <div id="tipeo-formulario">
+      <p id="tipeo-meta"></p>
+      <label for="tipeo-input">Escribe el código:</label>
+      <textarea id="tipeo-input" rows="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <button id="btn-revisar">Revisar</button>
+      <p id="tipeo-resultado"></p>
+    </div>
+
+    <!-- Al acertar, esto reemplaza al formulario: tu página hecha -->
+    <div id="tipeo-logro" hidden>
+      <div id="tipeo-pagina" aria-label="Tu página ya hecha"></div>
+      <p id="tipeo-fichas"></p>
+      <button id="btn-tipeo-siguiente">Siguiente nivel →</button>
+    </div>
   </div>
 </dialog>
 
@@ -226,23 +236,24 @@
   </div>
 </dialog>
 
-<!-- POPUP: La tiendita de Leo -->
-<dialog id="popup-tienda" aria-label="La tiendita de Leo">
+<!-- POPUP: Centro Electrónico, el negocio de Leo -->
+<dialog id="popup-tienda" aria-label="Centro Electrónico">
   <div id="tienda">
     <div class="popup-cabecera">
-      <h3>🛒 La tiendita de Leo</h3>
+      <h3>⚡ CENTRO ELECTRÓNICO</h3>
       <button class="popup-cerrar" data-cerrar="popup-tienda" aria-label="Cerrar">✕</button>
     </div>
+    <p id="tienda-lema">De Leo · Carcasas, señales y refacciones</p>
     <p id="tienda-saldo">🁢 0 fichas</p>
-    <p id="tienda-frase">Pásale, pásale. ¿Qué vas a llevar?</p>
+    <p id="tienda-frase">Pásale, pásale. ¿Qué andas buscando?</p>
 
-    <h4>🎴 Estilos de cartas</h4>
+    <h4>🎴 Carcasas para tus cartas</h4>
     <div id="tienda-estilos" class="tienda-lista"></div>
 
-    <h4>♠ Palos</h4>
+    <h4>📡 Señales de los ases</h4>
     <div id="tienda-palos" class="tienda-lista"></div>
 
-    <h4>↺ Reintentos</h4>
+    <h4>🔧 Refacciones y garantía</h4>
     <div id="tienda-reintentos" class="tienda-lista"></div>
   </div>
 </dialog>
