@@ -580,24 +580,25 @@ $("btn-revisar").onclick = () => {
   const meta = normalizar(orden.join("\n"));
   if (escrito === meta) {
     completarNivel("clasica", erroresTipeo);
-  } else {
-    erroresTipeo++;
-    const lineas = $("tipeo-input").value.split("\n")
-      .map(l => l.trim()).filter(l => l);
-    let cual = -1;
-    for (let i = 0; i < Math.max(lineas.length, orden.length); i++) {
-      if (normalizar(lineas[i] || "") !== normalizar(orden[i] || "")) {
-        cual = i;
-        break;
-      }
-    }
-    const donde = cual === 0 ? "La primera línea"
-      : cual === orden.length - 1 ? "La última línea"
-      : "La línea " + (cual + 1);
-    leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
-    $("tipeo-resultado").textContent =
-      "Todavía no. " + donde + " quedó distinta a la meta.";
+    return;
   }
+  erroresTipeo++;
+  // Carta por carta, da igual si va en renglones o todo junto.
+  const cartas = ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
+    .map(c => c.trim()).filter(c => c);
+  let cual = -1;
+  for (let i = 0; i < Math.max(cartas.length, orden.length); i++) {
+    if (normalizar(cartas[i] || "") !== normalizar(orden[i] || "")) {
+      cual = i;
+      break;
+    }
+  }
+  const donde = cual === 0 ? "La primera carta"
+    : cual === orden.length - 1 ? "La última carta"
+    : "La carta " + (cual + 1);
+  leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
+  $("tipeo-resultado").textContent =
+    "Todavía no. " + donde + " quedó distinta a la meta.";
 };
 
 // ---------- Modo IA ----------
@@ -857,7 +858,7 @@ function pintarObjetivo() {
   const datos = o && o.fecha === fechaHoy()
     ? OBJETIVOS.find(x => x.id === o.id) : null;
   $("objetivo-mini").textContent = !datos ? ""
-    : o.hecho ? "✅ Objetivo de hoy hecho"
+    : o.hecho ? "✅ Objetivo diario realizado"
     : "🎯 Hoy: " + datos.texto + " (" + o.avance + "/" + datos.meta + ")" +
       (progreso.racha > 1 ? " · 🔥 " + progreso.racha + " días" : "");
 }
