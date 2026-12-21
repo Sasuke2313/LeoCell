@@ -165,9 +165,6 @@ function cargarNivel(n) {
 }
 
 // ---------- Los 4 palos ----------
-// Cada palo tiene su color (en el CSS) y su dibujo en medio de la carta.
-// El palo es de la carta, no de su posición: cada etiqueta tiene el suyo,
-// y el cierre lleva el mismo palo que su apertura.
 const TEMAS_PALOS = {
   clasicos: [
     { nombre: "A1", dibujo: "⛵" },
@@ -192,8 +189,6 @@ function palosActuales() {
   return TEMAS_PALOS[progreso.tienda.palos] || TEMAS_PALOS.clasicos;
 }
 
-// ⛵ 0 barco: la estructura · 🦈 1 tiburón: la cabeza
-// 🦎 2 camaleón: el texto · ☕ 3 café: el contenido
 const PALO_DE_ETIQUETA = {
   "!doctype": 3,
   html: 0, body: 0,
@@ -206,8 +201,6 @@ function paloDe(carta) {
   return PALO_DE_ETIQUETA[etiqueta] ?? 0;
 }
 
-// Una carta como las normales: el código en la esquina,
-// el dibujo del palo en medio, y abajo qué palo es.
 function crearCarta(carta, palo, extra = "", etiqueta = "") {
   const el = document.createElement("div");
   el.className = "carta palo-" + palo + (extra ? " " + extra : "");
@@ -227,7 +220,6 @@ function crearCarta(carta, palo, extra = "", etiqueta = "") {
   return el;
 }
 
-// Tu página formándose arriba, con el hueco de la que sigue.
 function pintarPagina() {
   const tira = $("pagina-tira");
   tira.innerHTML = "";
@@ -264,7 +256,6 @@ function pintarVista(armado, destino) {
 function dibujar() {
   const palos = palosActuales();
 
-  // La mesa: pilas encimadas, como FreeCell. Nomás la de arriba se toca.
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
@@ -532,7 +523,15 @@ $("btn-modo-clasica").onclick = () => {
   $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
   $("cierre-eleccion").hidden = true;
   $("tipeo-formulario").hidden = false;
-  $("tipeo-meta").textContent = orden.join("\n");
+  const meta = $("tipeo-meta");
+  meta.innerHTML = "";
+  orden.forEach((carta, i) => {
+    const span = document.createElement("span");
+    span.className = "meta-carta";
+    span.textContent = carta;
+    meta.append(span);
+    if (i < orden.length - 1) meta.append("\n");
+  });
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
@@ -596,6 +595,10 @@ $("btn-revisar").onclick = () => {
   leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
   $("tipeo-resultado").textContent =
     "Todavía no. " + donde + " quedó distinta a la meta.";
+  document.querySelectorAll(".meta-carta").forEach((span, i) => {
+    span.classList.toggle("error", i === cual);
+    if (i === cual) span.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 };
 
 // ---------- Modo IA ----------
