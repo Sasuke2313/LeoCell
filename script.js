@@ -16,23 +16,23 @@ const NIVELES = {
       "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
       "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista y te digo qué carta sigue. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color: azul, rojo, verde y dorado. Ahí suben las cartas, cada carta a la casilla de su color, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
+      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color y su dibujo: el barco azul, el tiburón rojo, el camaleón verde y el café dorado. Ahí suben las cartas, cada carta con los de su palo. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
       "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
-      "Listo, a jugar. La primera carta es <body>, azul, de las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
+      "Listo, a jugar. La primera carta es <body>, del barco azul, las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
     introGestos: ["feliz", "pensando", "pensando", "pensando", "pensando", "pensando", "pensando", "normal"],
     orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
     guia: [
       null,
-      "¿Viste? Subió solita a la A1, la azul. Así van cayendo, cada carta a su color. Sigue <h1>, roja, el título grande. Búscalo y tócalo.",
-      "Esa cayó en la A2, la roja. Ahora va lo que dice el título: Hola, verde, de las A3.",
-      "A3, la verde. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1>, la dorada, y cerramos el título.",
-      "A4, la dorada, ya se llenaron los 4 ases una vez. Sigue <p>, azul otra vez, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
-      "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, roja. Ese soy yo.",
-      "Bien. Cierra el párrafo con </p>, la verde.",
-      "Y la última, dorada, cierra todo lo que abrimos: </body>. Tócala.",
+      "¿Viste? Subió solita a la A1, la del barco. Así van cayendo, cada carta con su palo. Sigue <h1>, del tiburón rojo, el título grande. Búscalo y tócalo.",
+      "Esa cayó en la A2, la del tiburón. Ahora va lo que dice el título: Hola, del camaleón verde, las A3. Ese soy yo.",
+      "A3, la del camaleón. Fíjate en esto porque es la regla de oro: todo lo que abre, cierra. Toca </h1>, la del café dorado, y cerramos el título.",
+      "A4, la del café, ya se llenaron los 4 ases una vez. Sigue <p>, del barco otra vez, un párrafo. Y ojo: si tocas una carta que no va, se guarda en una celda libre, y si te arrepientes, Deshacer.",
+      "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, del tiburón.",
+      "Bien. Cierra el párrafo con </p>, la del camaleón.",
+      "Y la última, la del café, cierra todo lo que abrimos: </body>. Tócala.",
       "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
@@ -169,16 +169,54 @@ function cargarNivel(n) {
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
 
+// ---------- Los 4 palos ----------
+// Cada palo tiene su color (en el CSS) y su dibujo en medio de la carta.
 const TEMAS_PALOS = {
-  clasicos: ["♠ A1", "♥ A2", "♣ A3", "♦ A4"],
-  casa:     ["🏠 A1", "🚪 A2", "🪟 A3", "💡 A4"],
-  puerto:   ["⚓ A1", "🐚 A2", "🌊 A3", "⛵ A4"]
+  clasicos: [
+    { nombre: "A1", dibujo: "⛵" },
+    { nombre: "A2", dibujo: "🦈" },
+    { nombre: "A3", dibujo: "🦎" },
+    { nombre: "A4", dibujo: "☕" }
+  ],
+  casa: [
+    { nombre: "A1", dibujo: "🏠" },
+    { nombre: "A2", dibujo: "🚪" },
+    { nombre: "A3", dibujo: "🪟" },
+    { nombre: "A4", dibujo: "💡" }
+  ],
+  puerto: [
+    { nombre: "A1", dibujo: "⚓" },
+    { nombre: "A2", dibujo: "🐚" },
+    { nombre: "A3", dibujo: "🌊" },
+    { nombre: "A4", dibujo: "⛵" }
+  ]
 };
 function palosActuales() {
   return TEMAS_PALOS[progreso.tienda.palos] || TEMAS_PALOS.clasicos;
 }
 function paloDe(carta) {
   return orden.indexOf(carta) % 4;
+}
+
+// Una carta como las normales: el código en la esquina,
+// el dibujo del palo en medio, y abajo qué palo es.
+function crearCarta(carta, palo, extra = "", etiqueta = "") {
+  const el = document.createElement("div");
+  el.className = "carta palo-" + palo + (extra ? " " + extra : "");
+  const esquina = document.createElement("span");
+  esquina.className = "esquina";
+  esquina.textContent = carta;
+  const dibujo = document.createElement("span");
+  dibujo.className = "dibujo";
+  dibujo.textContent = palosActuales()[palo].dibujo;
+  const pie = document.createElement("span");
+  pie.className = "pie";
+  pie.textContent = etiqueta || palosActuales()[palo].nombre;
+  const volteada = document.createElement("span");
+  volteada.className = "esquina volteada";
+  volteada.textContent = carta;
+  el.append(esquina, dibujo, pie, volteada);
+  return el;
 }
 
 function pintarVista(armado, destino) {
@@ -198,16 +236,19 @@ function pintarVista(armado, destino) {
 
 function dibujar() {
   const palos = palosActuales();
+
+  // La mesa: pilas encimadas, como FreeCell. Nomás la de arriba se toca.
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
     d.className = "columna";
+    d.style.height = col.length
+      ? "calc(var(--carta-alto) + " + (col.length - 1) + " * var(--encime))"
+      : "var(--carta-alto)";
     col.forEach((carta, j) => {
       const esTope = j === col.length - 1;
-      const el = document.createElement("div");
-      el.className = "carta palo-" + paloDe(carta) + (esTope ? "" : " tapada");
-      el.innerHTML = "<small>" + (esTope ? palos[paloDe(carta)] : "·") + "</small>";
-      el.append(document.createTextNode(carta));
+      const el = crearCarta(carta, paloDe(carta), esTope ? "" : "tapada");
+      el.style.top = "calc(" + j + " * var(--encime))";
       if (esTope) el.onclick = () => tocarColumna(i);
       d.append(el);
     });
@@ -216,35 +257,33 @@ function dibujar() {
 
   zonaLibres.innerHTML = "";
   libres.forEach((carta, i) => {
-    const el = document.createElement("div");
     if (carta) {
-      el.className = "carta palo-" + paloDe(carta);
-      el.innerHTML = "<small>" + palos[paloDe(carta)] + "</small>";
-      el.append(document.createTextNode(carta));
+      const el = crearCarta(carta, paloDe(carta));
       el.onclick = () => tocarLibre(i);
+      zonaLibres.append(el);
     } else {
+      const el = document.createElement("div");
       el.className = "celda";
       el.textContent = "libre";
+      zonaLibres.append(el);
     }
-    zonaLibres.append(el);
   });
 
   zonaFundaciones.innerHTML = "";
   for (let i = 0; i < 4; i++) {
-    const el = document.createElement("div");
     let ultima = null, cuantas = 0;
     for (let k = 0; k < puestas; k++) {
       if (k % 4 === i) { ultima = orden[k]; cuantas++; }
     }
     if (ultima) {
-      el.className = "carta puesta palo-" + i;
-      el.innerHTML = "<small>" + palos[i] + " · " + cuantas + "</small>";
-      el.append(document.createTextNode(ultima));
+      zonaFundaciones.append(
+        crearCarta(ultima, i, "puesta", palos[i].nombre + " · " + cuantas));
     } else {
+      const el = document.createElement("div");
       el.className = "casilla fundacion palo-" + i;
-      el.textContent = "A" + (i + 1);
+      el.textContent = palos[i].dibujo;
+      zonaFundaciones.append(el);
     }
-    zonaFundaciones.append(el);
   }
 
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
@@ -680,7 +719,7 @@ const CATALOGO = {
     { id: "dorada",    nombre: "✨ Carcasa Dorada, edición especial", precio: 80 }
   ],
   palos: [
-    { id: "clasicos", nombre: "♠♥♣♦ Señal clásica",  precio: 0 },
+    { id: "clasicos", nombre: "⛵🦈🦎☕ Palos de Leo",  precio: 0 },
     { id: "casa",     nombre: "🏠 Señal de la casa",   precio: 25 },
     { id: "puerto",   nombre: "⚓ Señal del puerto",   precio: 25 }
   ],
