@@ -420,6 +420,13 @@ dialog[open]{animation:sube .22s ease-out}
   user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;
 }
+.meta-carta{border-radius:4px;padding:0 2px}
+.meta-carta.error{
+  background:var(--dorado);
+  color:var(--marino);
+  font-weight:800;
+  outline:2px solid var(--rojo);
+}
 #tipeo-partido{
   display:grid;grid-template-columns:1fr 1fr;gap:12px;
   align-items:start;margin:8px 0;
