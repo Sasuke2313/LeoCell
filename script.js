@@ -3,7 +3,6 @@
 
 "use strict";
 
-// La estructura de siempre, como el esqueleto de la consulta
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 
 // ---------- Los niveles ----------
@@ -18,7 +17,7 @@ const NIVELES = {
       "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Nomás puedes tocar la carta de arriba de cada columna, las de abajo están tapadas esperando su turno. Otro café y seguimos.",
       "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno de su color: azul, rojo, verde y dorado. Ahí suben las cartas, cada carta a la casilla de su color, como los 4 palos. Y arriba a la izquierda están las celdas libres, para guardar una carta que todavía no va. Otro cafecito.",
       "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Otro café.",
-      "Y abajo a la derecha está el botón «</> Mi página». Pícalo cuando quieras y sale tu página armándose carta por carta, en código y ya hecha, como la vería la gente. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
+      "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
       "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
       "Listo, a jugar. La primera carta es <body>, azul, de las A1, que es donde vive todo lo que se ve en la página. Búscala arriba de alguna columna y tócala. Y si no la ves, ya sabes: pídeme un café."
     ],
@@ -33,7 +32,7 @@ const NIVELES = {
       "Segunda vuelta, esa cayó encima de la A1. Ahora el texto del párrafo: Soy Leo, roja. Ese soy yo.",
       "Bien. Cierra el párrafo con </p>, la verde.",
       "Y la última, dorada, cierra todo lo que abrimos: </body>. Tócala.",
-      "¿Viste? Ya sabes jugar. Pica «</> Mi página» y ahí quedó armada, con su título y su párrafo. Ahora la cerramos, tú eliges cómo. El Nivel 1 es igual, nomás con más cartas."
+      "¿Viste? Ya sabes jugar. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada. El Nivel 1 es igual, nomás con más cartas."
     ]
   },
   1: {
@@ -98,7 +97,7 @@ function guardar() {
 // ---------- Referencias al HTML ----------
 const $ = id => document.getElementById(id);
 const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundaciones"),
-      pagina = $("pagina"), vista = $("vista"), frase = $("frase"), leoImg = $("leo-img");
+      frase = $("frase"), leoImg = $("leo-img");
 
 // ---------- Estado de la partida ----------
 let nivelActual = 0, orden = [], columnas = [], libres = [],
@@ -118,7 +117,6 @@ function repartir(cartas, semilla) {
   return cols;
 }
 
-// Antes de cada jugada guardamos la mesa, para poder deshacer
 function recordar() {
   historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
@@ -155,7 +153,6 @@ function cargarNivel(n) {
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
 
-// Cada carta pertenece a un palo según su lugar en el orden: A1, A2, A3, A4
 const TEMAS_PALOS = {
   clasicos: ["♠ A1", "♥ A2", "♣ A3", "♦ A4"],
   casa:     ["🏠 A1", "🚪 A2", "🪟 A3", "💡 A4"],
@@ -168,13 +165,9 @@ function paloDe(carta) {
   return orden.indexOf(carta) % 4;
 }
 
-// La vista previa: si nomás hay cabeza, se enseña la pestaña.
-// Pinta en la caja que le digas: Mi página o el logro del cierre.
-function pintarVista(armado, destino = vista) {
-  if (!puestas) {
-    destino.innerHTML = "<p><em>Todavía no hay nada. Pon la primera carta.</em></p>";
-    return;
-  }
+// La página hecha, para la pantalla de logro.
+// Si nomás hay cabeza, se enseña la pestaña.
+function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) && /<h1>|<p>/.test(armado);
   if (!hayCuerpo) {
@@ -240,9 +233,6 @@ function dibujar() {
     zonaFundaciones.append(el);
   }
 
-  const armado = orden.slice(0, puestas).join("\n");
-  pagina.textContent = puestas ? armado : "<!-- aquí nace tu página -->";
-  pintarVista(armado);
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
   document.body.dataset.estilo = progreso.tienda.estilo;
   pintarMapa();
@@ -307,7 +297,6 @@ function tocarLibre(i) {
   }
 }
 
-// Deshacer: regresa la mesa a como estaba antes de la última jugada
 $("btn-deshacer").onclick = () => {
   if (enIntro()) return;
   if (!historial.length) {
@@ -346,8 +335,6 @@ function abrirPopup(dialogo) {
 function cerrarPopup(dialogo) {
   if (dialogo.open) dialogo.close();
 }
-
-// Botones ✕ y tocar fuera del popup lo cierra
 document.querySelectorAll("[data-cerrar]").forEach(btn => {
   btn.onclick = () => cerrarPopup($(btn.dataset.cerrar));
 });
@@ -356,20 +343,6 @@ document.querySelectorAll("dialog").forEach(dialogo => {
     if (e.target === dialogo) cerrarPopup(dialogo);
   });
 });
-
-// Tu página: botón flotante y pestañas Código / Vista
-$("btn-pagina").onclick = () => abrirPopup($("popup-pagina"));
-
-function mostrarPestana(cual) {
-  const esCodigo = cual === "codigo";
-  pagina.hidden = !esCodigo;
-  vista.hidden = esCodigo;
-  $("pestana-codigo").classList.toggle("activa", esCodigo);
-  $("pestana-vista").classList.toggle("activa", !esCodigo);
-  if (!esCodigo) registrarObjetivo("vista");
-}
-$("pestana-codigo").onclick = () => mostrarPestana("codigo");
-$("pestana-vista").onclick = () => mostrarPestana("vista");
 
 // ---------- Mesa Libre: la consola, no se guarda nada ----------
 const PLANTILLA =
@@ -406,9 +379,7 @@ $("btn-consola-plantilla").onclick = () => {
   $("consola-input").value = PLANTILLA;
   consolaMostrar("codigo");
 };
-
 $("btn-mesa-libre").onclick = () => {
-  // Cada vez arranca limpia: aquí no se guarda nada
   $("consola-input").value = PLANTILLA;
   consolaMostrar("codigo");
   abrirPopup($("popup-consola"));
@@ -435,7 +406,6 @@ function abrirTipeo() {
   abrirPopup($("popup-tipeo"));
 }
 
-// Al terminar, sea el modo que sea: tu página hecha y botón Siguiente
 function completarNivel(modo, errores) {
   const ganadas = Math.max(1, 6 - cafes - errores);
   progreso.fichas += ganadas;
@@ -467,7 +437,6 @@ function completarNivel(modo, errores) {
   dibujar();
 }
 
-// Salir del logro: directo al siguiente ejercicio
 $("btn-tipeo-siguiente").onclick = () => {
   cerrarPopup($("popup-tipeo"));
   if (NIVELES[nivelActual + 1]) {
@@ -493,7 +462,6 @@ function normalizar(texto) {
   return texto.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-// Anticheat: sin pegar, sin arrastrar, sin copiar la meta
 let tipeoAnterior = "";
 const tipeoInput = $("tipeo-input");
 
@@ -501,7 +469,6 @@ function reganar() {
   $("tipeo-resultado").textContent =
     "☕ Eh, eh. Eso es copiar, y copiar no es aprender. Con tus deditos.";
 }
-
 tipeoInput.addEventListener("paste", e => { e.preventDefault(); reganar(); });
 tipeoInput.addEventListener("drop", e => { e.preventDefault(); reganar(); });
 tipeoInput.addEventListener("contextmenu", e => e.preventDefault());
@@ -511,7 +478,6 @@ tipeoInput.addEventListener("beforeinput", e => {
     reganar();
   }
 });
-// Si de golpe aparecen muchos caracteres, no fue tipeo: se regresa
 tipeoInput.addEventListener("input", () => {
   if (tipeoInput.value.length - tipeoAnterior.length > 3) {
     tipeoInput.value = tipeoAnterior;
@@ -530,7 +496,6 @@ $("btn-revisar").onclick = () => {
     completarNivel("clasica", erroresTipeo);
   } else {
     erroresTipeo++;
-    // Leo señala la primera línea distinta, sin dar la respuesta
     const lineas = $("tipeo-input").value.split("\n")
       .map(l => l.trim()).filter(l => l);
     let cual = -1;
@@ -561,8 +526,6 @@ function barajar(lista) {
   return copia;
 }
 
-// La IA se equivoca en una sola carta: quita la diagonal,
-// la pone donde no va, o cambia la etiqueta por otra.
 function rondaIA(conError) {
   const cartas = [...orden];
   if (!conError) return { cartas, indiceError: -1 };
@@ -586,7 +549,6 @@ $("btn-modo-ia").onclick = () => {
   $("tipeo-titulo").textContent = "🤖 Revisa a la IA";
   $("cierre-eleccion").hidden = true;
   $("ia").hidden = false;
-  // De 3 rondas, una viene bien: no siempre hay error
   ia = { ronda: 0, errores: 0, plan: barajar([true, true, false]) };
   siguienteRondaIA();
 };
@@ -695,7 +657,7 @@ function tocarCartaIA(i) {
   $("ia-correcciones").hidden = false;
 }
 
-// ---------- Centro Electrónico, el negocio de Leo ----------
+// ---------- Centro Electrónico ----------
 const CATALOGO = {
   estilos: [
     { id: "clasica",   nombre: "🎴 De fábrica",              precio: 0 },
@@ -769,6 +731,7 @@ function pintarTienda() {
 }
 
 $("fichas").onclick = () => {
+  registrarObjetivo("tienda");
   $("tienda-frase").textContent =
     "Pásale, pásale. Este es mi Centro Electrónico, aquí empezó todo. ¿Qué andas buscando?";
   pintarTienda();
@@ -782,7 +745,7 @@ const OBJETIVOS = [
   { id: "libre",    texto: "Guarda una carta en libre y luego sácala", meta: 1, nivel: 4 },
   { id: "deshacer", texto: "Deshaz una jugada y luego acierta", meta: 1, nivel: 4 },
   { id: "tipeo",    texto: "Cierra un nivel sin equivocarte", meta: 1, nivel: 3 },
-  { id: "vista",    texto: "Abre tu página en Vista 3 veces", meta: 3, nivel: 1 },
+  { id: "tienda",   texto: "Visita el Centro Electrónico", meta: 1, nivel: 1 },
   { id: "consola",  texto: "En Mesa Libre, pon un título y un párrafo", meta: 1, nivel: 1 },
   { id: "ia-cacha", texto: "🤖 Cacha el error de la IA", meta: 1, nivel: 4 },
   { id: "ia-perfecto", texto: "🤖 Cierra un nivel en modo IA sin fallar", meta: 1, nivel: 4 }
@@ -808,6 +771,7 @@ function pintarObjetivo() {
       ? "✅ Partida hecha" : "📅 Partida del Día";
   if (!o || o.fecha !== fechaHoy()) { caja.hidden = true; return; }
   const datos = OBJETIVOS.find(x => x.id === o.id);
+  if (!datos) { caja.hidden = true; return; }
   caja.hidden = false;
   $("objetivo-texto").textContent = datos.texto;
   $("objetivo-progreso").textContent =
@@ -821,7 +785,7 @@ function registrarObjetivo(id, cantidad = 1) {
   if (!o || o.hecho || o.fecha !== fechaHoy() || o.id !== id) return;
   o.avance += cantidad;
   const datos = OBJETIVOS.find(x => x.id === o.id);
-  if (o.avance >= datos.meta) {
+  if (datos && o.avance >= datos.meta) {
     o.hecho = true;
     progreso.fichas += 5;
     const fechaAyer = fechaDe(new Date(Date.now() - 86400000));
@@ -835,18 +799,16 @@ function registrarObjetivo(id, cantidad = 1) {
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
 }
 
-// ---------- Entrevista: se desbloquea al llegar al Taller (nivel 19) ----------
+// ---------- Entrevista ----------
 function entrevistaDesbloqueada() {
   return progreso.completados.includes(18) || nivelActual >= 19;
 }
-
 function pintarEntrevista() {
   const btn = $("btn-entrevista");
   const libre = entrevistaDesbloqueada();
   btn.disabled = !libre;
   btn.textContent = libre ? "🎤 Entrevista" : "🔒 🎤 Entrevista";
 }
-
 $("btn-entrevista").onclick = () => {
   leo("normal", "Siéntate derecho. La entrevista viene en camino, estoy preparando las preguntas.");
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
