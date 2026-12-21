@@ -275,9 +275,50 @@ progreso.objetivo = progreso.objetivo || null;
 progreso.racha = progreso.racha || 0;
 progreso.ultimoDia = progreso.ultimoDia || "";
 
+// Guardar es local primero, como siempre. Si hay cuenta en la nube,
+// se sube también, con una esperita para no subir a cada rato.
+let esperaNube = null;
 function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(progreso));
+  if (window.nube && window.nube.usuario()) {
+    clearTimeout(esperaNube);
+    esperaNube = setTimeout(() => {
+      window.nube.guardar(progreso).catch(() => {});
+    }, 800);
+  }
 }
+
+// Al entrar con Google: si la nube está vacía, se sube lo de aquí.
+// Si ya hay algo, se fusiona quedándose con lo mejor de los dos lados,
+// para que entrar en un celular nuevo no borre lo avanzado.
+window.addEventListener("nube-usuario", async e => {
+  if (!e.detail || !window.nube) return;
+  try {
+    const enNube = await window.nube.cargar();
+    if (!enNube) {
+      await window.nube.guardar(progreso);
+      return;
+    }
+    progreso.completados = [...new Set([
+      ...(enNube.completados || []), ...progreso.completados])];
+    progreso.fichas = Math.max(enNube.fichas || 0, progreso.fichas);
+    progreso.racha = Math.max(enNube.racha || 0, progreso.racha);
+    if ((enNube.tienda?.comprados?.length || 0) >=
+        progreso.tienda.comprados.length) {
+      progreso.tienda = enNube.tienda;
+    }
+    if ((enNube.ultimoDia || "") > progreso.ultimoDia) {
+      progreso.ultimoDia = enNube.ultimoDia;
+      progreso.objetivo = enNube.objetivo || progreso.objetivo;
+    }
+    guardar();
+    pintarCasa();
+    dibujar();
+    leo("feliz", "☁️ Listo, tu progreso ya está en la nube. Juegues donde juegues, es el mismo.");
+  } catch (err) {
+    // Sin conexión o algo falló: se sigue jugando con lo local, sin drama.
+  }
+});
 
 const $ = id => document.getElementById(id);
 const mesa = $("mesa"), zonaLibres = $("libres"), zonaFundaciones = $("fundaciones"),
@@ -1484,21 +1525,26 @@ function pintarMapa() {
   });
 }
 
+// La casa ya no es emoji: es foto ancha, una por etapa.
+// El CSS la recorta a franja quedándose con la parte baja.
 function pintarCasa() {
   const semanasHechas = Math.floor(
     progreso.completados.filter(n => n >= 1 && n <= 36).length / 6);
   const etapas = [
-    ["🏗️", "Cimientos por poner"],
-    ["🧱", "Cimientos puestos"],
-    ["🏠", "Muros levantados"],
-    ["🚪", "Puerta puesta"],
-    ["🪟", "Ventanas puestas"],
-    ["🏡", "Techo puesto"],
-    ["🏡💡", "La casa está completa, con luz en la ventana"]
+    "Cimientos por poner",
+    "Cimientos puestos",
+    "Muros levantados",
+    "Puerta puesta",
+    "Ventanas puestas",
+    "Techo puesto",
+    "La casa está completa, con luz en la ventana"
   ];
-  const [dibujo, texto] = etapas[Math.min(semanasHechas, 6)];
-  $("casa-dibujo").textContent = dibujo;
-  $("casa-texto").textContent = texto;
+  const etapa = Math.min(semanasHechas, 6);
+  const foto = document.createElement("img");
+  foto.src = "img/casa-" + etapa + ".jpeg";
+  foto.alt = "La casa: " + etapas[etapa].toLowerCase();
+  $("casa-dibujo").replaceChildren(foto);
+  $("casa-texto").textContent = etapas[etapa];
 }
 
 // ---------- Controles ----------
