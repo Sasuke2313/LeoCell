@@ -360,7 +360,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -388,13 +388,24 @@ btnNube.addEventListener("click", () => popupNube.showModal());
 
 btnEntrar.addEventListener("click", async () => {
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    if (window.Capacitor?.isNativePlatform()) {
+      const resultado = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+      const credencial = GoogleAuthProvider.credential(resultado.credential.idToken);
+      await signInWithCredential(auth, credencial);
+    } else {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    }
   } catch (e) {
-    nubeEstado.textContent = "No se pudo entrar. Revisa tu conexión e inténtalo otra vez.";
+    nubeEstado.textContent = "No se pudo entrar: " + (e.code || e.message || e);
   }
 });
 
-btnSalir.addEventListener("click", () => signOut(auth));
+btnSalir.addEventListener("click", async () => {
+  if (window.Capacitor?.isNativePlatform()) {
+    await window.Capacitor.Plugins.FirebaseAuthentication.signOut();
+  }
+  await signOut(auth);
+});
 
 onAuthStateChanged(auth, (usuario) => {
   if (usuario) {
