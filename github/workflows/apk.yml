@@ -1,0 +1,63 @@
+name: APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Preparar web
+        run: |
+          mkdir -p www
+          rsync -av --exclude www --exclude node_modules --exclude android --exclude .github --exclude .git ./ www/
+
+      - name: Instalar y crear Android
+        run: |
+          npm install
+          npx cap add android
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/
+            sed -i "s|classpath 'com.android.tools.build:gradle|classpath 'com.google.gms:google-services:4.4.2'\n        classpath 'com.android.tools.build:gradle|" android/build.gradle
+            echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
+          fi
+          npx cap sync android
+
+      - name: Llave de firma
+        run: |
+          if [ ! -f leocell.keystore ]; then
+            keytool -genkeypair -v -keystore leocell.keystore -alias leocell -keyalg RSA -keysize 2048 -validity 10000 -storepass leocell123 -keypass leocell123 -dname "CN=LeoCell"
+          fi
+          keytool -list -v -keystore leocell.keystore -alias leocell -storepass leocell123 | grep SHA1
+
+      - name: Compilar
+        run: |
+          cd android
+          ./gradlew assembleRelease
+          cd ..
+          BT=$(ls $ANDROID_HOME/build-tools | tail -1)
+          $ANDROID_HOME/build-tools/$BT/zipalign -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alineada.apk
+          $ANDROID_HOME/build-tools/$BT/apksigner sign --ks leocell.keystore --ks-pass pass:leocell123 --out LeoCell.apk alineada.apk
+
+      - name: Subir llave y APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: leocell
+          path: |
+            LeoCell.apk
+            leocell.keystore
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          files: LeoCell.apk
