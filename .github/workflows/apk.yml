@@ -24,9 +24,10 @@ jobs:
       - name: Instalar y crear Android
         run: |
           npm install
+          npm install --no-save sharp
           npx cap add android
           mkdir -p assets
-          python3 -c "from PIL import Image; Image.open('icon-512.png').resize((1024,1024)).save('assets/icon.png')"
+          node -e "require('sharp')('icon-512.png').resize(1024,1024).toFile('assets/icon.png')"
           npx capacitor-assets generate --android
           if [ -f google-services.json ]; then
             cp google-services.json android/app/
