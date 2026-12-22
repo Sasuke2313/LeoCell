@@ -72,7 +72,7 @@ jobs:
 
       - name: Llave de firma fija
         run: |
-          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > leocell.keystore
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > leocell.keystore
           keytool -list -v -keystore leocell.keystore -alias leocell -storepass leocell123 | grep SHA1
 
       - name: Compilar
