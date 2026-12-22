@@ -24,11 +24,14 @@ jobs:
       - name: Instalar y crear Android
         run: |
           npm install
-          npm install --no-save sharp
-          npx cap add android
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
           mkdir -p assets
-          node -e "require('sharp')('icon-512.png').resize(1024,1024).toFile('assets/icon.png')"
-          npx capacitor-assets generate --android
+          if [ -f icon-512.png ]; then
+            cp icon-512.png assets/icon.png
+            npx -y @capacitor/assets generate --android || true
+          fi
           if [ -f google-services.json ]; then
             cp google-services.json android/app/
             sed -i "s|classpath 'com.android.tools.build:gradle|classpath 'com.google.gms:google-services:4.4.2'\n        classpath 'com.android.tools.build:gradle|" android/build.gradle
@@ -36,11 +39,10 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Llave de firma
+      - name: Llave de firma nueva
         run: |
-          if [ ! -f leocell.keystore ]; then
-            keytool -genkeypair -v -keystore leocell.keystore -alias leocell -keyalg RSA -keysize 2048 -validity 10000 -storepass leocell123 -keypass leocell123 -dname "CN=LeoCell"
-          fi
+          rm -f leocell.keystore
+          keytool -genkeypair -v -keystore leocell.keystore -alias leocell -keyalg RSA -keysize 2048 -validity 10000 -storepass leocell123 -keypass leocell123 -dname "CN=LeoCell"
           keytool -list -v -keystore leocell.keystore -alias leocell -storepass leocell123 | grep SHA1
 
       - name: Compilar
@@ -48,7 +50,7 @@ jobs:
           cd android
           ./gradlew assembleRelease
           cd ..
-          BT=$(ls $ANDROID_HOME/build-tools | tail -1)
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           $ANDROID_HOME/build-tools/$BT/zipalign -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alineada.apk
           $ANDROID_HOME/build-tools/$BT/apksigner sign --ks leocell.keystore --ks-pass pass:leocell123 --out LeoCell.apk alineada.apk
 
