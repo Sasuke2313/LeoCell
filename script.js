@@ -1014,6 +1014,27 @@ function objetivoPideIA() {
   return o && o.fecha === fechaHoy() && !o.hecho && o.id.startsWith("ia-");
 }
 
+let cierre = null;
+
+function segmentoCierre() {
+  const mundo = nivelActual === 0 ? 1 : Math.ceil(nivelActual / 6);
+  const fraccion = mundo <= 2 ? 1 : mundo <= 4 ? 1 / 2 : 1 / 3;
+  let fin = orden.length;
+  while (fin > 0 && ["</body>", "</html>"].includes(orden[fin - 1])) fin--;
+  let desde = fraccion === 1 ? 0 : fin - Math.ceil(fin * fraccion);
+  while (desde > 0 && desde < fin &&
+         !ABRE_PAQUETE.test(orden[desde]) && orden[desde] !== "<title>") {
+    desde++;
+  }
+  return {
+    desde, fin,
+    antes: orden.slice(0, desde),
+    cartas: orden.slice(desde, fin),
+    despues: orden.slice(fin),
+    rondasIA: mundo <= 2 ? 3 : mundo <= 4 ? 5 : 7
+  };
+}
+
 function abrirTipeo() {
   $("tipeo-titulo").textContent = "¿Cómo lo cerramos?";
   $("cierre-eleccion").hidden = false;
@@ -1022,6 +1043,7 @@ function abrirTipeo() {
   $("ia").hidden = true;
   $("tipeo-logro").hidden = true;
   erroresTipeo = 0;
+  cierre = segmentoCierre();
   const pideIA = objetivoPideIA();
   $("btn-modo-tipeo").disabled = pideIA;
   $("btn-modo-bloques").disabled = pideIA;
@@ -1164,7 +1186,7 @@ $("btn-revisar").onclick = () => {
   const escritas = fusionarTextos(
     ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
       .map(c => c.trim()).filter(c => c));
-  const meta = fusionarTextos(orden);
+  const meta = fusionarTextos(cierre.cartas);
   let cual = -1;
   for (let i = 0; i < Math.max(escritas.length, meta.length); i++) {
     if (normalizarCarta(escritas[i]?.texto || "") !==
@@ -1178,7 +1200,7 @@ $("btn-revisar").onclick = () => {
     return;
   }
   erroresTipeo++;
-  const indiceMeta = meta[cual] ? meta[cual].indice : orden.length - 1;
+  const indiceMeta = meta[cual] ? meta[cual].indice : cierre.cartas.length - 1;
   const donde = cual === 0 ? "La primera carta"
     : cual === meta.length - 1 ? "La última carta"
     : "La carta " + (indiceMeta + 1);
@@ -1190,10 +1212,7 @@ $("btn-revisar").onclick = () => {
     if (i === indiceMeta) span.scrollIntoView({ block: "center", behavior: "smooth" });
   });
 };
-
 // ---------- Modo Clásica: bloques ----------
-// Picas un bloque de la charola y sube a tu renglón.
-// Picas el que ya pusiste y se regresa. Sin arrastrar.
 let bloquesPuestos = [], bloquesCharola = [], bloqueError = -1;
 
 $("btn-modo-bloques").onclick = () => {
@@ -1278,7 +1297,7 @@ function barajar(lista) {
 }
 
 function rondaIA(conError) {
-  const cartas = [...orden];
+  const cartas = [...cierre.cartas];
   if (!conError) return { cartas, indiceError: -1 };
   const candidatas = cartas
     .map((carta, i) => i)
@@ -1289,7 +1308,7 @@ function rondaIA(conError) {
   if (original.startsWith("</")) mala = "<" + original.slice(2);
   else if (original.startsWith("<")) mala = "</" + original.slice(1);
   if (mala === original || cartas.filter(c => c === mala).length > 1) {
-    const otras = [...new Set(orden)].filter(c => c !== original);
+    const otras = [...new Set(cierre.cartas)].filter(c => c !== original);
     mala = otras[Math.floor(Math.random() * otras.length)];
   }
   cartas[i] = mala;
@@ -1300,7 +1319,9 @@ $("btn-modo-ia").onclick = () => {
   $("tipeo-titulo").textContent = "🤖 Revisa a la IA";
   $("cierre-eleccion").hidden = true;
   $("ia").hidden = false;
-  ia = { ronda: 0, errores: 0, plan: barajar([true, true, false]) };
+  ia = { ronda: 0, errores: 0,
+    plan: barajar(Array.from({ length: cierre.rondasIA },
+      (_, i) => i % 3 !== 2)) };
   siguienteRondaIA();
 };
 
@@ -1309,8 +1330,11 @@ function siguienteRondaIA() {
   ia.cartas = cartas;
   ia.indiceError = indiceError;
   ia.fase = "juzgar";
-  $("ia-ronda").textContent = "Ronda " + (ia.ronda + 1) + " de 3";
-  $("ia-frase").textContent = "La IA dice que ya quedó. ¿Está bien o algo está mal?";
+  $("ia-ronda").textContent =
+    "Ronda " + (ia.ronda + 1) + " de " + ia.plan.length;
+  $("ia-frase").textContent = cierre.desde
+    ? "La IA dice que esta parte ya quedó. ¿Está bien o algo está mal?"
+    : "La IA dice que ya quedó. ¿Está bien o algo está mal?";
   $("ia-resultado").textContent = "";
   $("ia-botones").hidden = false;
   $("ia-correcciones").hidden = true;
@@ -1337,7 +1361,7 @@ function pasarRondaIA(mensaje) {
   setTimeout(() => {
     ia.ronda++;
     ia.corregida = -1;
-    if (ia.ronda >= 3) completarNivel("ia", ia.errores);
+    if (ia.ronda >= ia.plan.length) completarNivel("ia", ia.errores);
     else siguienteRondaIA();
   }, 1400);
 }
@@ -1380,9 +1404,10 @@ function tocarCartaIA(i) {
   ia.fase = "corregir";
   $("ia-frase").textContent = "¡Esa mera! ¿Con qué carta se corrige?";
   $("ia-resultado").textContent = "";
-  const correcta = orden[ia.indiceError];
-  const distractores = barajar([...new Set(orden)].filter(c => c !== correcta))
-    .slice(0, 2);
+  const correcta = cierre.cartas[ia.indiceError];
+  const distractores =
+    barajar([...new Set(cierre.cartas)].filter(c => c !== correcta))
+      .slice(0, 2);
   const zona = $("ia-opciones");
   zona.innerHTML = "";
   barajar([correcta, ...distractores]).forEach(opcion => {
