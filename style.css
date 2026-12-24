@@ -616,6 +616,12 @@ dialog[open]{animation:sube .22s ease-out}
   background:var(--dorado);color:var(--marino);
   outline:2px solid var(--rojo);
 }
+/* Bloques que ya vienen puestos en el cierre: se ven, no se tocan */
+.bloque.prepuesto{
+  opacity:.55;
+  cursor:default;
+}
+#bloques-puestos .bloque.prepuesto{background:#f3e8d2}
 #bloques-vista{
   background:var(--blanco);
   border:2px solid var(--verde-leo);border-radius:12px;
