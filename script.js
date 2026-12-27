@@ -982,46 +982,7 @@ function tocarColumna(i, j) {
   }
   if (marcada && marcada.col === i && marcada.desde === j) {
     marcada = null;
-    dibujar();
-    return;
-  }
-  if (!esEscalera(col, j)) {
-    leo("pensando", "Esa no forma escalera, los colores no alternan. Busca donde azul y dorado se turnen.");
-    return;
-  }
-
-  const vacia = columnas.findIndex((c, k) => !c.length && k !== i);
-  const esSolaYSigue = j === col.length - 1 && carta === orden[puestas];
-  if (vacia >= 0 && !esSolaYSigue) {
-    marcada = { col: i, desde: j };
-    if (puedeCaer(vacia)) {
-      moverEscalera(vacia);
-      ultimoToque = { clave: "", carta, cuando: Date.now(), autoVacia: true };
-      return;
-    }
-    marcada = null;
-  }
-  marcada = { col: i, desde: j };
-  dibujar();
-}
-  if (marcada && marcada.col !== i && esTope) {
-    if (puedeCaer(i)) { moverEscalera(i); return; }
-    leo("pensando", cuantasMarcadas() > capacidad(i)
-      ? "Esa escalera está muy larga para moverla de una vez. Libera celdas o una columna y se puede."
-      : "Ahí no cae. Azul sobre dorado, dorado sobre azul, como en el FreeCell.");
-    return;
-  }
-  if (!col.length) return;
-
-  if (pista && pista.col === i && pista.desde === j) {
-    marcada = { col: i, desde: j };
-    dibujar();
-    return;
-  }
-  if (marcada && marcada.col === i && marcada.desde === j) {
-    marcada = null;
-    dibujar();
-    return;
+    dibujar();    return;
   }
   if (!esEscalera(col, j)) {
     leo("pensando", "Esa no forma escalera, los colores no alternan. Busca donde azul y dorado se turnen.");
@@ -1043,6 +1004,7 @@ function tocarColumna(i, j) {
   dibujar();
 }
 
+// Tap en celda libre
 function tocarLibre(i) {
   if (enIntro()) return;
   const carta = libres[i];
@@ -1055,7 +1017,6 @@ function tocarLibre(i) {
   if (doble && carta === orden[puestas]) {
     recordar();
     libres[i] = null;
-    registrarObjetivo("libre");
     colocar();
     return;
   }
@@ -1087,6 +1048,7 @@ function tocarLibre(i) {
   dibujar();
 }
 
+// Deshace la última jugada
 $("btn-deshacer").onclick = () => {
   if (enIntro()) return;
   if (!historial.length) {
@@ -1106,6 +1068,7 @@ $("btn-deshacer").onclick = () => {
   dibujar();
 };
 
+// Café: pista o intro
 $("cafe").onclick = () => {
   if (enIntro()) {
     introPaso++;
@@ -1138,7 +1101,7 @@ $("cafe").onclick = () => {
 
   const tapa = columnas[col][columnas[col].length - 1];
   const destino = columnas.findIndex((c, k) =>
-    k !== col && c.length &&
+    k !== col && c.length && c.length < topeColumna() &&
     colorDe(c[c.length - 1]) !== colorDe(tapa));
   if (destino >= 0) {
     pista = { col, desde: columnas[col].length - 1, destino };
