@@ -1,10 +1,6 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
-// Roadmap: El Puerto, La Cafetería, El Carro Rojo, El Taller,
-// El Dominó, El Estadio y El Consulado. Tutorial aparte.
-// Los paquetes se reparten al revés, para hacer escaleras.
-// Un solo h1 por página, por convención: el segundo título va en h2.
 const NIVELES = {
   0: {
     semana: "Tutorial",
@@ -1165,7 +1161,7 @@ function segmentoCierre() {
     rondasIA: mundo <= 2 ? 3 : mundo <= 4 ? 5 : 7
   };
 }
-
+// Abre elección de cierre
 function abrirTipeo() {
   $("tipeo-titulo").textContent = "¿Cómo lo cerramos?";
   $("cierre-eleccion").hidden = false;
@@ -1173,14 +1169,13 @@ function abrirTipeo() {
   $("bloques").hidden = true;
   $("ia").hidden = true;
   $("tipeo-logro").hidden = true;
+  $("tipeo-meta").scrollTop = 0;
   erroresTipeo = 0;
   cierre = segmentoCierre();
-  const pideIA = objetivoPideIA();
-  $("btn-modo-tipeo").disabled = pideIA;
-  $("btn-modo-bloques").disabled = pideIA;
-  $("cierre-aviso").textContent = pideIA
-    ? "🤖 Hoy el objetivo es con la IA, eh. La clásica descansa."
-    : "La clásica te enseña a escribirlo. La IA te enseña a revisarlo.";
+  $("btn-modo-tipeo").disabled = false;
+  $("btn-modo-bloques").disabled = false;
+  $("cierre-aviso").textContent =
+    "La clásica te enseña a escribirlo. La IA te enseña a revisarlo.";
   abrirPopup($("popup-tipeo"));
 }
 
@@ -1226,8 +1221,8 @@ $("btn-tipeo-siguiente").onclick = () => {
     document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
   }
 };
-
 // ---------- Modo Clásica: tipeo ----------
+// Pinta meta completa scrolleable
 $("btn-modo-tipeo").onclick = () => {
   $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
   $("cierre-eleccion").hidden = true;
@@ -1260,12 +1255,15 @@ $("btn-modo-tipeo").onclick = () => {
         /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
   });
   soltarRenglon();
+  meta.scrollTop = 0;
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
   pintarVista("", $("tipeo-vista"));
-  $("tipeo-input").focus();
+  $("tipeo-input").focus({ preventScroll: true });
 };
+
+// Normaliza carta pa comparar
 function normalizarCarta(carta) {
   const limpia = carta.replace(/\s+/g, " ").trim();
   return limpia.startsWith("<") ? limpia.toLowerCase() : limpia;
