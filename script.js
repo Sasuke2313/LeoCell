@@ -2,7 +2,7 @@
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los niveles ----------
 // Roadmap: El Puerto, La Cafetería, El Carro Rojo, El Taller,
-// El Dominó y El Consulado. Tutorial aparte.
+// El Dominó, El Estadio y El Consulado. Tutorial aparte.
 // Los paquetes se reparten al revés, para hacer escaleras.
 // Un solo h1 por página, por convención: el segundo título va en h2.
 const NIVELES = {
@@ -124,26 +124,43 @@ const NIVELES = {
   30: { semana: "Semana 5 · El Dominó", nombre: "Nivel 30 · Partida de cierre",
     frase: "Lista y marcador juntos, la noche de dominó completa. Techo puesto si lo cierras.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La noche", "</title>", "</head>", "<body>", "<h1>", "Noche de dominó", "</h1>", "<ul>", "<li>", "Fichas listas", "</li>", "<li>", "Café servido", "</li>", "</ul>", "<table>", "<tr>", "<th>", "Jugador", "</th>", "<th>", "Puntos", "</th>", "</tr>", "<tr>", "<td>", "Leo", "</td>", "<td>", "200", "</td>", "</tr>", "</table>", "<p>", "Techo", "puesto", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "</p>", "</body>", "</html>"] },
-  31: { semana: "Semana 6 · El Consulado", nombre: "Nivel 31 · Tu primer formulario",
+  31: { semana: "Semana 6 · El Estadio", nombre: "Nivel 31 · Los cables de la cabeza",
+    frase: "La casa ya está construida, ahora se conecta. Meta charset cuida los acentos y meta viewport hace que se vea bien en el celular. Los dos van en la cabeza y no cierran.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "El Estadio", "</title>", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<p>", "Casa de", "Los Trazadores", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio vacío, con el logo en el centro\">", "<h2>", "Los cables", "</h2>", "<p>", "Primero la cabeza", "bien conectada", "</p>", "<p>", "Acentos cuidados", "con calma", "</p>", "<p>", "En el celular", "se ve bien", "</p>", "<p>", "La tribuna espera", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
+  32: { semana: "Semana 6 · El Estadio", nombre: "Nivel 32 · Conectar la hoja de estilos",
+    frase: "Link conecta la hoja de estilos, la que yo ya hice. Tú no escribes CSS, nomás enchufas el cable en la cabeza y mira cómo se pinta la página.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "Los Trazadores", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "Los Trazadores", "</h1>", "<p>", "Marino y rojo", "como el logo", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio de Los Trazadores\">", "<h2>", "La hoja", "</h2>", "<p>", "La hoja ya existía", "tú la conectaste", "</p>", "<p>", "El cable va", "en la cabeza", "</p>", "<p>", "Y la página", "se pinta sola", "</p>", "<hr>", "</body>", "</html>"] },
+  33: { semana: "Semana 6 · El Estadio", nombre: "Nivel 33 · Un pedazo de texto con clase",
+    frase: "Span marca un pedacito de texto sin partir el renglón, y class le pone nombre para que la hoja lo pinte. La clase rojo ya está en mi hoja, mira.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "La tribuna", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "La tribuna", "</h1>", "<p>", "La llama", "<span class=\"rojo\">", "roja", "</span>", "de un lado", "</p>", "<p>", "Y la otra", "<span class=\"azul\">", "azul", "</span>", "del otro", "</p>", "<h2>", "El lápiz", "</h2>", "<p>", "Mitad", "<span class=\"rojo\">", "rojo", "</span>", "mitad marino", "</p>", "<p>", "Sin partir", "el renglón", "</p>", "<hr>", "</body>", "</html>"] },
+  34: { semana: "Semana 6 · El Estadio", nombre: "Nivel 34 · Una caja con clase",
+    frase: "Div es el span pero de caja completa: envuelve un bloque entero. Con class tarjeta, la hoja lo enmarca como credencial del equipo.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "La tarjeta", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<div class=\"tarjeta\">", "<h2>", "Los Trazadores", "</h2>", "<p>", "Equipo de la casa", "desde siempre", "</p>", "</div>", "<div class=\"tarjeta\">", "<h2>", "La tribuna", "</h2>", "<p>", "Marino y rojo", "con calma", "</p>", "</div>", "<p>", "Cada caja", "en su marco", "</p>", "<hr>", "</body>", "</html>"] },
+  35: { semana: "Semana 6 · El Estadio", nombre: "Nivel 35 · Conectar el script",
+    frase: "El botón ya lo conoces de lejos: id le pone nombre y script conecta el archivo que lo escucha, al final del cuerpo. Yo ya hice el script, tú enchufa el cable y pícale en la vista.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "El saludo", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<p>", "Pica el botón", "y escucha", "</p>", "<button id=\"saludo\">", "Saludar", "</button>", "<p>", "El script ya existía", "tú lo conectaste", "</p>", "<h2>", "El cable", "</h2>", "<p>", "Al final", "del cuerpo", "</p>", "<script src=\"script.js\">", "</script>", "</body>", "</html>"] },
+  36: { semana: "Semana 6 · El Estadio", nombre: "Nivel 36 · Partida de cierre",
+    frase: "La página completa de verdad: meta, link, span, div y script, todo conectado. Si lo cierras, la casa queda con luz. Nomás falta el sello.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "Los Trazadores", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "Los Trazadores", "</h1>", "<div class=\"tarjeta\">", "<h2>", "Casa de Los Trazadores", "</h2>", "<p>", "Llama", "<span class=\"rojo\">", "roja", "</span>", "y llama azul", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio con el logo en la yarda 50\">", "</div>", "<p>", "Pica y saluda", "</p>", "<button id=\"saludo\">", "Saludar", "</button>", "<p>", "Luz", "conectada", "</p>", "<script src=\"script.js\">", "</script>", "</body>", "</html>"] },
+  37: { semana: "Semana 7 · El Consulado", nombre: "Nivel 37 · Tu primer formulario",
     frase: "Form es la solicitud completa. Adentro van las preguntas, una por una.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Consulado", "</title>", "</head>", "<body>", "<h1>", "El Consulado", "</h1>", "<p>", "Llena tu solicitud", "con calma", "</p>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu solicitud", "</h2>", "<p>", "Una pregunta por renglón", "</p>", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu apellido", "</label>", "<input type=\"text\">", "<label>", "Tu ciudad", "</label>", "<input type=\"text\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Sin prisa", "</p>", "<hr>", "<p>", "Revisa", "antes de enviar", "</p>", "<p>", "Toma tu turno", "</p>", "</body>", "</html>"] },
-  32: { semana: "Semana 6 · El Consulado", nombre: "Nivel 32 · Nombre y correo",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Consulado", "</title>", "</head>", "<body>", "<h1>", "El Consulado", "</h1>", "<p>", "Llena tu solicitud", "con calma", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu solicitud", "</h2>", "<p>", "Una pregunta por renglón", "</p>", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu apellido", "</label>", "<input type=\"text\">", "<label>", "Tu ciudad", "</label>", "<input type=\"text\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Sin prisa", "</p>", "<hr>", "<p>", "Revisa", "antes de enviar", "</p>", "<p>", "Toma tu turno", "</p>", "</body>", "</html>"] },
+  38: { semana: "Semana 7 · El Consulado", nombre: "Nivel 38 · Nombre y correo",
     frase: "Cada input tiene su type: text para escribir, email para el correo. El celular hasta cambia el teclado.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La solicitud", "</title>", "</head>", "<body>", "<h1>", "La solicitud", "</h1>", "<p>", "Nombre y correo", "para avisarte", "</p>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tus datos", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Apellido", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Correo de Leo", "</label>", "<input type=\"email\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Revisa antes", "de enviar", "</p>", "<hr>", "<p>", "Te avisamos", "por correo", "sin prisa", "</p>", "</body>", "</html>"] },
-  33: { semana: "Semana 6 · El Consulado", nombre: "Nivel 33 · Contraseña y número",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La solicitud", "</title>", "</head>", "<body>", "<h1>", "La solicitud", "</h1>", "<p>", "Nombre y correo", "para avisarte", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tus datos", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Apellido", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Correo de Leo", "</label>", "<input type=\"email\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Revisa antes", "de enviar", "</p>", "<hr>", "<p>", "Te avisamos", "por correo", "sin prisa", "</p>", "</body>", "</html>"] },
+  39: { semana: "Semana 7 · El Consulado", nombre: "Nivel 39 · Contraseña y número",
     frase: "Password esconde lo que escribes con puntitos. Number nomás deja números, como debe ser.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Datos", "</title>", "</head>", "<body>", "<h1>", "Tus datos", "</h1>", "<p>", "Contraseña y número", "cada uno en su caja", "</p>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu cuenta", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Contraseña", "</label>", "<input type=\"password\">", "<label>", "Edad", "</label>", "<input type=\"number\">", "<button>", "Guardar", "</button>", "</form>", "<p>", "Tu contraseña", "es tuya", "</p>", "<hr>", "<p>", "No la compartas", "con nadie", "nunca", "</p>", "</body>", "</html>"] },
-  34: { semana: "Semana 6 · El Consulado", nombre: "Nivel 34 · Escoger de una lista",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Datos", "</title>", "</head>", "<body>", "<h1>", "Tus datos", "</h1>", "<p>", "Contraseña y número", "cada uno en su caja", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu cuenta", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Contraseña", "</label>", "<input type=\"password\">", "<label>", "Edad", "</label>", "<input type=\"number\">", "<button>", "Guardar", "</button>", "</form>", "<p>", "Tu contraseña", "es tuya", "</p>", "<hr>", "<p>", "No la compartas", "con nadie", "nunca", "</p>", "</body>", "</html>"] },
+  40: { semana: "Semana 7 · El Consulado", nombre: "Nivel 40 · Escoger de una lista",
     frase: "Select es la ventanilla de opciones y cada option es una. Escoges una, como en el consulado.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El trámite", "</title>", "</head>", "<body>", "<h1>", "El trámite", "</h1>", "<p>", "Escoge de la lista", "una sola opción", "</p>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu turno", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "¿Qué trámite?", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<button>", "Seguir", "</button>", "</form>", "<p>", "Toma tu turno", "</p>", "<hr>", "</body>", "</html>"] },
-  35: { semana: "Semana 6 · El Consulado", nombre: "Nivel 35 · Escribir largo",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El trámite", "</title>", "</head>", "<body>", "<h1>", "El trámite", "</h1>", "<p>", "Escoge de la lista", "una sola opción", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu turno", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "¿Qué trámite?", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<button>", "Seguir", "</button>", "</form>", "<p>", "Toma tu turno", "</p>", "<hr>", "</body>", "</html>"] },
+  41: { semana: "Semana 7 · El Consulado", nombre: "Nivel 41 · Escribir largo",
     frase: "Textarea es para escribir largo, con renglones. El input es de un renglón nomás.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Tu mensaje", "</title>", "</head>", "<body>", "<h1>", "Escríbele a Leo", "</h1>", "<p>", "Escribir largo", "con renglones", "</p>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu correo", "</label>", "<input type=\"email\">", "<label>", "Tu mensaje", "</label>", "<textarea>", "Hola Leo", "</textarea>", "<label>", "Tu recado", "</label>", "<textarea>", "Nos vemos en la casa", "</textarea>", "<button>", "Enviar", "</button>", "</form>", "<p>", "Leo contesta", "con café", "</p>", "<hr>", "<br>", "<p>", "Gracias por escribir", "</p>", "</body>", "</html>"] },
-  36: { semana: "Semana 6 · El Consulado", nombre: "Nivel 36 · Partida de cierre",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Tu mensaje", "</title>", "</head>", "<body>", "<h1>", "Escríbele a Leo", "</h1>", "<p>", "Escribir largo", "con renglones", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu correo", "</label>", "<input type=\"email\">", "<label>", "Tu mensaje", "</label>", "<textarea>", "Hola Leo", "</textarea>", "<label>", "Tu recado", "</label>", "<textarea>", "Nos vemos en la casa", "</textarea>", "<button>", "Enviar", "</button>", "</form>", "<p>", "Leo contesta", "con café", "</p>", "<hr>", "<br>", "<p>", "Gracias por escribir", "</p>", "</body>", "</html>"] },
+  42: { semana: "Semana 7 · El Consulado", nombre: "Nivel 42 · Partida de cierre",
     frase: "La solicitud completa, con el sello del quetzal. Si lo cierras, la casa queda completa.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa completa", "</title>", "</head>", "<body>", "<h1>", "La casa completa", "</h1>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Trámite", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<label>", "Mensaje", "</label>", "<textarea>", "La casa queda completa", "</textarea>", "<button>", "Poner el sello", "</button>", "</form>", "<p>", "Sello del quetzal", "puesto", "</p>", "<hr>", "</body>", "</html>"] }
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa completa", "</title>", "</head>", "<body>", "<h1>", "La casa completa", "</h1>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Trámite", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<label>", "Mensaje", "</label>", "<textarea>", "La casa queda completa", "</textarea>", "<button>", "Poner el sello", "</button>", "</form>", "<p>", "Sello del quetzal", "puesto", "</p>", "<hr>", "</body>", "</html>"] }
 };
-
 const MISIONES = {
   0: "Arma tu primera página: un título que diga Hola y un párrafo que diga Soy Leo",
   1: "Arma tu primera página completa, con título en la pestaña",
@@ -176,19 +193,27 @@ const MISIONES = {
   28: "Arma el marcador con table, tr y td",
   29: "Arma el marcador con encabezados th",
   30: "Partida de cierre: lista y marcador de la noche de dominó",
-  31: "Arma tu primer formulario con label, input y button",
-  32: "Arma la solicitud con nombre y correo",
-  33: "Arma el formulario con contraseña y edad",
-  34: "Arma el formulario escogiendo trámite con select",
-  35: "Arma el formulario para escribirle largo a Leo",
-  36: "Partida de cierre: la solicitud completa con el sello del quetzal"
+  31: "Arma la página del estadio con meta charset y meta viewport en la cabeza",
+  32: "Conecta la hoja de estilos con link y mira cómo se pinta la página",
+  33: "Arma la página con span class rojo y azul adentro de los párrafos",
+  34: "Arma la página con dos cajas div class tarjeta",
+  35: "Arma la página con button id saludo y conecta el script al final del cuerpo",
+  36: "Partida de cierre: la página completa conectada, meta, link, span, div y script",
+  37: "Arma tu primer formulario con label, input y button",
+  38: "Arma la solicitud con nombre y correo",
+  39: "Arma el formulario con contraseña y edad",
+  40: "Arma el formulario escogiendo trámite con select",
+  41: "Arma el formulario para escribirle largo a Leo",
+  42: "Partida de cierre: la solicitud completa con el sello del quetzal"
 };
 
 const PORQUE = {
   "!doctype": "El DOCTYPE no se ve, pero le dice al navegador: esto es HTML moderno, trátalo como tal.",
   html: "Html es la casa entera. Todo lo demás vive adentro de ella.",
   head: "La cabeza no se ve en la página. Ahí va lo que el navegador necesita saber.",
+  meta: "Meta le da datos al navegador sin verse: charset cuida los acentos y viewport hace que la página se vea bien en el celular. No cierra.",
   title: "El title sale en la pestaña y en Google. Si lo pones en el cuerpo, se ve como texto feo.",
+  link: "Link conecta otro archivo, como la hoja de estilos. Va en la cabeza, no se ve, y no cierra: nomás enchufa el cable.",
   body: "El body es lo que la gente sí ve. Todo lo visible vive aquí.",
   h1: "El h1 es el título principal. Casi siempre uno por página, como un solo nombre en la puerta.",
   h2: "El h2 parte la página en secciones, como los letreros de un menú. Esos sí pueden ser varios.",
@@ -196,6 +221,8 @@ const PORQUE = {
   p: "El p es un párrafo. El navegador le deja aire arriba y abajo solito.",
   strong: "Strong no es nomás negrita: es decir esto importa. El lector de pantalla lo lee fuerte.",
   em: "Em es énfasis, como cuando levantas la voz en una palabra al hablar.",
+  span: "Span marca un pedacito de texto sin partir el renglón. Solo no hace nada: con class, la hoja de estilos sabe cómo pintarlo.",
+  div: "Div es una caja que envuelve un bloque entero, como el span pero de caja completa. Con class, la hoja la enmarca o la acomoda.",
   br: "Br salta de renglón sin abrir párrafo nuevo. No cierra porque no abre nada.",
   hr: "Hr es una línea que separa temas, como cambiar de asunto en la plática.",
   blockquote: "Blockquote avisa: esto lo dijo alguien más, no yo.",
@@ -214,7 +241,8 @@ const PORQUE = {
   form: "Form es la solicitud completa. Todo lo que se va a enviar vive adentro.",
   label: "Label es la pregunta escrita junto a la casilla. Picarla también pone el cursor ahí.",
   input: "Input es la casilla para escribir. Su type dice qué clase de respuesta espera. No cierra.",
-  button: "Button es el botón que se pica. Adentro de un form, envía la solicitud.",
+  button: "Button es el botón que se pica. Con id, el script lo escucha; adentro de un form, envía la solicitud.",
+  script: "Script conecta el archivo que le da comportamiento a la página, como que el botón salude. Va al final del cuerpo, para que ya exista todo lo que va a escuchar.",
   select: "Select es escoger de una lista ya hecha, en vez de escribir libre.",
   option: "Option es cada opción de la lista del select.",
   textarea: "Textarea es para escribir largo, con varios renglones."
@@ -222,7 +250,17 @@ const PORQUE = {
 
 // ---------- Estado guardado ----------
 const CLAVE = "leocell_progreso";
-let progreso = JSON.parse(localStorage.getItem(CLAVE) || "{}");
+// Versión 2: entró El Estadio en 31-36 y El Consulado se corrió a 37-42.
+// El progreso viejo no trae version, y sus 31-36 eran del Consulado.
+function migrarProgreso(p) {
+  if (!p || p.version >= 2) return p;
+  p.completados = (p.completados || [])
+    .map(n => n >= 31 && n <= 36 ? n + 6 : n);
+  p.version = 2;
+  return p;
+}
+let progreso = migrarProgreso(
+  JSON.parse(localStorage.getItem(CLAVE) || "{}"));
 progreso.completados = progreso.completados || [];
 progreso.fichas = progreso.fichas || 0;
 progreso.tienda = progreso.tienda ||
@@ -230,6 +268,10 @@ progreso.tienda = progreso.tienda ||
 progreso.objetivo = progreso.objetivo || null;
 progreso.racha = progreso.racha || 0;
 progreso.ultimoDia = progreso.ultimoDia || "";
+progreso.version = 2;
+// Se guarda de una vez, para que la migración no se repita
+// ni se pierda si se cierra antes de jugar.
+localStorage.setItem(CLAVE, JSON.stringify(progreso));
 
 let esperaNube = null;
 function guardar() {
@@ -245,7 +287,7 @@ function guardar() {
 window.addEventListener("nube-usuario", async e => {
   if (!e.detail || !window.nube) return;
   try {
-    const enNube = await window.nube.cargar();
+    const enNube = migrarProgreso(await window.nube.cargar());
     if (!enNube) {
       await window.nube.guardar(progreso);
       return;
@@ -262,6 +304,7 @@ window.addEventListener("nube-usuario", async e => {
       progreso.ultimoDia = enNube.ultimoDia;
       progreso.objetivo = enNube.objetivo || progreso.objetivo;
     }
+    progreso.version = 2;
     guardar();
     pintarCasa();
     dibujar();
@@ -294,11 +337,11 @@ function azarDe(semilla) {
 }
 
 // Etiquetas que abren paquete y cuentan profundidad.
-// Las de una sola pieza (br, hr, img, input) no van aquí.
-const ABRE_PAQUETE = /^<(h1|h2|h3|p|blockquote|figure|ul|ol|table|form)[\s>]/;
-const ABRE_ADENTRO = /^<(h1|h2|h3|p|blockquote|strong|em|small|a|figure|figcaption|ul|ol|li|table|tr|td|th|form|label|button|select|option|textarea)[\s>]/;
+// Las de una sola pieza (br, hr, img, input, meta, link) no van aquí.
+const ABRE_PAQUETE = /^<(h1|h2|h3|p|blockquote|figure|ul|ol|table|form|div|script)[\s>]/;
+const ABRE_ADENTRO = /^<(h1|h2|h3|p|blockquote|strong|em|small|span|a|figure|figcaption|ul|ol|li|table|tr|td|th|form|label|button|select|option|textarea|div|script)[\s>]/;
 const ES_SUELTA = c => ["<br>", "<hr>"].includes(c) ||
-  /^<(img|input)[\s>]/.test(c);
+  /^<(img|input|meta|link)[\s>]/.test(c);
 
 function repartir(cartas, nivel, semilla) {
   if (nivel === 0) {
@@ -395,7 +438,7 @@ function cargarNivel(n, semilla) {
 
   $("titulo-nivel").textContent = datos.semana;
   $("nombre-nivel").textContent = datos.nombre;
-  $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 36";
+  $("progreso").textContent = n === 0 ? "Tutorial" : "Nivel " + n + " de 42";
   $("estructura").textContent = ESTRUCTURA;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
@@ -427,14 +470,14 @@ function palosActuales() {
 const PALO_DE_ETIQUETA = {
   "!doctype": 3,
   html: 0, body: 0,
-  head: 1, title: 1,
+  head: 1, meta: 1, title: 1, link: 1,
   h1: 3, h2: 3, h3: 3, p: 3,
-  strong: 3, em: 3, br: 3, hr: 3,
+  strong: 3, em: 3, span: 3, div: 3, br: 3, hr: 3,
   blockquote: 3, small: 3, a: 3,
   img: 3, figure: 3, figcaption: 3,
   ul: 3, ol: 3, li: 3,
   table: 3, tr: 3, td: 3, th: 3,
-  form: 3, label: 3, input: 3, button: 3,
+  form: 3, label: 3, input: 3, button: 3, script: 3,
   select: 3, option: 3, textarea: 3
 };
 function etiquetaDe(carta) {
@@ -509,6 +552,9 @@ function resultadoEsperado() {
     else if (carta === "</strong>") texto += "</strong> ";
     else if (carta === "<em>") texto += "<em>";
     else if (carta === "</em>") texto += "</em> ";
+    else if (/^<span class="rojo">/.test(carta)) texto += '<span class="resultado-rojo">';
+    else if (/^<span class="azul">/.test(carta)) texto += '<span class="resultado-azul">';
+    else if (carta === "</span>") texto += "</span> ";
     else if (/^<a[\s>]/.test(carta)) texto += '<span class="resultado-enlace">';
     else if (carta === "</a>") texto += "</span> ";
     else if (carta === "<br>") { cerrar(); partes.push("salto de línea ⏎"); }
@@ -518,7 +564,11 @@ function resultadoEsperado() {
   if (orden.some(c => /^<img[\s>]/.test(c))) partes.push("una foto");
   if (orden.some(c => c === "<ul>" || c === "<ol>")) partes.push("una lista");
   if (orden.some(c => c === "<table>")) partes.push("una tabla");
+  if (orden.some(c => /^<div class="tarjeta">/.test(c))) partes.push("una tarjeta enmarcada");
+  if (orden.some(c => /^<button id="saludo">/.test(c))) partes.push("un botón que saluda");
   if (orden.some(c => c === "<form>")) partes.push("un formulario");
+  if (orden.some(c => /^<link[\s>]/.test(c))) partes.push("con la hoja de estilos conectada");
+  if (orden.some(c => /^<script[\s>]/.test(c))) partes.push("con el script conectado");
   return "👀 Resultado: " + partes.join(" · ");
 }
 
@@ -527,11 +577,31 @@ function pintarMision() {
   $("ahora").innerHTML = resultadoEsperado();
 }
 
+// La hoja que Leo ya hizo. El jugador nomás la conecta con link;
+// aquí se simula el archivo, porque con innerHTML un link no carga.
+const HOJA_DE_LEO = `
+  .vista-conectada h1{color:#0a1f44}
+  .vista-conectada h2{color:#c8102e}
+  .vista-conectada .rojo{color:#c8102e;font-weight:800}
+  .vista-conectada .azul{color:#123064;font-weight:800}
+  .vista-conectada .tarjeta{
+    border:3px solid #0a1f44;border-left:10px solid #c8102e;
+    border-radius:14px;padding:10px 14px;margin:10px 0;
+    background:#fff8ec;
+  }
+  .vista-conectada button{
+    background:#c8102e;color:#ffffff;border:0;border-radius:999px;
+    padding:9px 18px;font-weight:800;cursor:pointer;
+  }
+  .vista-conectada img{max-width:100%;border-radius:12px}
+`;
+
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
   const hayCuerpo = /<body>/.test(armado) &&
-    /<h1>|<h2>|<p>|<img|<ul|<ol|<table|<form/.test(armado);
+    /<h1>|<h2>|<p>|<img|<ul|<ol|<table|<form|<div|<button/.test(armado);
   if (!hayCuerpo) {
+    destino.classList.remove("vista-conectada");
     destino.innerHTML =
       "<p>🗂️ Pestaña del navegador: <strong>" +
       (titulo && titulo[1].trim() ? titulo[1].trim() : "(sin título todavía)") +
@@ -540,7 +610,27 @@ function pintarVista(armado, destino) {
       "Lo que se ve va en el cuerpo.</em></p>";
     return;
   }
-  destino.innerHTML = armado;
+  // Los cables se simulan: link inyecta la hoja, script le da
+  // comportamiento al botón. El jugador ve el efecto real.
+  const traeHoja = /<link[^>]*href="estilos\.css"/.test(armado);
+  const traeScript = /<script[^>]*src="script\.js"/.test(armado);
+  destino.classList.toggle("vista-conectada", traeHoja);
+  destino.innerHTML =
+    (traeHoja ? "<style>" + HOJA_DE_LEO + "</style>" : "") + armado;
+  if (traeScript) {
+    const boton = destino.querySelector("#saludo");
+    if (boton) {
+      boton.onclick = () => {
+        let saludo = destino.querySelector(".saludo-puesto");
+        if (!saludo) {
+          saludo = document.createElement("p");
+          saludo.className = "saludo-puesto";
+          boton.after(saludo);
+        }
+        saludo.textContent = "🏟️ ¡Vamos, Trazadores! El script te escuchó.";
+      };
+    }
+  }
 }
 
 function dibujar() {
@@ -1112,8 +1202,9 @@ $("btn-modo-tipeo").onclick = () => {
   const esEstructura = c =>
     ["<!DOCTYPE html>", "<html>", "<head>", "</head>", "<body>",
      "</body>", "</html>", "<br>", "<hr>", "</blockquote>",
-     "</figure>", "</ul>", "</ol>", "</table>", "</form>"].includes(c) ||
-    /^<(img|input)[\s>]/.test(c);
+     "</figure>", "</ul>", "</ol>", "</table>", "</form>",
+     "</div>", "</script>"].includes(c) ||
+    /^<(img|input|meta|link)[\s>]/.test(c);
   let renglon = [];
   const soltarRenglon = () => {
     if (!renglon.length) return;
@@ -1130,7 +1221,7 @@ $("btn-modo-tipeo").onclick = () => {
     if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
     renglon.push(carta);
     if (esEstructura(carta) ||
-        /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea)>$/.test(carta)) soltarRenglon();
+        /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
   });
   soltarRenglon();
   $("tipeo-input").value = "";
@@ -1629,7 +1720,7 @@ function pintarMapa() {
 
 function pintarCasa() {
   const semanasHechas = Math.floor(
-    progreso.completados.filter(n => n >= 1 && n <= 36).length / 6);
+    progreso.completados.filter(n => n >= 1 && n <= 42).length / 6);
   const etapas = [
     "Cimientos por poner",
     "Cimientos puestos",
@@ -1637,9 +1728,10 @@ function pintarCasa() {
     "Puerta puesta",
     "Ventanas puestas",
     "Techo puesto",
-    "La casa está completa, con luz en la ventana"
+    "Luz conectada, nomás falta el sello",
+    "La casa está completa, con luz en la ventana y sello del quetzal"
   ];
-  const etapa = Math.min(semanasHechas, 6);
+  const etapa = Math.min(semanasHechas, 7);
   const foto = document.createElement("img");
   foto.src = "img/casa-" + etapa + "-ancho.jpeg";
   foto.alt = "La casa: " + etapas[etapa].toLowerCase();
@@ -1657,7 +1749,7 @@ $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
 $("btn-tutorial").onclick = () => cargarNivel(0);
 $("btn-historia").onclick = () => {
-  const todos = Array.from({ length: 37 }, (_, i) => i);
+  const todos = Array.from({ length: 43 }, (_, i) => i);
   const siguiente = todos.find(n => !progreso.completados.includes(n)) ?? 1;
   cargarNivel(siguiente);
 };
