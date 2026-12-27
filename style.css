@@ -538,6 +538,13 @@ dialog[open]{animation:sube .22s ease-out}
   word-break:break-all;
 }
 .meta-carta{border-radius:4px;padding:0 2px}
+/* Lo que ya viene hecho, apagado */
+.meta-carta.hecha{opacity:.45}
+/* Lo que te toca tipear, marcado */
+.meta-carta:not(.hecha){
+  background:#fdf0d5;
+  box-shadow:inset 0 -2px 0 var(--dorado);
+}
 .meta-carta.error{
   background:var(--dorado);
   color:var(--marino);
