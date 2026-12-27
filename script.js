@@ -484,6 +484,9 @@ function pintarPagina() {
   }
   tira.scrollLeft = tira.scrollWidth;
 }
+function escaparHTML(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 function resultadoEsperado() {
   const partes = [];
@@ -502,7 +505,15 @@ function resultadoEsperado() {
         /^<h2[\s>]/.test(carta)) {
       dentro = etiquetaDe(carta);
     } else if (["</title>", "</h1>", "</h2>", "</p>"].includes(carta)) cerrar();
-    else if (dentro && !carta.startsWith("<")) texto += carta + " ";
+    else if (carta === "<strong>") texto += "<strong>";
+    else if (carta === "</strong>") texto += "</strong> ";
+    else if (carta === "<em>") texto += "<em>";
+    else if (carta === "</em>") texto += "</em> ";
+    else if (/^<a[\s>]/.test(carta)) texto += '<span class="resultado-enlace">';
+    else if (carta === "</a>") texto += "</span> ";
+    else if (carta === "<br>") { cerrar(); partes.push("salto de línea ⏎"); }
+    else if (carta === "<hr>") { cerrar(); partes.push("línea separadora ―――"); }
+    else if (dentro && !carta.startsWith("<")) texto += escaparHTML(carta) + " ";
   });
   if (orden.some(c => /^<img[\s>]/.test(c))) partes.push("una foto");
   if (orden.some(c => c === "<ul>" || c === "<ol>")) partes.push("una lista");
@@ -513,7 +524,7 @@ function resultadoEsperado() {
 
 function pintarMision() {
   $("mision").textContent = "🎯 Misión: " + (MISIONES[nivelActual] || "");
-  $("ahora").textContent = resultadoEsperado();
+  $("ahora").innerHTML = resultadoEsperado();
 }
 
 function pintarVista(armado, destino) {
