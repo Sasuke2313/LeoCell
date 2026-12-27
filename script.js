@@ -1187,6 +1187,7 @@ $("btn-mesa-libre").onclick = () => {
 };
 
 // ---------- Cierre del nivel: Clásica o IA ----------
+// ¿Objetivo pide modo IA?
 function objetivoPideIA() {
   const o = progreso.objetivo;
   return o && o.fecha === fechaHoy() && !o.hecho && o.id.startsWith("ia-");
@@ -1194,6 +1195,7 @@ function objetivoPideIA() {
 
 let cierre = null;
 
+// Pedazo que te toca cerrar
 function segmentoCierre() {
   const mundo = nivelActual === 0 ? 1 : Math.ceil(nivelActual / 6);
   const fraccion = mundo <= 2 ? 1 : mundo <= 4 ? 1 / 2 : 1 / 3;
@@ -1212,6 +1214,15 @@ function segmentoCierre() {
     rondasIA: mundo <= 2 ? 3 : mundo <= 4 ? 5 : 7
   };
 }
+
+// Vista con inicio y final
+function pintarVistaCierre(escrito, destino) {
+  pintarVista(
+    cierre.antes.join("\n") + "\n" + escrito + "\n" +
+    cierre.despues.join("\n"),
+    destino);
+}
+
 // ¿El cierre es por objetivo?
 let cierreEsObjetivo = false;
 
@@ -1321,27 +1332,33 @@ $("btn-modo-tipeo").onclick = () => {
   let renglon = [];
   const soltarRenglon = () => {
     if (!renglon.length) return;
-    renglon.forEach(carta => {
+    renglon.forEach(({ carta, hecha }) => {
       const span = document.createElement("span");
-      span.className = "meta-carta";
+      span.className = "meta-carta" + (hecha ? " hecha" : "");
       span.textContent = carta;
       meta.append(span);
     });
     meta.append("\n");
     renglon = [];
   };
-  cierre.cartas.forEach(carta => {
-    if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
-    renglon.push(carta);
-    if (esEstructura(carta) ||
-        /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
-  });
-  soltarRenglon();
-  meta.scrollTop = 0;
+  const pintarCartas = (cartas, hecha) => {
+    cartas.forEach(carta => {
+      if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
+      renglon.push({ carta, hecha });
+      if (esEstructura(carta) ||
+          /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
+    });
+    soltarRenglon();
+  };
+  pintarCartas(cierre.antes, true);
+  pintarCartas(cierre.cartas, false);
+  pintarCartas(cierre.despues, true);
+  const primera = meta.querySelector(".meta-carta:not(.hecha)");
+  if (primera) primera.scrollIntoView({ block: "center" });
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
-  pintarVista("", $("tipeo-vista"));
+  pintarVistaCierre("", $("tipeo-vista"));
   $("tipeo-input").focus({ preventScroll: true });
 };
 
@@ -1354,6 +1371,7 @@ function normalizarCarta(carta) {
 let tipeoAnterior = "";
 const tipeoInput = $("tipeo-input");
 
+// Regaña si intentas copiar
 function reganar() {
   $("tipeo-resultado").textContent =
     "☕ Eh, eh. Eso es copiar, y copiar no es aprender. Con tus deditos.";
@@ -1374,11 +1392,12 @@ tipeoInput.addEventListener("input", () => {
     return;
   }
   tipeoAnterior = tipeoInput.value;
-  pintarVista(tipeoInput.value, $("tipeo-vista"));
+  pintarVistaCierre(tipeoInput.value, $("tipeo-vista"));
 });
 $("tipeo-meta").addEventListener("copy", e => e.preventDefault());
 $("tipeo-meta").addEventListener("contextmenu", e => e.preventDefault());
 
+// Junta textos seguidos en uno
 function fusionarTextos(cartas) {
   const fusionadas = [];
   cartas.forEach((carta, i) => {
@@ -1393,6 +1412,7 @@ function fusionarTextos(cartas) {
   return fusionadas;
 }
 
+// Revisa lo tipeado contra meta
 $("btn-revisar").onclick = () => {
   const escritas = fusionarTextos(
     ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
@@ -1418,7 +1438,7 @@ $("btn-revisar").onclick = () => {
   leo("pensando", "Casi. " + donde + ", fíjate bien cómo va. Todo lo que abre, cierra.");
   $("tipeo-resultado").textContent =
     "Todavía no. " + donde + " quedó distinta a la meta.";
-  document.querySelectorAll(".meta-carta").forEach((span, i) => {
+  document.querySelectorAll(".meta-carta:not(.hecha)").forEach((span, i) => {
     span.classList.toggle("error", i === indiceMeta);
     if (i === indiceMeta) span.scrollIntoView({ block: "center", behavior: "smooth" });
   });
@@ -1436,7 +1456,6 @@ $("btn-modo-bloques").onclick = () => {
   $("bloques-resultado").textContent = "";
   pintarBloques();
 };
-
 function pintarBloques() {
   const puestos = $("bloques-puestos");
   puestos.innerHTML = "";
