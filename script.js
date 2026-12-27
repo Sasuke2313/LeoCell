@@ -1115,7 +1115,7 @@ $("btn-modo-tipeo").onclick = () => {
     meta.append("\n");
     renglon = [];
   };
-  orden.forEach(carta => {
+  cierre.cartas.forEach(carta => {
     if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
     renglon.push(carta);
     if (esEstructura(carta) ||
@@ -1128,7 +1128,6 @@ $("btn-modo-tipeo").onclick = () => {
   pintarVista("", $("tipeo-vista"));
   $("tipeo-input").focus();
 };
-
 function normalizarCarta(carta) {
   const limpia = carta.replace(/\s+/g, " ").trim();
   return limpia.startsWith("<") ? limpia.toLowerCase() : limpia;
