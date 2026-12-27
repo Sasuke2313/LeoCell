@@ -1300,9 +1300,27 @@ function barajar(lista) {
   return copia;
 }
 
+// Recorta ventana de diez
+function ventanaIA() {
+  const cartas = cierre.cartas;
+  const inicios = cartas
+    .map((carta, i) => i)
+    .filter(i => ABRE_PAQUETE.test(cartas[i]) || cartas[i] === "<title>" ||
+      ["<!DOCTYPE html>", "<html>", "<head>", "</head>", "<body>",
+       "<br>", "<hr>"].includes(cartas[i]));
+  const libres = inicios.filter(i => !ia.usadas.has(i));
+  const bolsa = libres.length ? libres : inicios;
+  const desde = bolsa[Math.floor(Math.random() * bolsa.length)];
+  ia.usadas.add(desde);
+  const siguiente = inicios.find(i => i > desde);
+  const hasta = Math.min(desde + 10, siguiente ?? cartas.length);
+  return cartas.slice(desde, hasta);
+}
+
+// Arma ronda, mete error
 function rondaIA(conError) {
-  const cartas = [...cierre.cartas];
-  if (!conError) return { cartas, indiceError: -1 };
+  const cartas = ventanaIA();
+  if (!conError) return { cartas, indiceError: -1, correcta: null };
   const candidatas = cartas
     .map((carta, i) => i)
     .filter(i => /^<\/?[a-z]/.test(cartas[i]));
@@ -1316,23 +1334,26 @@ function rondaIA(conError) {
     mala = otras[Math.floor(Math.random() * otras.length)];
   }
   cartas[i] = mala;
-  return { cartas, indiceError: i };
+  return { cartas, indiceError: i, correcta: original };
 }
 
+// Arranca modo IA
 $("btn-modo-ia").onclick = () => {
   $("tipeo-titulo").textContent = "🤖 Revisa a la IA";
   $("cierre-eleccion").hidden = true;
   $("ia").hidden = false;
-  ia = { ronda: 0, errores: 0,
+  ia = { ronda: 0, errores: 0, usadas: new Set(),
     plan: barajar(Array.from({ length: cierre.rondasIA },
       (_, i) => i % 3 !== 2)) };
   siguienteRondaIA();
 };
 
+// Prepara la siguiente ronda
 function siguienteRondaIA() {
-  const { cartas, indiceError } = rondaIA(ia.plan[ia.ronda]);
+  const { cartas, indiceError, correcta } = rondaIA(ia.plan[ia.ronda]);
   ia.cartas = cartas;
   ia.indiceError = indiceError;
+  ia.correcta = correcta;
   ia.fase = "juzgar";
   $("ia-ronda").textContent =
     "Ronda " + (ia.ronda + 1) + " de " + ia.plan.length;
@@ -1345,6 +1366,7 @@ function siguienteRondaIA() {
   pintarCartasIA();
 }
 
+// Dibuja cartas de ronda
 function pintarCartasIA() {
   const zona = $("ia-cartas");
   zona.innerHTML = "";
@@ -1357,6 +1379,7 @@ function pintarCartasIA() {
   });
 }
 
+// Avanza o termina juego
 function pasarRondaIA(mensaje) {
   $("ia-resultado").textContent = mensaje;
   $("ia-botones").hidden = true;
@@ -1370,6 +1393,7 @@ function pasarRondaIA(mensaje) {
   }, 1400);
 }
 
+// Jugador dice: está bien
 $("btn-ia-bien").onclick = () => {
   if (ia.fase !== "juzgar") return;
   if (ia.indiceError === -1) {
@@ -1383,6 +1407,7 @@ $("btn-ia-bien").onclick = () => {
   }
 };
 
+// Jugador dice: está mal
 $("btn-ia-mal").onclick = () => {
   if (ia.fase !== "juzgar") return;
   if (ia.indiceError === -1) {
@@ -1397,6 +1422,7 @@ $("btn-ia-mal").onclick = () => {
   }
 };
 
+// Toca carta, ofrece corrección
 function tocarCartaIA(i) {
   if (ia.fase !== "buscar") return;
   if (i !== ia.indiceError) {
@@ -1408,7 +1434,7 @@ function tocarCartaIA(i) {
   ia.fase = "corregir";
   $("ia-frase").textContent = "¡Esa mera! ¿Con qué carta se corrige?";
   $("ia-resultado").textContent = "";
-  const correcta = cierre.cartas[ia.indiceError];
+  const correcta = ia.correcta;
   const distractores =
     barajar([...new Set(cierre.cartas)].filter(c => c !== correcta))
       .slice(0, 2);
