@@ -740,13 +740,14 @@ function revisarMesa() {
   }
 }
 
+// Sube carta y avisa
 function colocar() {
   const colocada = orden[puestas];
   puestas++;
   marcada = null;
   pista = null;
-  registrarObjetivo("colocar");
-  if (deshizo) { registrarObjetivo("deshacer"); deshizo = false; }
+  revisarCartaMeta(colocada);
+  if (deshizo) { deshizo = false; }
   if (guia && guia[puestas]) {
     leo(puestas === orden.length ? "feliz" : "normal", guia[puestas]);
     if (puestas === orden.length) abrirTipeo();
@@ -1636,62 +1637,83 @@ $("fichas").onclick = () => {
 };
 
 // ---------- Objetivo del día ----------
-const OBJETIVOS = [
-  { id: "colocar",  texto: "Coloca 8 cartas en los ases", meta: 8, nivel: 5 },
-  { id: "escalera", texto: "Mueve una escalera de una columna a otra", meta: 1, nivel: 2 },
-  { id: "sin-cafe", texto: "Termina un nivel con 1 café o menos", meta: 1, nivel: 2 },
-  { id: "libre",    texto: "Guarda una carta en libre y luego sácala", meta: 1, nivel: 4 },
-  { id: "deshacer", texto: "Deshaz una jugada y luego acierta", meta: 1, nivel: 4 },
-  { id: "tipeo",    texto: "Cierra un nivel sin equivocarte", meta: 1, nivel: 3 },
-  { id: "tienda",   texto: "Visita el Centro Electrónico", meta: 1, nivel: 1 },
-  { id: "consola",  texto: "En Mesa Libre, pon un título y un párrafo", meta: 1, nivel: 1 },
-  { id: "ia-cacha", texto: "🤖 Cacha el error de la IA", meta: 1, nivel: 4 },
-  { id: "ia-perfecto", texto: "🤖 Cierra un nivel en modo IA sin fallar", meta: 1, nivel: 4 }
-];
-
+// La diaria es un mini proyecto acorde a tu avance: un nivel
+// de tus últimos 5 y una carta meta de ese nivel, como el
+// "sube el 6 de trébol" del FreeCell. Nunca pide una carta
+// de un nivel al que no has llegado.
 function fechaDe(d) {
   return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 }
 function fechaHoy() {
   return fechaDe(new Date());
 }
-function objetivoDeHoy() {
+function semillaHoy() {
   const h = new Date();
-  const semilla = h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate();
-  return OBJETIVOS[semilla % OBJETIVOS.length];
+  return h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate();
+}
+// Tu techo: el nivel que sigue al último que completaste.
+function techoDiaria() {
+  const hechos = progreso.completados.filter(n => n >= 1);
+  const techo = hechos.length ? Math.max(...hechos) + 1 : 1;
+  const ultimo = Math.max(...Object.keys(NIVELES).map(Number));
+  return Math.min(techo, ultimo);
+}
+function objetivoDeHoy() {
+  const semilla = semillaHoy();
+  const techo = techoDiaria();
+  // Tus últimos 5 niveles, del techo para atrás.
+  const niveles = [];
+  for (let n = techo; n >= Math.max(1, techo - 4); n--) {
+    if (NIVELES[n]) niveles.push(n);
+  }
+  const nivel = niveles[semilla % niveles.length];
+  // La carta meta sale del orden de ese nivel, sin el
+  // esqueleto de siempre: nada de DOCTYPE ni </body>.
+  const esqueleto = ["<!DOCTYPE html>", "<html>", "<head>", "<title>",
+    "</title>", "</head>", "<body>", "</body>", "</html>"];
+  const candidatas = NIVELES[nivel].orden.filter(c =>
+    c.startsWith("<") && !esqueleto.includes(c));
+  const carta = candidatas.length
+    ? candidatas[Math.floor(semilla / 7) % candidatas.length]
+    : NIVELES[nivel].orden[Math.floor(NIVELES[nivel].orden.length / 2)];
+  const corta = carta.length > 30 ? carta.slice(0, 27) + "…" : carta;
+  return {
+    nivel, carta, semilla,
+    texto: "Sube la carta " + corta + " · Nivel " + nivel
+  };
 }
 
 function pintarObjetivo() {
   const o = progreso.objetivo;
+  const deHoy = o && o.fecha === fechaHoy() && o.carta;
   $("btn-partida-dia").textContent =
-    o && o.fecha === fechaHoy() && o.hecho
-      ? "✅ Partida hecha" : "📅 Partida del Día";
-  const datos = o && o.fecha === fechaHoy()
-    ? OBJETIVOS.find(x => x.id === o.id) : null;
-  $("objetivo-mini").textContent = !datos ? ""
+    deHoy && o.hecho ? "✅ Partida hecha" : "📅 Partida del Día";
+  $("objetivo-mini").textContent = !deHoy ? ""
     : o.hecho ? "✅ Objetivo diario realizado"
-    : "🎯 Hoy: " + datos.texto + " (" + o.avance + "/" + datos.meta + ")" +
+    : "🎯 Hoy: " + o.texto +
       (progreso.racha > 1 ? " · 🔥 " + progreso.racha + " días" : "");
 }
 
-function registrarObjetivo(id, cantidad = 1) {
+// Se revisa al colocar: si subió la carta meta, en el nivel y con la semilla de hoy, la diaria quedó.
+function revisarCartaMeta(colocada) {
   const o = progreso.objetivo;
-  if (!o || o.hecho || o.fecha !== fechaHoy() || o.id !== id) return;
-  o.avance += cantidad;
-  const datos = OBJETIVOS.find(x => x.id === o.id);
-  if (datos && o.avance >= datos.meta) {
-    o.hecho = true;
-    progreso.fichas += 5;
-    const fechaAyer = fechaDe(new Date(Date.now() - 86400000));
-    progreso.racha = progreso.ultimoDia === fechaAyer
-      ? progreso.racha + 1 : 1;
-    progreso.ultimoDia = fechaHoy();
-    leo("feliz", "¡Partida del día hecha! +5 fichas. Mañana hay otra, no faltes.");
-  }
+  if (!o || o.hecho || o.fecha !== fechaHoy()) return;
+  if (nivelActual !== o.nivel || semillaActual !== o.semilla) return;
+  if (colocada !== o.carta) return;
+  o.hecho = true;
+  progreso.fichas += 5;
+  const fechaAyer = fechaDe(new Date(Date.now() - 86400000));
+  progreso.racha = progreso.ultimoDia === fechaAyer
+    ? progreso.racha + 1 : 1;
+  progreso.ultimoDia = fechaHoy();
   guardar();
   pintarObjetivo();
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
+  leo("feliz", "¡Esa era! Partida del día hecha, +5 fichas. Mañana hay otra carta, no faltes.");
 }
+// Las llamadas viejas ya no cuentan; se quedan inertes
+// para no tener que cazarlas una por una.
+function registrarObjetivo() {}
 
 // ---------- Entrevista ----------
 function entrevistaDesbloqueada() {
@@ -1740,39 +1762,47 @@ function pintarCasa() {
 }
 
 // ---------- Controles ----------
+// Botones del mapa cargan nivel
 document.querySelectorAll("[data-nivel]").forEach(btn => {
   btn.onclick = () => cargarNivel(Number(btn.dataset.nivel));
 });
+// Reinicia misma mano sembrada
 $("btn-reiniciar").onclick = () => cargarNivel(nivelActual, semillaActual);
+// Avanza al siguiente nivel
 $("btn-siguiente").onclick = () => cargarNivel(nivelActual + 1);
+// Baja hasta el mapa
 $("btn-mapa").onclick = () =>
   document.getElementById("mapa").scrollIntoView({ behavior: "smooth" });
+// Abre el tutorial guiado
 $("btn-tutorial").onclick = () => cargarNivel(0);
+// Sigue donde ibas pendiente
 $("btn-historia").onclick = () => {
   const todos = Array.from({ length: 43 }, (_, i) => i);
   const siguiente = todos.find(n => !progreso.completados.includes(n)) ?? 1;
   cargarNivel(siguiente);
 };
+// Carga diaria según avance
 $("btn-partida-dia").onclick = () => {
-  const datos = objetivoDeHoy();
-  if (!progreso.objetivo || progreso.objetivo.fecha !== fechaHoy()) {
-    progreso.objetivo = { fecha: fechaHoy(), id: datos.id, avance: 0, hecho: false };
+  if (!progreso.objetivo || progreso.objetivo.fecha !== fechaHoy()
+      || !progreso.objetivo.carta) {
+    const datos = objetivoDeHoy();
+    progreso.objetivo = { fecha: fechaHoy(), nivel: datos.nivel,
+      carta: datos.carta, texto: datos.texto,
+      semilla: datos.semilla, hecho: false };
     guardar();
   }
-  if (progreso.objetivo.hecho) {
+  const o = progreso.objetivo;
+  if (o.hecho) {
     pintarObjetivo();
     leo("normal", "La partida de hoy ya la hiciste, campeón. Vuelve mañana y hay otra. Si quieres seguir jugando, ahí está Historia.");
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
-  const h = new Date();
-  cargarNivel(datos.nivel,
-    h.getFullYear() * 372 + (h.getMonth() + 1) * 31 + h.getDate());
+  cargarNivel(o.nivel, o.semilla);
   pintarObjetivo();
-  leo("normal", "Hoy nomás te pido esto: " + datos.texto.toLowerCase() +
+  leo("normal", "Hoy nomás te pido esto: " + o.texto.toLowerCase() +
     ". No tienes que terminar la partida.");
 };
-
 // ---------- Arranque ----------
 pintarCasa();
 cargarNivel(progreso.completados.length ? 1 : 0);
