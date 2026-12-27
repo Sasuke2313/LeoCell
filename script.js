@@ -1211,9 +1211,15 @@ function segmentoCierre() {
     rondasIA: mundo <= 2 ? 3 : mundo <= 4 ? 5 : 7
   };
 }
+// ¿El cierre es por objetivo?
+let cierreEsObjetivo = false;
+
 // Abre elección de cierre
-function abrirTipeo() {
-  $("tipeo-titulo").textContent = "¿Cómo lo cerramos?";
+function abrirTipeo(esObjetivo = false) {
+  cierreEsObjetivo = esObjetivo;
+  $("tipeo-titulo").textContent = esObjetivo
+    ? "🎯 ¡Objetivo del día! ¿Cómo lo cerramos?"
+    : "¿Cómo lo cerramos?";
   $("cierre-eleccion").hidden = false;
   $("tipeo-formulario").hidden = true;
   $("bloques").hidden = true;
@@ -1224,12 +1230,34 @@ function abrirTipeo() {
   cierre = segmentoCierre();
   $("btn-modo-tipeo").disabled = false;
   $("btn-modo-bloques").disabled = false;
-  $("cierre-aviso").textContent =
-    "La clásica te enseña a escribirlo. La IA te enseña a revisarlo.";
+  $("cierre-aviso").textContent = esObjetivo
+    ? "Objetivo hecho. Ciérralo en clásica, bloques o IA, tú escoges."
+    : "La clásica te enseña a escribirlo. La IA te enseña a revisarlo.";
   abrirPopup($("popup-tipeo"));
 }
 
+// Cierra nivel u objetivo
 function completarNivel(modo, errores) {
+  if (cierreEsObjetivo) {
+    cierreEsObjetivo = false;
+    $("tipeo-titulo").textContent = "🎯 ¡Objetivo cerrado!";
+    $("cierre-eleccion").hidden = true;
+    $("tipeo-formulario").hidden = true;
+    $("bloques").hidden = true;
+    $("ia").hidden = true;
+    $("tipeo-logro").hidden = false;
+    pintarVista(orden.join("\n"), $("tipeo-pagina"));
+    $("tipeo-fichas").textContent =
+      "🁢 +5 fichas del objetivo. Mañana hay otro, no faltes.";
+    $("btn-tipeo-siguiente").textContent = "Seguir jugando →";
+    leo("feliz", modo === "ia"
+      ? "Objetivo cerrado y revisado. A seguir con la partida."
+      : modo === "bloques"
+        ? "Objetivo cerrado bloque por bloque. A seguir con la partida."
+        : "Objetivo cerrado con tus deditos. A seguir con la partida.");
+    dibujar();
+    return;
+  }
   const ganadas = Math.max(1, 6 - cafes - errores);
   progreso.fichas += ganadas;
   if (!progreso.completados.includes(nivelActual)) {
@@ -1263,8 +1291,11 @@ function completarNivel(modo, errores) {
   dibujar();
 }
 
+// Botón tras cerrar nivel
 $("btn-tipeo-siguiente").onclick = () => {
+  const seguir = $("btn-tipeo-siguiente").textContent.startsWith("Seguir");
   cerrarPopup($("popup-tipeo"));
+  if (seguir) return;
   if (NIVELES[nivelActual + 1]) {
     cargarNivel(nivelActual + 1);
   } else {
@@ -1766,18 +1797,21 @@ function objetivoDeHoy() {
   };
 }
 
+// Objetivo del día en encabezado
 function pintarObjetivo() {
   const o = progreso.objetivo;
   const deHoy = o && o.fecha === fechaHoy() && o.carta;
   $("btn-partida-dia").textContent =
     deHoy && o.hecho ? "✅ Partida hecha" : "📅 Partida del Día";
-  $("objetivo-mini").textContent = !deHoy ? ""
-    : o.hecho ? "✅ Objetivo diario realizado"
-    : "🎯 Hoy: " + o.texto +
+  // El encabezado ya no dice la semana: dice el objetivo.
+  $("titulo-nivel").textContent = !deHoy
+    ? NIVELES[nivelActual].semana
+    : o.hecho ? "✅ Objetivo del día realizado"
+    : "🎯 Objetivo del día: " + o.texto +
       (progreso.racha > 1 ? " · 🔥 " + progreso.racha + " días" : "");
+  $("objetivo-mini").textContent = "";
 }
-
-// Se revisa al colocar: si subió la carta meta, en el nivel y con la semilla de hoy, la diaria quedó.
+// ¿Subió la carta meta?
 function revisarCartaMeta(colocada) {
   const o = progreso.objetivo;
   if (!o || o.hecho || o.fecha !== fechaHoy()) return;
@@ -1792,12 +1826,12 @@ function revisarCartaMeta(colocada) {
   guardar();
   pintarObjetivo();
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
-  leo("feliz", "¡Esa era! Partida del día hecha, +5 fichas. Mañana hay otra carta, no faltes.");
+  leo("feliz", "¡Esa era! Objetivo del día hecho, +5 fichas. Ahora ciérralo como quieras.");
+  if (!$("popup-tipeo").open) abrirTipeo(true);
 }
-// Las llamadas viejas ya no cuentan; se quedan inertes
-// para no tener que cazarlas una por una.
-function registrarObjetivo() {}
 
+// Llamadas viejas, inertes
+function registrarObjetivo() {}
 // ---------- Entrevista ----------
 function entrevistaDesbloqueada() {
   return progreso.completados.includes(18) || nivelActual >= 19;
