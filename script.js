@@ -338,7 +338,7 @@ const ABRE_PAQUETE = /^<(h1|h2|h3|p|blockquote|figure|ul|ol|table|form|div|scrip
 const ABRE_ADENTRO = /^<(h1|h2|h3|p|blockquote|strong|em|small|span|a|figure|figcaption|ul|ol|li|table|tr|td|th|form|label|button|select|option|textarea|div|script)[\s>]/;
 const ES_SUELTA = c => ["<br>", "<hr>"].includes(c) ||
   /^<(img|input|meta|link)[\s>]/.test(c);
-
+// Reparte según dificultad nivel
 function repartir(cartas, nivel, semilla) {
   if (nivel === 0) {
     return [["<body>"], ["<h1>", "Hola", "</h1>"],
@@ -400,9 +400,30 @@ function repartir(cartas, nivel, semilla) {
   const saltos = estructura.filter(c => ES_SUELTA(c));
   [...sueltas].reverse().forEach(c => cols[columnaAlAzar()].push(c));
   saltos.forEach(c => cols[columnaAlAzar()].push(c));
+
+  // El as no se regala: las primeras cartas de estructura
+  // quedan tapadas según la semana. Semana 1 regaladas,
+  // semana 2 con 1 encima, 3 y 4 con 2, de la 5 en
+  // adelante con 3. Nunca más de 3 porque hay 4 celdas
+  // libres para estacionar lo que tapa, y así la partida
+  // siempre se puede abrir.
+  const tapas = nivel <= 6 ? 0 : nivel <= 12 ? 1 : nivel <= 24 ? 2 : 3;
+  const cuantasTapadas = nivel <= 6 ? 0 : nivel <= 12 ? 2
+    : nivel <= 24 ? 4 : 6;
+  sueltas.slice(0, cuantasTapadas).forEach(objetivo => {
+    let col = cols.find(c => c.includes(objetivo));
+    if (!col) return;
+    const encima = col.length - 1 - col.indexOf(objetivo);
+    if (encima >= tapas) return;
+    col.splice(col.indexOf(objetivo), 1);
+    if (col.length < tapas) {
+      col = cols.reduce((larga, c) =>
+        c.length > larga.length ? c : larga, cols[0]);
+    }
+    col.splice(col.length - tapas, 0, objetivo);
+  });
   return cols;
 }
-
 function recordar() {
   historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
