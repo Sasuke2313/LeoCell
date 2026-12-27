@@ -685,13 +685,17 @@ function pintarVista(armado, destino) {
   }
 }
 
+// Pinta mesa completa siempre
 function dibujar() {
   const palos = palosActuales();
+  // La guía nomás en el mundo 1 o con café: del mundo 2
+  // en adelante marcas tu carta y tú decides dónde va.
+  const guiaVisible = nivelActual <= 6 || pista;
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
     d.className = "columna" + (col.length ? "" : " vacia");
-    if (marcada && marcada.col !== i && puedeCaer(i)) d.classList.add("destino");
+    if (guiaVisible && marcada && marcada.col !== i && puedeCaer(i)) d.classList.add("destino");
     d.style.height = col.length
       ? "calc(var(--carta-alto) + " + (col.length - 1) + " * var(--encime))"
       : "var(--carta-alto)";
@@ -745,10 +749,10 @@ function dibujar() {
   }
 
   const ayuda = $("ayuda-escalera");
-  ayuda.hidden = !marcada && !pista;
+  ayuda.hidden = !pista && !(marcada && nivelActual <= 6);
   if (pista) {
     ayuda.textContent = "☕ Doble tap a la carta del marquito amarillo y se mueve a donde te dije.";
-  } else if (marcada) {
+  } else if (marcada && nivelActual <= 6) {
     ayuda.textContent = cuantasMarcadas() === 1
       ? "Traes una carta marcada. Toca una columna de color contrario, o dale doble tap para la libre."
       : "Traes una escalera de " + cuantasMarcadas() +
@@ -756,14 +760,12 @@ function dibujar() {
   }
 
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
-  document.body.dataset.estilo = progreso.tienda.estilo;
   pintarMapa();
   pintarEntrevista();
   pintarObjetivo();
   pintarPagina();
   pintarMision();
 }
-
 function hayJugada() {
   if (puestas >= orden.length) return true;
   const siguiente = orden[puestas];
