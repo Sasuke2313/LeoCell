@@ -27,7 +27,10 @@ body[data-mundo="2"]{--color-a:#7c2d12;--color-b:#a16207;--color-a-claro:#fdba74
 body[data-mundo="3"]{--color-a:#c8102e;--color-b:#1c2430;--color-a-claro:#ff7b72;--color-b-claro:#c9d1d9}
 body[data-mundo="4"]{--color-a:#155e75;--color-b:#c2410c;--color-a-claro:#67e8f9;--color-b-claro:#fdba74}
 body[data-mundo="5"]{--color-a:#111827;--color-b:#991b1b;--color-a-claro:#e5e7eb;--color-b-claro:#fca5a5}
-body[data-mundo="6"]{--color-a:#047857;--color-b:#b45309;--color-a-claro:#6ee7b7;--color-b-claro:#facc15}
+/* El Estadio: marino y rojo, los de Los Trazadores */
+body[data-mundo="6"]{--color-a:#0a1f44;--color-b:#c8102e;--color-a-claro:#79c0ff;--color-b-claro:#ff7b72}
+/* El Consulado se corrió al 7, con sus colores de siempre */
+body[data-mundo="7"]{--color-a:#047857;--color-b:#b45309;--color-a-claro:#6ee7b7;--color-b-claro:#facc15}
 
 *{box-sizing:border-box}
 
@@ -50,7 +53,8 @@ body[data-mundo="2"]::before{background-image:url("img/fondo-cafeteria.jpeg")}
 body[data-mundo="3"]::before{background-image:url("img/fondo-carro.jpeg")}
 body[data-mundo="4"]::before{background-image:url("img/fondo-taller.jpeg")}
 body[data-mundo="5"]::before{background-image:url("img/fondo-domino.jpeg")}
-body[data-mundo="6"]::before{background-image:url("img/fondo-consulado.jpeg")}
+body[data-mundo="6"]::before{background-image:url("img/fondo-estadio.jpeg")}
+body[data-mundo="7"]::before{background-image:url("img/fondo-consulado.jpeg")}
 /* En computadora, la versión ancha de cada mundo,
    para que la foto no se estire. */
 @media (min-width:700px){
@@ -59,7 +63,8 @@ body[data-mundo="6"]::before{background-image:url("img/fondo-consulado.jpeg")}
   body[data-mundo="3"]::before{background-image:url("img/fondo-carro-ancho.jpeg")}
   body[data-mundo="4"]::before{background-image:url("img/fondo-taller-ancho.jpeg")}
   body[data-mundo="5"]::before{background-image:url("img/fondo-domino-ancho.jpeg")}
-  body[data-mundo="6"]::before{background-image:url("img/fondo-consulado-ancho.jpeg")}
+  body[data-mundo="6"]::before{background-image:url("img/fondo-estadio-ancho.jpeg")}
+  body[data-mundo="7"]::before{background-image:url("img/fondo-consulado-ancho.jpeg")}
 }
 
 main{max-width:640px;margin:0 auto}
@@ -271,7 +276,8 @@ button:disabled{opacity:.4;cursor:default}
 .semana[data-mundo="3"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-carro.jpeg")}
 .semana[data-mundo="4"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-taller.jpeg")}
 .semana[data-mundo="5"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-domino.jpeg")}
-.semana[data-mundo="6"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-consulado.jpeg")}
+.semana[data-mundo="6"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-estadio-ancho.jpeg")}
+.semana[data-mundo="7"]{background-image:linear-gradient(90deg,rgba(0,0,0,.65) 45%,rgba(0,0,0,.05)),url("img/fondo-consulado.jpeg")}
 
 .semana summary{
   cursor:pointer;list-style:none;
