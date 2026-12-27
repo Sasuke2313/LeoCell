@@ -83,7 +83,7 @@ const NIVELES = {
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Contacto", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Escríbeme a", "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>", "O llámame al", "<a href=\"tel:+522281234567\">", "228 123 4567", "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Leo contesta con café", "</p>", "<p>", "También por", "<a href=\"mailto:hola@leocell.mx\">", "aquí", "</a>", "</p>", "<p>", "Con calma", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "</body>", "</html>"] },
   18: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 18 · Partida de cierre",
     frase: "Un viaje con paradas enlazadas. Si lo cierras, la puerta de la casa queda puesta.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El viaje", "</title>", "</head>", "<body>", "<h1>", "El viaje", "</h1>", "<p>", "Salimos de", "<a href=\"puerto.html\">", "El Puerto", "</a>", "</p>", "<p>", "Paramos en", "<a href=\"menu.html\">", "La Cafetería", "</a>", "</p>", "<p>", "Y seguimos", "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña", "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Escríbeme a", "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>", "Puerta", "puesta", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "</body>", "</html>"] },
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El viaje", "</title>", "</head>", "<body>", "<h1>", "El viaje", "</h1>", "<p>", "Salimos de", "<a href=\"puerto.html\">", "El Puerto", "</a>", "</p>", "<p>", "Paramos en", "<a href=\"menu.html\">", "La Cafetería", "</a>", "</p>", "<p>", "Y seguimos", "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña", "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Escríbeme a", "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>", "Puerta", "armada", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "</body>", "</html>"] },
   19: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 19 · Tu primera imagen",
     frase: "Img es una ventana y src dice qué se ve por ella. Como br, no cierra: es de una sola pieza.",
     orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Taller", "</title>", "</head>", "<body>", "<h1>", "El Taller del Arquitecto", "</h1>", "<p>", "Mira el plano", "</p>", "<img src=\"img/casa-1-ancho.jpeg\">", "<p>", "Así va la casa", "</p>", "<h2>", "Los planos", "</h2>", "<p>", "Papel y lápiz", "</p>", "<p>", "Y mucha calma", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "</p>", "</body>", "</html>"] },
@@ -373,14 +373,16 @@ function repartir(cartas, nivel, semilla) {
 
   const azar = azarDe(semilla);
   const columnaAlAzar = () => Math.floor(azar() * cuantasCols);
-  // Columna al azar que todavía tenga cupo bajo el tope.
+  // La más corta con cupo, al azar entre empatadas.
   const columnaConCupo = () => {
-    for (let intento = 0; intento < 20; intento++) {
-      const col = columnaAlAzar();
-      if (cols[col].length < tope) return col;
-    }
-    return cols.indexOf(cols.reduce((corta, c) =>
-      c.length < corta.length ? c : corta, cols[0]));
+    const conCupo = cols
+      .map((c, k) => k)
+      .filter(k => cols[k].length < tope)
+      .sort((a, b) => cols[a].length - cols[b].length);
+    if (!conCupo.length) return 0;
+    const corta = cols[conCupo[0]].length;
+    const empatadas = conCupo.filter(k => cols[k].length === corta);
+    return empatadas[Math.floor(azar() * empatadas.length)];
   };
 
   const protegidas = new Set();
@@ -392,18 +394,17 @@ function repartir(cartas, nivel, semilla) {
       protegidas.add(col);
       cols[col].push(...p.cartas);
     });
+  // Paquetes grandes primero, cada uno donde más cupo haya.
   paquetes
     .filter(p => !p.protegido)
+    .sort((a, b) => b.cartas.length - a.cartas.length)
     .forEach(p => {
-      let col = columnaAlAzar();
-      let intentos = 0;
-      while ((protegidas.has(col) || cols[col].length + p.cartas.length > tope) &&
-             intentos++ < 20) {
-        col = columnaAlAzar();
-      }
-      if (protegidas.has(col)) {
-        col = cols.findIndex((c, k) => !protegidas.has(k));
-      }
+      const candidatas = cols
+        .map((c, k) => k)
+        .filter(k => !protegidas.has(k))
+        .sort((a, b) => cols[a].length - cols[b].length);
+      const col = candidatas.find(k =>
+        cols[k].length + p.cartas.length <= tope) ?? candidatas[0];
       cols[col].push(...p.cartas);
     });
 
@@ -411,7 +412,7 @@ function repartir(cartas, nivel, semilla) {
   const saltos = estructura.filter(c => ES_SUELTA(c));
   [...sueltas].reverse().forEach(c => cols[columnaConCupo()].push(c));
   saltos.forEach(c => cols[columnaConCupo()].push(c));
-  
+
   const tapas = nivel <= 6 ? 0 : nivel <= 12 ? 1 : nivel <= 24 ? 2 : 3;
   const cuantasTapadas = nivel <= 6 ? 0 : nivel <= 12 ? 2
     : nivel <= 24 ? 4 : 6;
