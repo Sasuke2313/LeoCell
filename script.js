@@ -461,8 +461,38 @@ const TEMAS_PALOS = {
   puerto: [
     { nombre: "A1", dibujo: "⚓" }, { nombre: "A2", dibujo: "🐚" },
     { nombre: "A3", dibujo: "🌊" }, { nombre: "A4", dibujo: "⛵" }
+  ],
+  cafeteria: [
+    { nombre: "A1", dibujo: "🫖" }, { nombre: "A2", dibujo: "🥐" },
+    { nombre: "A3", dibujo: "🍰" }, { nombre: "A4", dibujo: "🥛" }
+  ],
+  carro: [
+    { nombre: "A1", dibujo: "🚗" }, { nombre: "A2", dibujo: "🛞" },
+    { nombre: "A3", dibujo: "🔑" }, { nombre: "A4", dibujo: "⛽" }
+  ],
+  taller: [
+    { nombre: "A1", dibujo: "🧰" }, { nombre: "A2", dibujo: "🔨" },
+    { nombre: "A3", dibujo: "📐" }, { nombre: "A4", dibujo: "🪚" }
+  ],
+  domino: [
+    { nombre: "A1", dibujo: "🁢" }, { nombre: "A2", dibujo: "🎲" },
+    { nombre: "A3", dibujo: "🁣" }, { nombre: "A4", dibujo: "🃏" }
+  ],
+  estadio: [
+    { nombre: "A1", dibujo: "🏟️" }, { nombre: "A2", dibujo: "⚽" },
+    { nombre: "A3", dibujo: "🥅" }, { nombre: "A4", dibujo: "🧢" }
+  ],
+  consulado: [
+    { nombre: "A1", dibujo: "🛂" }, { nombre: "A2", dibujo: "📋" },
+    { nombre: "A3", dibujo: "🪪" }, { nombre: "A4", dibujo: "🖊️" }
+  ],
+  baraja: [
+    { nombre: "A1", dibujo: "♠️" }, { nombre: "A2", dibujo: "♥️" },
+    { nombre: "A3", dibujo: "♣️" }, { nombre: "A4", dibujo: "♦️" }
   ]
 };
+
+// Señal instalada o clásica
 function palosActuales() {
   return TEMAS_PALOS[progreso.tienda.palos] || TEMAS_PALOS.clasicos;
 }
@@ -480,17 +510,22 @@ const PALO_DE_ETIQUETA = {
   form: 3, label: 3, input: 3, button: 3, script: 3,
   select: 3, option: 3, textarea: 3
 };
+
+// Saca etiqueta de carta
 function etiquetaDe(carta) {
   return carta.replace(/^<\/?/, "").split(/[\s>]/)[0].toLowerCase();
 }
+
+// Palo fijo según etiqueta
 function paloDe(carta) {
   if (!carta.startsWith("<")) return 2;
   return PALO_DE_ETIQUETA[etiquetaDe(carta)] ?? 0;
 }
+
+// Color alterno del palo
 function colorDe(carta) {
   return paloDe(carta) % 2;
 }
-
 function crearCarta(carta, palo, extra = "", etiqueta = "") {
   const el = document.createElement("div");
   el.className = "carta palo-" + palo + (extra ? " " + extra : "");
@@ -1557,16 +1592,17 @@ function tocarCartaIA(i) {
 
 // ---------- Centro Electrónico ----------
 const CATALOGO = {
-  estilos: [
-    { id: "clasica",   nombre: "🎴 De fábrica",              precio: 0 },
-    { id: "cafeteria", nombre: "☕ Carcasa Cafetería",       precio: 30 },
-    { id: "carro",     nombre: "🚗 Carcasa Carro Rojo",      precio: 40 },
-    { id: "dorada",    nombre: "✨ Carcasa Dorada, edición especial", precio: 80 }
-  ],
   palos: [
-    { id: "clasicos", nombre: "⛵🦈🦎☕ Palos de Leo",  precio: 0 },
-    { id: "casa",     nombre: "🏠 Señal de la casa",   precio: 25 },
-    { id: "puerto",   nombre: "⚓ Señal del puerto",   precio: 25 }
+    { id: "clasicos",  nombre: "⛵🦈🦎☕ Palos de Leo",     precio: 0 },
+    { id: "casa",      nombre: "🏠🚪🪟💡 Señal de la casa", precio: 25 },
+    { id: "puerto",    nombre: "⚓🐚🌊⛵ Señal del puerto",  precio: 25 },
+    { id: "cafeteria", nombre: "🫖🥐🍰🥛 Señal cafetería",  precio: 25 },
+    { id: "carro",     nombre: "🚗🛞🔑⛽ Señal carro rojo", precio: 25 },
+    { id: "taller",    nombre: "🧰🔨📐🪚 Señal del taller", precio: 25 },
+    { id: "domino",    nombre: "🁢🎲🁣🃏 Señal del dominó",  precio: 25 },
+    { id: "estadio",   nombre: "🏟️⚽🥅🧢 Señal del estadio", precio: 35 },
+    { id: "consulado", nombre: "🛂📋🪪🖊️ Señal consulado",  precio: 35 },
+    { id: "baraja",    nombre: "♠️♥️♣️♦️ Baraja común",     precio: 40 }
   ],
   reintentos: [
     { id: "reintento", nombre: "🛡️ Garantía extendida del objetivo", precio: 15 },
@@ -1574,6 +1610,7 @@ const CATALOGO = {
   ]
 };
 
+// Pinta catálogo y botones
 function pintarTienda() {
   $("tienda-saldo").textContent = "🁢 " + progreso.fichas + " fichas" +
     " · 🛡️ " + progreso.tienda.reintentos +
@@ -1591,7 +1628,7 @@ function pintarTienda() {
       const comprado = item.precio === 0 ||
         progreso.tienda.comprados.includes(item.id);
       const puesto = !esReintento &&
-        progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] === item.id;
+        progreso.tienda.palos === item.id;
 
       if (puesto) { btn.textContent = "Instalado ✓"; btn.disabled = true; }
       else if (comprado && !esReintento) btn.textContent = "Instálamelo";
@@ -1612,7 +1649,7 @@ function pintarTienda() {
             "Vendido. Te lo pruebo aquí mismo, como debe ser.";
         }
         if (!esReintento) {
-          progreso.tienda[tipo === "estilos" ? "estilo" : "palos"] = item.id;
+          progreso.tienda.palos = item.id;
         }
         guardar();
         pintarTienda();
@@ -1623,19 +1660,17 @@ function pintarTienda() {
     });
   };
 
-  pintar($("tienda-estilos"), CATALOGO.estilos, "estilos");
   pintar($("tienda-palos"), CATALOGO.palos, "palos");
   pintar($("tienda-reintentos"), CATALOGO.reintentos, "reintentos");
 }
 
+// Abre tienda al picar
 $("fichas").onclick = () => {
-  registrarObjetivo("tienda");
   $("tienda-frase").textContent =
     "Pásale, pásale. Este es mi Centro Electrónico, aquí empezó todo. ¿Qué andas buscando?";
   pintarTienda();
   abrirPopup($("popup-tienda"));
 };
-
 // ---------- Objetivo del día ----------
 // La diaria es un mini proyecto acorde a tu avance: un nivel
 // de tus últimos 5 y una carta meta de ese nivel, como el
