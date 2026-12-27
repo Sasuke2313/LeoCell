@@ -331,13 +331,13 @@ function azarDe(semilla) {
     return s / 4294967296;
   };
 }
-
 // Etiquetas que abren paquete y cuentan profundidad.
 // Las de una sola pieza (br, hr, img, input, meta, link) no van aquí.
 const ABRE_PAQUETE = /^<(h1|h2|h3|p|blockquote|figure|ul|ol|table|form|div|script)[\s>]/;
 const ABRE_ADENTRO = /^<(h1|h2|h3|p|blockquote|strong|em|small|span|a|figure|figcaption|ul|ol|li|table|tr|td|th|form|label|button|select|option|textarea|div|script)[\s>]/;
 const ES_SUELTA = c => ["<br>", "<hr>"].includes(c) ||
   /^<(img|input|meta|link)[\s>]/.test(c);
+
 // Reparte según dificultad nivel
 function repartir(cartas, nivel, semilla) {
   if (nivel === 0) {
@@ -345,6 +345,8 @@ function repartir(cartas, nivel, semilla) {
             ["<p>", "Soy Leo", "</p>"], ["</body>"]];
   }
   const cuantasCols = nivel <= 24 ? 6 : 8;
+  // El mismo tope dinámico de topeColumna(): promedio + 1.
+  const tope = Math.ceil(cartas.length / cuantasCols) + 1;
   const cols = Array.from({ length: cuantasCols }, () => []);
   const paquetes = [], estructura = [];
   for (let i = 0; i < cartas.length; i++) {
@@ -371,6 +373,15 @@ function repartir(cartas, nivel, semilla) {
 
   const azar = azarDe(semilla);
   const columnaAlAzar = () => Math.floor(azar() * cuantasCols);
+  // Columna al azar que todavía tenga cupo bajo el tope.
+  const columnaConCupo = () => {
+    for (let intento = 0; intento < 20; intento++) {
+      const col = columnaAlAzar();
+      if (cols[col].length < tope) return col;
+    }
+    return cols.indexOf(cols.reduce((corta, c) =>
+      c.length < corta.length ? c : corta, cols[0]));
+  };
 
   const protegidas = new Set();
   paquetes
@@ -386,7 +397,7 @@ function repartir(cartas, nivel, semilla) {
     .forEach(p => {
       let col = columnaAlAzar();
       let intentos = 0;
-      while ((protegidas.has(col) || cols[col].length + p.cartas.length > 8) &&
+      while ((protegidas.has(col) || cols[col].length + p.cartas.length > tope) &&
              intentos++ < 20) {
         col = columnaAlAzar();
       }
@@ -398,15 +409,9 @@ function repartir(cartas, nivel, semilla) {
 
   const sueltas = estructura.filter(c => !ES_SUELTA(c));
   const saltos = estructura.filter(c => ES_SUELTA(c));
-  [...sueltas].reverse().forEach(c => cols[columnaAlAzar()].push(c));
-  saltos.forEach(c => cols[columnaAlAzar()].push(c));
-
-  // El as no se regala: las primeras cartas de estructura
-  // quedan tapadas según la semana. Semana 1 regaladas,
-  // semana 2 con 1 encima, 3 y 4 con 2, de la 5 en
-  // adelante con 3. Nunca más de 3 porque hay 4 celdas
-  // libres para estacionar lo que tapa, y así la partida
-  // siempre se puede abrir.
+  [...sueltas].reverse().forEach(c => cols[columnaConCupo()].push(c));
+  saltos.forEach(c => cols[columnaConCupo()].push(c));
+  
   const tapas = nivel <= 6 ? 0 : nivel <= 12 ? 1 : nivel <= 24 ? 2 : 3;
   const cuantasTapadas = nivel <= 6 ? 0 : nivel <= 12 ? 2
     : nivel <= 24 ? 4 : 6;
@@ -417,13 +422,18 @@ function repartir(cartas, nivel, semilla) {
     if (encima >= tapas) return;
     col.splice(col.indexOf(objetivo), 1);
     if (col.length < tapas) {
-      col = cols.reduce((larga, c) =>
-        c.length > larga.length ? c : larga, cols[0]);
+      const conCupo = cols.filter(c => c.length >= tapas && c.length < tope);
+      if (conCupo.length) {
+        col = conCupo.reduce((larga, c) =>
+          c.length > larga.length ? c : larga, conCupo[0]);
+      }
     }
-    col.splice(col.length - tapas, 0, objetivo);
+    col.splice(Math.max(0, col.length - tapas), 0, objetivo);
   });
   return cols;
 }
+
+// Guarda jugada pa deshacer
 function recordar() {
   historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
@@ -833,31 +843,43 @@ function esEscalera(col, desde) {
   return true;
 }
 
+// Carta que traes marcada
 function cartaMarcada() {
   return marcada.libre !== undefined
     ? libres[marcada.libre]
     : columnas[marcada.col][marcada.desde];
 }
 
+// Cuántas trae la escalera
 function cuantasMarcadas() {
   return marcada.libre !== undefined
     ? 1 : columnas[marcada.col].length - marcada.desde;
 }
 
+// Cuántas puedes mover juntas
 function capacidad(destino) {
   const libresVacias = libres.filter(c => !c).length;
   const colsVacias = columnas.filter((c, i) => !c.length && i !== destino).length;
   return (libresVacias + 1) * Math.pow(2, colsVacias);
 }
 
+// Tope dinámico por columna
+function topeColumna() {
+  if (nivelActual === 0) return 99;
+  return Math.ceil(orden.length / columnas.length) + 1;
+}
+
+// ¿Cae ahí la marcada?
 function puedeCaer(destino) {
   if (!marcada || marcada.col === destino) return false;
   const col = columnas[destino];
   if (cuantasMarcadas() > capacidad(destino)) return false;
+  if (col.length + cuantasMarcadas() > topeColumna()) return false;
   return !col.length ||
     colorDe(col[col.length - 1]) !== colorDe(cartaMarcada());
 }
 
+// Mueve escalera a columna
 function moverEscalera(destino) {
   recordar();
   const cartas = marcada.libre !== undefined
@@ -867,7 +889,6 @@ function moverEscalera(destino) {
   columnas[destino].push(...cartas);
   marcada = null;
   pista = null;
-  registrarObjetivo("escalera");
   leo("normal", cartas.length > 1
     ? "Eso, escalera movida. Azul sobre dorado, dorado sobre azul."
     : "Ahí quedó. Fíjate qué se destapó.");
@@ -875,6 +896,7 @@ function moverEscalera(destino) {
   revisarMesa();
 }
 
+// Estaciona tope en libre
 function aLaLibre(col) {
   const hueco = libres.indexOf(null);
   if (hueco < 0) {
@@ -890,12 +912,12 @@ function aLaLibre(col) {
   revisarMesa();
 }
 
+// Ejecuta pista del café
 function hacerPista() {
   if (pista.destino === "ases") {
     recordar();
     if (pista.libre !== undefined) {
       libres[pista.libre] = null;
-      registrarObjetivo("libre");
     } else {
       columnas[pista.col].pop();
     }
@@ -907,7 +929,7 @@ function hacerPista() {
     moverEscalera(pista.destino);
   }
 }
-
+// Tap en carta de columna
 function tocarColumna(i, j) {
   if (enIntro()) {
     leo("pensando", "Espérame tantito, déjame terminar de contarte. Pícale al café.");
@@ -940,6 +962,48 @@ function tocarColumna(i, j) {
     return;
   }
 
+  if (marcada && marcada.col !== i && esTope) {
+    if (puedeCaer(i)) { moverEscalera(i); return; }
+    leo("pensando", cuantasMarcadas() > capacidad(i)
+      ? "Esa escalera está muy larga para moverla de una vez. Libera celdas o una columna y se puede."
+      : col.length + cuantasMarcadas() > topeColumna()
+      ? "Ya se llenó esa columna, campeón. Ahí caben " + topeColumna() +
+        " y ya van " + col.length +
+        ". Estaciónala en una celda libre o busca otra columna."
+      : "Ahí no cae. Azul sobre dorado, dorado sobre azul, como en el FreeCell.");
+    return;
+  }
+  if (!col.length) return;
+
+  if (pista && pista.col === i && pista.desde === j) {
+    marcada = { col: i, desde: j };
+    dibujar();
+    return;
+  }
+  if (marcada && marcada.col === i && marcada.desde === j) {
+    marcada = null;
+    dibujar();
+    return;
+  }
+  if (!esEscalera(col, j)) {
+    leo("pensando", "Esa no forma escalera, los colores no alternan. Busca donde azul y dorado se turnen.");
+    return;
+  }
+
+  const vacia = columnas.findIndex((c, k) => !c.length && k !== i);
+  const esSolaYSigue = j === col.length - 1 && carta === orden[puestas];
+  if (vacia >= 0 && !esSolaYSigue) {
+    marcada = { col: i, desde: j };
+    if (puedeCaer(vacia)) {
+      moverEscalera(vacia);
+      ultimoToque = { clave: "", carta, cuando: Date.now(), autoVacia: true };
+      return;
+    }
+    marcada = null;
+  }
+  marcada = { col: i, desde: j };
+  dibujar();
+}
   if (marcada && marcada.col !== i && esTope) {
     if (puedeCaer(i)) { moverEscalera(i); return; }
     leo("pensando", cuantasMarcadas() > capacidad(i)
