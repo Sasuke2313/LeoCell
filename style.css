@@ -180,6 +180,12 @@ main{max-width:640px;margin:0 auto}
   font-family:ui-monospace,Menlo,Consolas,monospace;
   font-size:12.5px;color:#8b949e;
 }
+/* El Resultado con formato de verdad: strong en negritas,
+   em con énfasis y el enlace subrayado, para que se vea
+   qué carta va sin tener que adivinar. */
+#ahora strong{color:#e6edf3}
+#ahora em{color:#c9d1d9}
+.resultado-enlace{color:#79c0ff;text-decoration:underline}
 #pagina-tira{
   display:flex;gap:6px;
   padding:10px 12px 6px;
