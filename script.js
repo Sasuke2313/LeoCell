@@ -1270,13 +1270,18 @@ function completarNivel(modo, errores) {
     dibujar();
     return;
   }
+  const esEntrevista = entrevistaActual &&
+    nivelActual === 100 + entrevistaActual.n;
   const ganadas = Math.max(1, 6 - cafes - errores);
   progreso.fichas += ganadas;
-  if (!progreso.completados.includes(nivelActual)) {
+  if (esEntrevista) {
+    marcarEntrevista(entrevistaActual.n, "clasica");
+  } else if (!progreso.completados.includes(nivelActual)) {
     progreso.completados.push(nivelActual);
   }
   guardar();
-  $("tipeo-titulo").textContent = "¡Mira lo que hiciste!";
+  $("tipeo-titulo").textContent = esEntrevista
+    ? "🎤✅ Entrevista clásica pasada" : "¡Mira lo que hiciste!";
   $("cierre-eleccion").hidden = true;
   $("tipeo-formulario").hidden = true;
   $("bloques").hidden = true;
@@ -1286,9 +1291,13 @@ function completarNivel(modo, errores) {
   $("tipeo-fichas").textContent =
     "🁢 +" + ganadas + " fichas" +
     (cafes === 0 && errores === 0 ? ", limpio, sin café y sin errores. Así me gusta." : ".");
-  $("btn-tipeo-siguiente").textContent = NIVELES[nivelActual + 1]
-    ? "Siguiente nivel →" : "Volver al mapa 🗺";
-  leo("feliz", nivelActual === 0
+  $("btn-tipeo-siguiente").textContent = esEntrevista
+    ? "Volver a entrevistas 🎤"
+    : NIVELES[nivelActual + 1]
+      ? "Siguiente nivel →" : "Volver al mapa 🗺";
+  leo("feliz", esEntrevista
+    ? "Eso es entregar un trabajo. Completa, sin ayudas."
+    : nivelActual === 0
     ? "¡Eso! Tutorial completo. Ahí está tu página, mírala bien."
     : modo === "ia"
       ? "¿Ves? La IA propone y tú dispones. Esa página quedó bien porque la revisaste."
@@ -1302,7 +1311,6 @@ function completarNivel(modo, errores) {
   pintarCasa();
   dibujar();
 }
-
 // Botón tras cerrar nivel
 $("btn-tipeo-siguiente").onclick = () => {
   const seguir = $("btn-tipeo-siguiente").textContent.startsWith("Seguir");
@@ -1315,46 +1323,54 @@ $("btn-tipeo-siguiente").onclick = () => {
   }
 };
 // ---------- Modo Clásica: tipeo ----------
-// Pinta meta completa scrolleable
+// Pinta meta completa scrolleable.
+// En entrevista no hay meta: se ve el encargo del cliente.
 $("btn-modo-tipeo").onclick = () => {
-  $("tipeo-titulo").textContent = "Ahora tú, sin copiar";
+  const esEntrevista = entrevistaActual &&
+    nivelActual === 100 + entrevistaActual.n;
+  $("tipeo-titulo").textContent = esEntrevista
+    ? "🎤 Entrégala completa" : "Ahora tú, sin copiar";
   $("cierre-eleccion").hidden = true;
   $("tipeo-formulario").hidden = false;
   const meta = $("tipeo-meta");
   meta.innerHTML = "";
-  const esBloque = c => ABRE_PAQUETE.test(c) || c === "<title>";
-  const esEstructura = c =>
-    ["<!DOCTYPE html>", "<html>", "<head>", "</head>", "<body>",
-     "</body>", "</html>", "<br>", "<hr>", "</blockquote>",
-     "</figure>", "</ul>", "</ol>", "</table>", "</form>",
-     "</div>", "</script>"].includes(c) ||
-    /^<(img|input|meta|link)[\s>]/.test(c);
-  let renglon = [];
-  const soltarRenglon = () => {
-    if (!renglon.length) return;
-    renglon.forEach(({ carta, hecha }) => {
-      const span = document.createElement("span");
-      span.className = "meta-carta" + (hecha ? " hecha" : "");
-      span.textContent = carta;
-      meta.append(span);
-    });
-    meta.append("\n");
-    renglon = [];
-  };
-  const pintarCartas = (cartas, hecha) => {
-    cartas.forEach(carta => {
-      if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
-      renglon.push({ carta, hecha });
-      if (esEstructura(carta) ||
-          /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
-    });
-    soltarRenglon();
-  };
-  pintarCartas(cierre.antes, true);
-  pintarCartas(cierre.cartas, false);
-  pintarCartas(cierre.despues, true);
-  const primera = meta.querySelector(".meta-carta:not(.hecha)");
-  if (primera) primera.scrollIntoView({ block: "center" });
+  if (esEntrevista) {
+    meta.textContent = "📋 " + ENTREVISTAS[entrevistaActual.n].encargo;
+  } else {
+    const esBloque = c => ABRE_PAQUETE.test(c) || c === "<title>";
+    const esEstructura = c =>
+      ["<!DOCTYPE html>", "<html>", "<head>", "</head>", "<body>",
+       "</body>", "</html>", "<br>", "<hr>", "</blockquote>",
+       "</figure>", "</ul>", "</ol>", "</table>", "</form>",
+       "</div>", "</script>"].includes(c) ||
+      /^<(img|input|meta|link)[\s>]/.test(c);
+    let renglon = [];
+    const soltarRenglon = () => {
+      if (!renglon.length) return;
+      renglon.forEach(({ carta, hecha }) => {
+        const span = document.createElement("span");
+        span.className = "meta-carta" + (hecha ? " hecha" : "");
+        span.textContent = carta;
+        meta.append(span);
+      });
+      meta.append("\n");
+      renglon = [];
+    };
+    const pintarCartas = (cartas, hecha) => {
+      cartas.forEach(carta => {
+        if (esBloque(carta) || esEstructura(carta)) soltarRenglon();
+        renglon.push({ carta, hecha });
+        if (esEstructura(carta) ||
+            /^<\/(title|h1|h2|h3|p|li|td|th|label|button|option|figcaption|textarea|span|div|script)>$/.test(carta)) soltarRenglon();
+      });
+      soltarRenglon();
+    };
+    pintarCartas(cierre.antes, true);
+    pintarCartas(cierre.cartas, false);
+    pintarCartas(cierre.despues, true);
+    const primera = meta.querySelector(".meta-carta:not(.hecha)");
+    if (primera) primera.scrollIntoView({ block: "center" });
+  }
   $("tipeo-input").value = "";
   tipeoAnterior = "";
   $("tipeo-resultado").textContent = "";
@@ -1370,7 +1386,6 @@ function normalizarCarta(carta) {
 
 let tipeoAnterior = "";
 const tipeoInput = $("tipeo-input");
-
 // Regaña si intentas copiar
 function reganar() {
   $("tipeo-resultado").textContent =
@@ -1412,7 +1427,8 @@ function fusionarTextos(cartas) {
   return fusionadas;
 }
 
-// Revisa lo tipeado contra meta
+// Revisa lo tipeado contra meta.
+// En entrevista no dice en qué carta: nomás que no coincide.
 $("btn-revisar").onclick = () => {
   const escritas = fusionarTextos(
     ($("tipeo-input").value.match(/<[^>]+>|[^<]+/g) || [])
@@ -1431,6 +1447,15 @@ $("btn-revisar").onclick = () => {
     return;
   }
   erroresTipeo++;
+  const esEntrevista = entrevistaActual &&
+    nivelActual === 100 + entrevistaActual.n;
+  if (esEntrevista) {
+    leo("pensando", "Todavía no es lo que pidió el cliente. " +
+      "Relee el encargo y revisa tu página.");
+    $("tipeo-resultado").textContent =
+      "Todavía no. Algo no coincide con el encargo.";
+    return;
+  }
   const indiceMeta = meta[cual] ? meta[cual].indice : cierre.cartas.length - 1;
   const donde = cual === 0 ? "La primera carta"
     : cual === meta.length - 1 ? "La última carta"
@@ -1852,20 +1877,116 @@ function revisarCartaMeta(colocada) {
 
 // Llamadas viejas, inertes
 function registrarObjetivo() {}
-// ---------- Entrevista ----------
-function entrevistaDesbloqueada() {
-  return progreso.completados.includes(18) || nivelActual >= 19;
+// ---------- Entrevistas ----------
+function entrevistaDesbloqueada(n) {
+  return progreso.completados.includes(ENTREVISTAS[n].desbloquea);
 }
+
 function pintarEntrevista() {
   const btn = $("btn-entrevista");
-  const libre = entrevistaDesbloqueada();
-  btn.disabled = !libre;
-  btn.textContent = libre ? "🎤 Entrevista" : "🔒 🎤 Entrevista";
+  const alguna = [1, 2, 3, 4, 5].some(entrevistaDesbloqueada);
+  btn.disabled = !alguna;
+  btn.textContent = alguna ? "🎤 Entrevistas" : "🔒 🎤 Entrevistas";
 }
+
 $("btn-entrevista").onclick = () => {
-  leo("normal", "Siéntate derecho. La entrevista viene en camino, estoy preparando las preguntas.");
-  document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
+  leo("normal", "Siéntate derecho. Escoge entrevista y modo. " +
+    "La clásica la construyes tú, la IA la revisas.");
+  abrirMenuEntrevistas();
 };
+
+function abrirMenuEntrevistas() {
+  let caja = $("menu-entrevistas");
+  if (!caja) {
+    caja = document.createElement("div");
+    caja.id = "menu-entrevistas";
+    document.getElementById("juego").prepend(caja);
+  }
+  caja.innerHTML = "";
+  [1, 2, 3, 4, 5].forEach(n => {
+    const e = ENTREVISTAS[n], libre = entrevistaDesbloqueada(n);
+    const fila = document.createElement("div");
+    fila.innerHTML = "<strong>" + (libre ? "" : "🔒 ") + e.nombre +
+      "</strong>" + (libre ? "" : " · " + e.letrero);
+    [["clasica", "🎤 Clásica"], ["ia", "🤖 IA"]].forEach(([modo, txt]) => {
+      const b = document.createElement("button");
+      b.textContent = txt + (entrevistaPasada(n, modo) ? " ✅" : "");
+      b.disabled = !libre || !e.orden;
+      b.onclick = () => modo === "clasica"
+        ? jugarEntrevistaClasica(n) : jugarEntrevistaIA(n);
+      fila.append(" ", b);
+    });
+    caja.append(fila);
+  });
+  caja.scrollIntoView({ behavior: "smooth" });
+}
+
+// Clásica: entra a la mesa como nivel 100+n, sin ayudas
+function jugarEntrevistaClasica(n) {
+  const e = ENTREVISTAS[n];
+  entrevistaActual = { n, modo: "clasica" };
+  NIVELES[100 + n] = { semana: e.nombre, nombre: "🎤 Clásica",
+    frase: e.encargo, orden: e.orden };
+  cargarNivel(100 + n);
+  $("estructura").textContent = ""; // sin estructura en entrevista
+}
+
+// IA: bloque por bloque, detectar y corregir tipeando
+let iaEntrevista = null;
+function jugarEntrevistaIA(n) {
+  entrevistaActual = { n, modo: "ia" };
+  iaEntrevista = { n, i: 0, errores: 0 };
+  leo("normal", "Le pedí tu encargo a la IA. Revisa bloque por " +
+    "bloque: si está bien déjalo, si no, corrígelo tú.");
+  pintarBloqueIA();
+}
+
+function pintarBloqueIA() {
+  const { n, i } = iaEntrevista;
+  const bloques = ENTREVISTAS[n].bloquesIA;
+  let caja = $("menu-entrevistas");
+  if (i >= bloques.length) {
+    marcarEntrevista(n, "ia");
+    caja.innerHTML = "🤖✅ Entrevista IA pasada. Errores: " +
+      iaEntrevista.errores;
+    leo("feliz", "¿Ves? La IA propone y tú dispones.");
+    pintarEntrevista();
+    return;
+  }
+  const b = bloques[i];
+  caja.innerHTML = "<p>Bloque " + (i + 1) + " de " + bloques.length +
+    "</p><pre></pre>";
+  caja.querySelector("pre").textContent = b.texto;
+  const bien = document.createElement("button");
+  bien.textContent = "✅ Está bien";
+  bien.onclick = () => {
+    if (!b.bien) { iaEntrevista.errores++;
+      leo("pensando", "Ese traía error y se te fue. Siguiente."); }
+    iaEntrevista.i++; pintarBloqueIA();
+  };
+  const mal = document.createElement("button");
+  mal.textContent = "✏️ Hay que corregirlo";
+  mal.onclick = () => {
+    if (b.bien) { iaEntrevista.errores++;
+      leo("pensando", "Ese estaba bien. No corrijas lo que no está mal.");
+      iaEntrevista.i++; pintarBloqueIA(); return; }
+    const area = document.createElement("textarea");
+    area.rows = 4; area.style.width = "100%";
+    const revisar = document.createElement("button");
+    revisar.textContent = "Revisar";
+    revisar.onclick = () => {
+      const norm = s => s.replace(/\s+/g, " ").trim();
+      if (norm(area.value) === norm(b.corregido)) {
+        iaEntrevista.i++; pintarBloqueIA();
+      } else { iaEntrevista.errores++;
+        leo("pensando", "Todavía no. Revísalo con calma."); }
+    };
+    caja.append(area, revisar);
+    area.focus();
+  };
+  caja.append(bien, " ", mal);
+  caja.scrollIntoView({ behavior: "smooth" });
+}
 
 // ---------- Mapa y casa ----------
 function pintarMapa() {
