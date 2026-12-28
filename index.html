@@ -24,7 +24,7 @@
     <button id="btn-historia">▶ Historia</button>
     <button id="btn-mesa-libre">🃏 Mesa Libre</button>
     <button id="btn-partida-dia">📅 Partida del Día</button>
-    <button id="btn-entrevista" disabled title="Se desbloquea en la Semana 4 · El Taller del Arquitecto">🔒 🎤 Entrevista</button>
+    <button id="btn-entrevista" disabled title="Se desbloquea al completar la Semana 3">🔒 🎤 Entrevistas</button>
   </p>
   <p id="estructura-caja">
     <span id="estructura-label">Estructura</span>
@@ -273,6 +273,37 @@
       <div id="tipeo-pagina" aria-label="Tu página ya hecha"></div>
       <p id="tipeo-fichas"></p>
       <button id="btn-tipeo-siguiente">Siguiente nivel →</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- POPUP: Entrevistas. Clásica e IA se pasan por separado. -->
+<dialog id="popup-entrevistas" aria-label="Entrevistas">
+  <div id="entrevistas">
+    <div class="popup-cabecera">
+      <h3 id="entrevistas-titulo">🎤 Entrevistas</h3>
+      <button class="popup-cerrar" data-cerrar="popup-entrevistas" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="entrevistas-menu">
+      <p id="entrevistas-aviso">La clásica la construyes tú. La IA la revisas. Cada una se pasa por separado.</p>
+      <div id="entrevistas-lista"></div>
+    </div>
+
+    <div id="entrevista-ia" hidden>
+      <p id="entrevista-ia-ronda"></p>
+      <p>Leo le pidió el encargo a la IA y esto entregó:</p>
+      <pre id="entrevista-ia-bloque"></pre>
+      <p id="entrevista-ia-botones">
+        <button id="btn-entrevista-bien">✅ Está bien</button>
+        <button id="btn-entrevista-mal">✏️ Hay que corregirlo</button>
+      </p>
+      <div id="entrevista-ia-correccion" hidden>
+        <label for="entrevista-ia-input">Escríbelo bien:</label>
+        <textarea id="entrevista-ia-input" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <button id="btn-entrevista-revisar">Revisar</button>
+      </div>
+      <p id="entrevista-ia-resultado"></p>
     </div>
   </div>
 </dialog>
