@@ -1877,11 +1877,105 @@ function revisarCartaMeta(colocada) {
 
 // Llamadas viejas, inertes
 function registrarObjetivo() {}
+
 // ---------- Entrevistas ----------
+const ENTREVISTAS = {
+  1: {
+    nombre: "Entrevista 1 · La Cafetería",
+    desbloquea: 18,
+    letrero: "Completa las primeras 3 semanas",
+    encargo: "Quiero mi página completa. Que en la pestaña diga " +
+      "La Cafetería, título grande igual, un subtítulo que diga " +
+      "Cafés, un párrafo con el lechero en fuerte y Veracruz en " +
+      "cursiva, una cita de un cliente, una línea, y hasta abajo " +
+      "enlaces: al menú, a otra página en otra pestaña, que baje " +
+      "a los cafés, mi correo y mi teléfono. Letra chica al final.",
+    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>",
+      "La Cafetería", "</title>", "</head>", "<body>",
+      "<h1>", "La Cafetería", "</h1>",
+      "<p>", "Salta a", "<a href=\"#cafes\">", "los cafés", "</a>", "</p>",
+      "<h2 id=\"cafes\">", "Cafés", "</h2>",
+      "<p>", "El", "<strong>", "lechero", "</strong>",
+      "sabe", "<em>", "a Veracruz", "</em>", "</p>",
+      "<blockquote>", "<p>", "El café se toma", "con calma",
+      "</p>", "</blockquote>", "<hr>",
+      "<p>", "Ve a", "<a href=\"menu.html\">", "el menú", "</a>", "</p>",
+      "<p>", "Y seguimos",
+      "<a href=\"https://example.com\" target=\"_blank\">",
+      "en otra pestaña", "</a>", "</p>",
+      "<p>", "Escríbeme a",
+      "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>",
+      "<p>", "O llámame al",
+      "<a href=\"tel:+522281234567\">", "228 123 4567", "</a>", "</p>",
+      "<p>", "<small>", "Precios con propina", "</small>", "</p>",
+      "</body>", "</html>"],
+    bloquesIA: [
+      { bien: true,
+        texto: "<!DOCTYPE html>\n<html>\n<head>\n<title>La Cafetería</title>\n</head>" },
+      { bien: false,
+        texto: "<body>\n<h1>La Cafetería<h1>",
+        corregido: "<body>\n<h1>La Cafetería</h1>" },
+      { bien: false,
+        texto: "<p>Salta a <a href=\"cafes\">los cafés</a></p>",
+        corregido: "<p>Salta a <a href=\"#cafes\">los cafés</a></p>" },
+      { bien: true,
+        texto: "<h2 id=\"cafes\">Cafés</h2>" },
+      { bien: false,
+        texto: "<p>El <strong>lechero</em> sabe a Veracruz</p>",
+        corregido: "<p>El <strong>lechero</strong> sabe <em>a Veracruz</em></p>" },
+      { bien: false,
+        texto: "<blockquote>El café se toma con calma</blockquote>",
+        corregido: "<blockquote>\n<p>El café se toma con calma</p>\n</blockquote>" },
+      { bien: true, texto: "<hr>" },
+      { bien: false,
+        texto: "<p>Ve a <a href=menu.html>el menú</a></p>",
+        corregido: "<p>Ve a <a href=\"menu.html\">el menú</a></p>" },
+      { bien: false,
+        texto: "<p>Y seguimos <a href=\"https://example.com\" target\"_blank\">en otra pestaña</a></p>",
+        corregido: "<p>Y seguimos <a href=\"https://example.com\" target=\"_blank\">en otra pestaña</a></p>" },
+      { bien: false,
+        texto: "<p>Escríbeme a <a href=\"leo@leocell.mx\">mi correo</a></p>",
+        corregido: "<p>Escríbeme a <a href=\"mailto:leo@leocell.mx\">mi correo</a></p>" },
+      { bien: true,
+        texto: "<p>O llámame al <a href=\"tel:+522281234567\">228 123 4567</a></p>" },
+      { bien: false,
+        texto: "<p><small>Precios con propina</p></small>\n</body>\n</html>",
+        corregido: "<p><small>Precios con propina</small></p>\n</body>\n</html>" }
+    ]
+  },
+  2: { nombre: "Entrevista 2 · El Taller", desbloquea: 24,
+       letrero: "Completa el Mundo 4" },
+  3: { nombre: "Entrevista 3 · El Dominó", desbloquea: 30,
+       letrero: "Completa el Mundo 5" },
+  4: { nombre: "Entrevista 4 · El Estadio", desbloquea: 36,
+       letrero: "Completa el Mundo 6" },
+  5: { nombre: "Entrevista 5 · El Consulado", desbloquea: 42,
+       letrero: "Completa el Mundo 7" }
+};
+
+let entrevistaActual = null;
+let iaEntrevista = null;
+
+// ¿Ya desbloqueó esta entrevista?
 function entrevistaDesbloqueada(n) {
   return progreso.completados.includes(ENTREVISTAS[n].desbloquea);
 }
 
+// ¿Ya pasó este modo?
+function entrevistaPasada(n, modo) {
+  return !!(progreso.entrevistas && progreso.entrevistas[n] &&
+    progreso.entrevistas[n][modo]);
+}
+
+// Marca modo como pasado
+function marcarEntrevista(n, modo) {
+  progreso.entrevistas = progreso.entrevistas || {};
+  progreso.entrevistas[n] = progreso.entrevistas[n] || {};
+  progreso.entrevistas[n][modo] = true;
+  guardar();
+}
+
+// Pinta botón de entrevistas
 function pintarEntrevista() {
   const btn = $("btn-entrevista");
   const alguna = [1, 2, 3, 4, 5].some(entrevistaDesbloqueada);
@@ -1934,8 +2028,6 @@ function jugarEntrevistaClasica(n) {
   $("estructura").textContent = "";
   $("cafe").hidden = true;
 }
-
-let iaEntrevista = null;
 
 // Empieza entrevista modo IA
 function jugarEntrevistaIA(n) {
