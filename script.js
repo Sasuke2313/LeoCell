@@ -1895,44 +1895,49 @@ $("btn-entrevista").onclick = () => {
   abrirMenuEntrevistas();
 };
 
+// Abre menú de entrevistas
 function abrirMenuEntrevistas() {
-  let caja = $("menu-entrevistas");
-  if (!caja) {
-    caja = document.createElement("div");
-    caja.id = "menu-entrevistas";
-    document.getElementById("juego").prepend(caja);
-  }
-  caja.innerHTML = "";
+  $("cafe").hidden = false;
+  $("entrevistas-titulo").textContent = "🎤 Entrevistas";
+  $("entrevistas-menu").hidden = false;
+  $("entrevista-ia").hidden = true;
+  const lista = $("entrevistas-lista");
+  lista.innerHTML = "";
   [1, 2, 3, 4, 5].forEach(n => {
     const e = ENTREVISTAS[n], libre = entrevistaDesbloqueada(n);
     const fila = document.createElement("div");
-    fila.innerHTML = "<strong>" + (libre ? "" : "🔒 ") + e.nombre +
-      "</strong>" + (libre ? "" : " · " + e.letrero);
+    fila.className = "entrevista-fila";
+    const nombre = document.createElement("strong");
+    nombre.textContent = (libre ? "" : "🔒 ") + e.nombre +
+      (libre ? "" : " · " + e.letrero);
+    fila.append(nombre);
     [["clasica", "🎤 Clásica"], ["ia", "🤖 IA"]].forEach(([modo, txt]) => {
       const b = document.createElement("button");
       b.textContent = txt + (entrevistaPasada(n, modo) ? " ✅" : "");
       b.disabled = !libre || !e.orden;
       b.onclick = () => modo === "clasica"
         ? jugarEntrevistaClasica(n) : jugarEntrevistaIA(n);
-      fila.append(" ", b);
+      fila.append(b);
     });
-    caja.append(fila);
+    lista.append(fila);
   });
-  caja.scrollIntoView({ behavior: "smooth" });
+  abrirPopup($("popup-entrevistas"));
 }
-
-// Clásica: entra a la mesa como nivel 100+n, sin ayudas
+// Entra clásica sin ayudas
 function jugarEntrevistaClasica(n) {
   const e = ENTREVISTAS[n];
   entrevistaActual = { n, modo: "clasica" };
   NIVELES[100 + n] = { semana: e.nombre, nombre: "🎤 Clásica",
     frase: e.encargo, orden: e.orden };
+  cerrarPopup($("popup-entrevistas"));
   cargarNivel(100 + n);
-  $("estructura").textContent = ""; // sin estructura en entrevista
+  $("estructura").textContent = "";
+  $("cafe").hidden = true;
 }
 
-// IA: bloque por bloque, detectar y corregir tipeando
 let iaEntrevista = null;
+
+// Empieza entrevista modo IA
 function jugarEntrevistaIA(n) {
   entrevistaActual = { n, modo: "ia" };
   iaEntrevista = { n, i: 0, errores: 0 };
@@ -1941,53 +1946,59 @@ function jugarEntrevistaIA(n) {
   pintarBloqueIA();
 }
 
+// Pinta bloque IA actual
 function pintarBloqueIA() {
   const { n, i } = iaEntrevista;
   const bloques = ENTREVISTAS[n].bloquesIA;
-  let caja = $("menu-entrevistas");
   if (i >= bloques.length) {
     marcarEntrevista(n, "ia");
-    caja.innerHTML = "🤖✅ Entrevista IA pasada. Errores: " +
-      iaEntrevista.errores;
+    entrevistaActual = null;
     leo("feliz", "¿Ves? La IA propone y tú dispones.");
-    pintarEntrevista();
+    abrirMenuEntrevistas();
     return;
   }
   const b = bloques[i];
-  caja.innerHTML = "<p>Bloque " + (i + 1) + " de " + bloques.length +
-    "</p><pre></pre>";
-  caja.querySelector("pre").textContent = b.texto;
-  const bien = document.createElement("button");
-  bien.textContent = "✅ Está bien";
-  bien.onclick = () => {
-    if (!b.bien) { iaEntrevista.errores++;
-      leo("pensando", "Ese traía error y se te fue. Siguiente."); }
-    iaEntrevista.i++; pintarBloqueIA();
+  $("entrevistas-titulo").textContent =
+    ENTREVISTAS[n].nombre + " · 🤖 IA";
+  $("entrevistas-menu").hidden = true;
+  $("entrevista-ia").hidden = false;
+  $("entrevista-ia-ronda").textContent =
+    "Bloque " + (i + 1) + " de " + bloques.length;
+  $("entrevista-ia-bloque").textContent = b.texto;
+  $("entrevista-ia-correccion").hidden = true;
+  $("entrevista-ia-input").value = "";
+  $("entrevista-ia-resultado").textContent = "";
+  $("btn-entrevista-bien").onclick = () => {
+    if (!b.bien) {
+      iaEntrevista.errores++;
+      leo("pensando", "Ese traía error y se te fue. Siguiente.");
+    }
+    iaEntrevista.i++;
+    pintarBloqueIA();
   };
-  const mal = document.createElement("button");
-  mal.textContent = "✏️ Hay que corregirlo";
-  mal.onclick = () => {
-    if (b.bien) { iaEntrevista.errores++;
+  $("btn-entrevista-mal").onclick = () => {
+    if (b.bien) {
+      iaEntrevista.errores++;
       leo("pensando", "Ese estaba bien. No corrijas lo que no está mal.");
-      iaEntrevista.i++; pintarBloqueIA(); return; }
-    const area = document.createElement("textarea");
-    area.rows = 4; area.style.width = "100%";
-    const revisar = document.createElement("button");
-    revisar.textContent = "Revisar";
-    revisar.onclick = () => {
-      const norm = s => s.replace(/\s+/g, " ").trim();
-      if (norm(area.value) === norm(b.corregido)) {
-        iaEntrevista.i++; pintarBloqueIA();
-      } else { iaEntrevista.errores++;
-        leo("pensando", "Todavía no. Revísalo con calma."); }
-    };
-    caja.append(area, revisar);
-    area.focus();
+      iaEntrevista.i++;
+      pintarBloqueIA();
+      return;
+    }
+    $("entrevista-ia-correccion").hidden = false;
+    $("entrevista-ia-input").focus({ preventScroll: true });
   };
-  caja.append(bien, " ", mal);
-  caja.scrollIntoView({ behavior: "smooth" });
+  $("btn-entrevista-revisar").onclick = () => {
+    const norm = s => s.replace(/\s+/g, " ").trim();
+    if (norm($("entrevista-ia-input").value) === norm(b.corregido)) {
+      iaEntrevista.i++;
+      pintarBloqueIA();
+    } else {
+      iaEntrevista.errores++;
+      $("entrevista-ia-resultado").textContent =
+        "Todavía no. Revísalo con calma.";
+    }
+  };
 }
-
 // ---------- Mapa y casa ----------
 function pintarMapa() {
   document.querySelectorAll("[data-nivel]").forEach(btn => {
