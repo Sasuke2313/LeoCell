@@ -320,11 +320,17 @@ function resultadoEsperado() {
     else if (carta === "</span>") texto += "</span> ";
     else if (/^<a[\s>]/.test(carta)) texto += '<span class="resultado-enlace">';
     else if (carta === "</a>") texto += "</span> ";
+    else if (/^<img[\s>]/.test(carta)) {
+      cerrar();
+      const alt = carta.match(/alt="([^"]*)"/);
+      partes.push(alt && alt[1]
+        ? 'img 🪟 "' + escaparHTML(alt[1]) + '"'
+        : "img 🪟");
+    }
     else if (carta === "<br>") { cerrar(); partes.push("salto de línea ⏎"); }
     else if (carta === "<hr>") { cerrar(); partes.push("línea separadora ―――"); }
     else if (dentro && !carta.startsWith("<")) texto += escaparHTML(carta) + " ";
   });
-  if (orden.some(c => /^<img[\s>]/.test(c))) partes.push("una foto");
   if (orden.some(c => c === "<ul>" || c === "<ol>")) partes.push("una lista");
   if (orden.some(c => c === "<table>")) partes.push("una tabla");
   if (orden.some(c => /^<div class="tarjeta">/.test(c))) partes.push("una tarjeta enmarcada");
@@ -1150,49 +1156,47 @@ function armarBloques() {
   const mundo = nivelActual === 0 ? 1
     : Math.min(7, Math.ceil(nivelActual / 6));
   const posicion = nivelActual === 0 ? 1 : ((nivelActual - 1) % 6) + 1;
-  const base = [0, .75, .62, .5, .42, .36, .32, .3][mundo];
-  const fraccion = Math.max(.25, Math.min(.85, base + (posicion - 3) * .03));
+
+  // Una sola charola de 5 a 8. Como la página crece con los mundos,
+  // entre más avanzas, más viene ya armado aunque la charola sea igual.
+  const base = [0, 8, 8, 7, 6, 6, 6, 6][mundo];
+  const metaCharola = Math.min(8, base + (posicion >= 5 ? 1 : 0));
 
   let fin = orden.length;
   while (fin > 0 && ["</body>", "</html>"].includes(orden[fin - 1])) fin--;
-  const meta = Math.max(5, Math.min(fin, Math.round(fin * fraccion)));
 
   // El pedazo se centra en lo nuevo del nivel: en el 19, el <img>.
   const previas = new Set((NIVELES[nivelActual - 1] || {}).orden || []);
   let foco = orden.findIndex((carta, i) =>
     i < fin && carta.startsWith("<") && !previas.has(carta));
-  if (foco < 0) foco = Math.max(0, fin - meta);
+  if (foco < 0) foco = Math.max(0, fin - metaCharola);
 
-  let desde = Math.max(0, Math.min(foco - 3, fin - meta));
+  let desde = Math.max(0, foco - 3);
   while (desde > 0 && !ABRE_PAQUETE.test(orden[desde]) &&
          orden[desde] !== "<title>") desde--;
-  const hasta = Math.min(fin, desde + meta);
 
-  // Rondas de 5 a 8 en charola. Si una carta se repite en la ronda,
-  // la repetida viene ya puesta: nada de bloques idénticos en charola.
-  const indices = [];
-  for (let i = desde; i < hasta; i++) indices.push(i);
-  const rondas = [];
-  let i = 0;
-  while (i < indices.length) {
-    let tam = 0;
-    const unicos = new Set();
-    while (i + tam < indices.length && tam < 12 && unicos.size < 8 &&
-           (tam < 5 || unicos.size < 5)) {
-      unicos.add(orden[indices[i + tam]]);
-      tam++;
-    }
-    if (indices.length - (i + tam) > 0 &&
-        indices.length - (i + tam) < 5) tam = indices.length - i;
-    const vistos = new Set();
-    rondas.push(indices.slice(i, i + tam).map(indice => {
-      const fija = vistos.has(orden[indice]);
-      vistos.add(orden[indice]);
-      return { indice, fija };
-    }));
-    i += tam;
+  // Se estira el pedazo hasta juntar la charola pedida, sin repetidos:
+  // las cartas repetidas vienen ya puestas, no van a la charola.
+  let hasta = desde;
+  const unicos = new Set();
+  while (hasta < fin && hasta - desde < 14 &&
+         (unicos.size < metaCharola || hasta <= foco)) {
+    unicos.add(orden[hasta]);
+    hasta++;
   }
-  return { desde, hasta, rondas, ronda: 0 };
+  while (unicos.size < metaCharola && desde > 0) {
+    desde--;
+    unicos.add(orden[desde]);
+  }
+
+  const vistos = new Set();
+  const items = [];
+  for (let i = desde; i < hasta; i++) {
+    const fija = vistos.has(orden[i]);
+    vistos.add(orden[i]);
+    items.push({ indice: i, fija });
+  }
+  return { desde, hasta, rondas: [items], ronda: 0 };
 }
 
 function iniciarRondaBloques() {
