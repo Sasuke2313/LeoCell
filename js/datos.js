@@ -1,5 +1,6 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
+//-----------PALOS----------------------------
 // ---------- Los 4 palos, 2 colores ----------
 const TEMAS_PALOS = {
   clasicos: [
@@ -56,6 +57,24 @@ const PALO_DE_ETIQUETA = {
   form: 3, label: 3, input: 3, button: 3, script: 3,
   select: 3, option: 3, textarea: 3
 };
+//-----MESA LIBRE Y HOJA DE ESTILOS------
+// La hoja que Leo ya hizo. El jugador nomás la conecta con link;
+const HOJA_DE_LEO = `
+  .vista-conectada h1{color:#0a1f44}
+  .vista-conectada h2{color:#c8102e}
+  .vista-conectada .rojo{color:#c8102e;font-weight:800}
+  .vista-conectada .azul{color:#123064;font-weight:800}
+  .vista-conectada .tarjeta{
+    border:3px solid #0a1f44;border-left:10px solid #c8102e;
+    border-radius:14px;padding:10px 14px;margin:10px 0;
+    background:#fff8ec;
+  }
+  .vista-conectada button{
+    background:#c8102e;color:#ffffff;border:0;border-radius:999px;
+    padding:9px 18px;font-weight:800;cursor:pointer;
+  }
+  .vista-conectada img{max-width:100%;border-radius:12px}
+`;
 // ---------- Mesa Libre ----------
 const PLANTILLA =
 `<!DOCTYPE html>
