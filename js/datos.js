@@ -56,6 +56,19 @@ const PALO_DE_ETIQUETA = {
   form: 3, label: 3, input: 3, button: 3, script: 3,
   select: 3, option: 3, textarea: 3
 };
+// ---------- Mesa Libre ----------
+const PLANTILLA =
+`<!DOCTYPE html>
+<html>
+<head>
+<title>Mi página</title>
+</head>
+<body>
+<h1>Hola</h1>
+<p>Escribe aquí lo que quieras.
+Rompe lo que quieras, no pasa nada.</p>
+</body>
+</html>`;
 // ---------- Centro Electrónico ----------
 const CATALOGO = {
   palos: [
