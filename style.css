@@ -571,6 +571,18 @@ dialog[open]{animation:sube .22s ease-out}
 #tipeo-vista h2,#tipeo-pagina h2,#bloques-vista h2{font-size:19px;margin:10px 0 4px}
 #tipeo-vista h3,#tipeo-pagina h3,#bloques-vista h3{font-size:16px;margin:8px 0 3px}
 #tipeo-vista p,#tipeo-pagina p,#bloques-vista p{margin:6px 0}
+/* La foto nunca se sale de su caja: si trae width, se respeta,
+   pero si no cabe en la pantalla, se achica sola. */
+#tipeo-vista img,#tipeo-pagina img,#bloques-vista img{
+  max-width:100%;
+  height:auto;
+  display:block;
+  border-radius:8px;
+}
+#tipeo-vista figure,#tipeo-pagina figure,#bloques-vista figure{margin:8px 0}
+#tipeo-vista figcaption,#tipeo-pagina figcaption,#bloques-vista figcaption{
+  font-size:13px;opacity:.8;margin-top:4px;
+}
 #tipeo-vista blockquote,#tipeo-pagina blockquote,#bloques-vista blockquote{
   margin:8px 0;padding:4px 12px;
   border-left:4px solid var(--cafe);
