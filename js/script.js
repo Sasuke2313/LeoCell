@@ -340,24 +340,7 @@ function pintarMision() {
   $("ahora").innerHTML = resultadoEsperado();
 }
 
-// La hoja que Leo ya hizo. El jugador nomás la conecta con link;
-// aquí se simula el archivo, porque con innerHTML un link no carga.
-const HOJA_DE_LEO = `
-  .vista-conectada h1{color:#0a1f44}
-  .vista-conectada h2{color:#c8102e}
-  .vista-conectada .rojo{color:#c8102e;font-weight:800}
-  .vista-conectada .azul{color:#123064;font-weight:800}
-  .vista-conectada .tarjeta{
-    border:3px solid #0a1f44;border-left:10px solid #c8102e;
-    border-radius:14px;padding:10px 14px;margin:10px 0;
-    background:#fff8ec;
-  }
-  .vista-conectada button{
-    background:#c8102e;color:#ffffff;border:0;border-radius:999px;
-    padding:9px 18px;font-weight:800;cursor:pointer;
-  }
-  .vista-conectada img{max-width:100%;border-radius:12px}
-`;
+
 
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
