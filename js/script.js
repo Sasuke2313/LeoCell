@@ -1155,8 +1155,9 @@ $("btn-revisar").onclick = () => {
 };
 // ---------- Modo Clásica: bloques ----------
 // Como IA: la página viene armada en parte y se cierra por rondas.
-// La charola sale de UNA sola sección completa: nada de agarrar
-// el cierre de un <p> y luego un <h2> de otra parte.
+// La charola sale de UNA sola parte completa, con elementos
+// completos y seguidos: nada de agarrar el cierre de un <p>
+// y luego un <h2> de otra parte.
 let bloquesPuestos = [], bloquesCharola = [], bloqueError = -1;
 let bloquesJuego = null;
 
@@ -1170,73 +1171,78 @@ function armarBloques() {
     i < fin && carta.startsWith("<") && !previas.has(carta));
   if (foco < 0) foco = Math.max(0, fin - 1);
 
-  // Todas las secciones completas de la página, con su inicio y su fin.
+  // Todos los elementos completos, con su inicio, su fin y
+  // a qué profundidad están.
   const VACIAS = new Set(["img", "br", "hr", "input", "meta", "link",
     "source", "area", "base", "col", "embed", "track", "wbr"]);
-  const secciones = [];
+  const elementos = [];
   const pila = [];
+  const profundidad = [];
+  let nivel = 0;
   for (let i = 0; i < fin; i++) {
     const m = orden[i].match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)([^>]*)>$/);
+    if (m && m[1] === "/") nivel = Math.max(0, nivel - 1);
+    profundidad[i] = nivel;
     if (!m) continue;
     const tag = m[2].toLowerCase();
     if (m[1] === "/") {
       for (let j = pila.length - 1; j >= 0; j--) {
         if (pila[j].tag !== tag) continue;
-        secciones.push({ tag, desde: pila[j].desde, hasta: i + 1 });
+        elementos.push({ tag, desde: pila[j].desde, hasta: i + 1 });
         pila.length = j;
         break;
       }
     } else if (VACIAS.has(tag) || /\/\s*$/.test(m[3])) {
-      secciones.push({ tag, desde: i, hasta: i + 1 });
+      elementos.push({ tag, desde: i, hasta: i + 1 });
     } else {
       pila.push({ tag, desde: i });
+      nivel++;
     }
   }
+  profundidad[fin] = nivel;
 
-  // La sección más chica que contiene el foco y alcanza para
-  // una charola de 8 a 10. Si una es muy chica, se sube a la
-  // sección que la contiene, pero nunca se salta a otra parte.
-  const candidatas = secciones
-    .filter(s => s.desde <= foco && foco < s.hasta &&
-      !["html", "body"].includes(s.tag))
-    .sort((a, b) => (a.hasta - a.desde) - (b.hasta - b.desde));
-
+  // Se prueban pedazos que empiezan y terminan en elementos
+  // completos, a la misma profundidad, que incluyen el foco
+  // y dejan entre 8 y 10 bloques únicos para la charola.
+  const inicios = [...new Set(elementos.map(e => e.desde))];
+  const finales = [...new Set(elementos.map(e => e.hasta))];
   let elegida = null;
-  for (const s of candidatas) {
-    const unicos = new Set(orden.slice(s.desde, s.hasta));
-    if (unicos.size >= 8) { elegida = s; break; }
+  let mejor = Infinity;
+  for (const desde of inicios) {
+    if (desde > foco) continue;
+    for (const hasta of finales) {
+      if (hasta <= foco || hasta > fin) continue;
+      if (profundidad[desde] !== profundidad[hasta]) continue;
+      if (hasta - desde > 20) continue;
+      const unicos = new Set(orden.slice(desde, hasta)).size;
+      if (unicos < 8 || unicos > 10) continue;
+      const tagInicio = (orden[desde].match(/^<\s*([a-zA-Z][\w-]*)/) || [])[1] || "";
+      const castigo = ["h1", "h2", "h3", "section", "article",
+        "header", "main", "figure", "div", "ul", "ol"].includes(tagInicio) ? 0
+        : ["p", "li", "figcaption"].includes(tagInicio) ? 2
+        : ["head", "title", "html", "body"].includes(tagInicio) ? 30 : 8;
+      const puntos = Math.abs(unicos - 9) * 10 +
+        (hasta - desde) + castigo + Math.abs(foco - desde);
+      if (puntos < mejor) {
+        mejor = puntos;
+        elegida = { desde, hasta };
+      }
+    }
   }
   if (!elegida) {
-    elegida = candidatas[candidatas.length - 1] ||
-      { desde: Math.max(0, fin - 9), hasta: fin };
+    elegida = { desde: Math.max(0, foco - 4), hasta: Math.min(fin, foco + 5) };
   }
 
   const { desde, hasta } = elegida;
 
-  // De esa sección salen los bloques: los repetidos vienen ya
-  // puestos y, si sobran, se fijan primero la apertura y el
-  // cierre de la sección, para que la charola quede de 8 a 10.
+  // Los repetidos vienen ya puestos: a la charola van nomás
+  // los 8 a 10 bloques únicos de ese pedazo.
   const vistos = new Set();
   const items = [];
   for (let i = desde; i < hasta; i++) {
     const fija = vistos.has(orden[i]);
     vistos.add(orden[i]);
     items.push({ indice: i, fija });
-  }
-
-  let movibles = items.filter(item => !item.fija);
-  if (movibles.length > 10) {
-    const prioridad = item => {
-      if (item.indice === desde || item.indice === hasta - 1) return 0;
-      if (orden[item.indice].startsWith("</")) return 1;
-      if (orden[item.indice].startsWith("<")) return 2;
-      return 3;
-    };
-    [...movibles]
-      .sort((a, b) => prioridad(a) - prioridad(b))
-      .slice(0, movibles.length - 10)
-      .forEach(item => { item.fija = true; });
-    movibles = items.filter(item => !item.fija);
   }
 
   return { desde, hasta, rondas: [items], ronda: 0 };
