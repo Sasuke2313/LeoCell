@@ -43,3 +43,16 @@ const TEMAS_PALOS = {
     { nombre: "A3", dibujo: "♣️" }, { nombre: "A4", dibujo: "♦️" }
   ]
 };
+const PALO_DE_ETIQUETA = {
+  "!doctype": 3,
+  html: 0, body: 0,
+  head: 1, meta: 1, title: 1, link: 1,
+  h1: 3, h2: 3, h3: 3, p: 3,
+  strong: 3, em: 3, span: 3, div: 3, br: 3, hr: 3,
+  blockquote: 3, small: 3, a: 3,
+  img: 3, figure: 3, figcaption: 3,
+  ul: 3, ol: 3, li: 3,
+  table: 3, tr: 3, td: 3, th: 3,
+  form: 3, label: 3, input: 3, button: 3, script: 3,
+  select: 3, option: 3, textarea: 3
+};
