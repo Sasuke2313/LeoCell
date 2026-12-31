@@ -1,8 +1,3 @@
-"use strict";
-const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
-
-
-
 // ---------- Estado guardado ----------
 const CLAVE = "leocell_progreso";
 // Versión 2: entró El Estadio en 31-36 y El Consulado se corrió a 37-42.
