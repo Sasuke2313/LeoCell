@@ -1,162 +1,6 @@
 "use strict";
 const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
-// ---------- Los niveles ----------
-const NIVELES = {
-  0: {
-    semana: "Tutorial",
-    nombre: "Nivel 0 · Así se juega",
-    frase: "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell.",
-    intro: [
-      "¡Hola! Soy Leo. Yo te voy a enseñar a hacer páginas web, pero a mi manera: jugando cartas, como el FreeCell. Sin prisa y sin miedo, aquí nadie se enoja si te equivocas. Pícale a «Organízame un café» y te sigo contando.",
-      "Eso. Ese botón es mi favorito: cada que me pides un café, te doy una pista: te digo qué carta mover y a dónde, y te la marco con un marquito amarillo. Úsalo cuando te atores, nomás que entre menos cafés, más fichas ganas. Pícale otra vez.",
-      "Mira la mesa: abajo hay 8 cartas repartidas en 4 columnas, como en el FreeCell. Los gestos son estos: un tap marca la carta, y si hay una columna vacía, el tap la manda para allá. El doble tap es el que hace: si es la que sigue, sube a los ases, y si no, se guarda en una celda libre. Otro café y seguimos.",
-      "Arriba a la derecha están los ases, A1, A2, A3 y A4, cada uno con su dibujo: el barco, el tiburón, el camaleón y el café. Cada carta tiene su palo fijo: la estructura es del barco, la cabeza del tiburón, el texto del camaleón y el contenido del café. Pero colores hay dos nomás, como en el FreeCell: el barco y el camaleón azules, el tiburón y el café dorados. Azul sobre dorado, dorado sobre azul, así se arman las escaleras. Y arriba a la izquierda están las celdas libres. Otro cafecito.",
-      "Fíjate arriba de la mesa: ahí está la estructura de toda página, siempre a la vista. DOCTYPE, html, head con su title, body con el contenido, y se cierra todo. Como un esqueleto: si te pierdes, mira ahí y sabes qué sigue. Y en la caja que dice Tu página se va formando lo que llevas, con un hueco donde va la que sigue. Otro café.",
-      "Y cuando termines un nivel, ahí mismo te enseño tu página ya hecha, para que veas lo que armaste. Eso es lo bonito: juegas y la página aparece. Otro cafecito.",
-      "Ah, y si mueves una carta y te arrepientes, abajo está el botón Deshacer. Regresa la última jugada, sin castigo. En el FreeCell de verdad no se puede, pero aquí estamos aprendiendo. Último café y a jugar.",
-      "Listo, a jugar. La primera carta es <body>, del barco azul, las A1, que es donde vive todo lo que se ve en la página. Búscala y dale doble tap para que suba. Y si no la ves, ya sabes: pídeme un café."
-    ],
-    introGestos: ["feliz", "pensando", "pensando", "pensando", "pensando", "pensando", "pensando", "normal"],
-    orden: ["<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo", "</p>", "</body>"],
-    guia: [
-      null,
-      "¿Viste? Subió a la A1, la del barco. Ahora fíjate: el <h1> está tapado por Hola y por </h1>. Hay que hacer una escalera. Marca </h1> y ponlo sobre </body>, que es azul. Luego Hola, azul, sobre </p>, dorado. Ahí se destapa el <h1>: doble tap y sube.",
-      "Esa cayó en la A4, la del café. Ahora Hola quedó arriba de su columna: doble tap y sube a la A3, la del camaleón. Todo el texto es del camaleón, ese soy yo.",
-      "A3. Y el </h1> quedó arriba de </body>: doble tap y cierra el título en la A4. Regla de oro: todo lo que abre, cierra, y el cierre es del mismo palo que su pareja.",
-      "Encima de la A4, con su pareja. Sigue <p>, del café también, pero está tapado por Soy Leo y por </p>. Marca </p> y guárdalo con doble tap en una celda libre, o ponlo sobre una azul. Ahí se destapa el <p>.",
-      "Otra del café a la A4. Ahora el texto del párrafo: Soy Leo, del camaleón azul. Doble tap.",
-      "Bien, a la A3 con los demás textos. Cierra el párrafo con </p>, la del café, doble tap donde lo hayas guardado.",
-      "Y la última, del barco, cierra todo lo que abrimos: </body>. Doble tap.",
-      "¿Viste? Ya sabes jugar, y ya hiciste escaleras. Ahora la cerramos, tú eliges cómo, y al final te enseño tu página armada."
-    ]
-  },
-  1: { semana: "Semana 1 · El Puerto", nombre: "Nivel 1 · La primera carta",
-    frase: "Toda página empieza con la misma carta. Mira la estructura arriba de la mesa y piensa dónde estacionar cada paquete.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi página", "</title>", "</head>", "<body>", "<h1>", "Hola", "</h1>", "<p>", "Soy Leo,", "el camaleón", "</p>", "<p>", "De blanco", "</p>", "<h2>", "Mi puerto", "</h2>", "<p>", "Aquí empieza todo", "</p>", "</body>", "</html>"] },
-  2: { semana: "Semana 1 · El Puerto", nombre: "Nivel 2 · Abre y cierra",
-    frase: "Todo lo que abre, cierra. Como las puertas de una casa: primero entras, al final sales.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Abre y cierra", "</title>", "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Ya llegué", "al puerto", "</p>", "<p>", "Huele a mar", "</p>", "<h2>", "Abre y cierra", "</h2>", "<p>", "Como una puerta", "</p>", "</body>", "</html>"] },
-  3: { semana: "Semana 1 · El Puerto", nombre: "Nivel 3 · La cabeza",
-    frase: "La cabeza no se ve en la página, pero ahí vive el título, el que sale en la pestaña.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "LeoCell", "</title>", "</head>", "<body>", "<h1>", "La cabeza", "</h1>", "<p>", "El título vive", "en la pestaña", "</p>", "<p>", "Esto sí se ve", "</p>", "<h2>", "La pestaña", "</h2>", "<p>", "Y esto también", "</p>", "</body>", "</html>"] },
-  4: { semana: "Semana 1 · El Puerto", nombre: "Nivel 4 · El cuerpo",
-    frase: "El cuerpo es lo que la gente sí ve. Ahí va todo lo que quieres mostrar.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El cuerpo", "</title>", "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Huele a mar", "y a café", "</p>", "<p>", "Los barcos van y vienen", "</p>", "<h2>", "El cuerpo", "</h2>", "<p>", "Todo se ve aquí", "</p>", "</body>", "</html>"] },
-  5: { semana: "Semana 1 · El Puerto", nombre: "Nivel 5 · Tu primera página completa",
-    frase: "Ahora sí, la página entera. Cimientos, cabeza y cuerpo, en orden.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Mi puerto", "</title>", "</head>", "<body>", "<h1>", "El Puerto", "</h1>", "<p>", "Aquí empieza todo,", "con calma", "</p>", "<p>", "Huele a mar y a café", "</p>", "<h2>", "Mi puerto", "</h2>", "<p>", "Sigue la cafetería", "</p>", "</body>", "</html>"] },
-  6: { semana: "Semana 1 · El Puerto", nombre: "Nivel 6 · Partida de cierre",
-    frase: "Partida de cierre. Sin prisa, piensa dos jugadas adelante. Yo nomás miro.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa", "</title>", "</head>", "<body>", "<h1>", "Cimientos", "</h1>", "<p>", "Semana 1 completa,", "sin prisa", "</p>", "<p>", "Sigue la cafetería", "</p>", "<h2>", "La casa", "</h2>", "<p>", "Ya tiene cimientos", "</p>", "</body>", "</html>"] },
-  7: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 7 · Títulos grandes y chicos",
-    frase: "El h1 es el nombre del lugar. El h2, las secciones. El h3, lo que va adentro de cada sección.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La Cafetería", "</title>", "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<h2>", "Cafés", "</h2>", "<h3>", "De la casa", "</h3>", "<p>", "Recién hecho", "</p>", "<p>", "Huele", "a canela", "</p>", "</body>", "</html>"] },
-  8: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 8 · Párrafos",
-    frase: "Cada idea en su párrafo. Si todo va junto, nadie lo lee.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La Cafetería", "</title>", "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "Abre temprano", "con café", "</p>", "<p>", "Cierra tarde", "</p>", "<p>", "Hay café lechero", "</p>", "<p>", "Y pan de dulce", "</p>", "</body>", "</html>"] },
-  9: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 9 · Énfasis",
-    frase: "Strong es decirlo fuerte. Em es decirlo con intención. Los dos van adentro del párrafo.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Énfasis", "</title>", "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "El café", "<strong>", "lechero", "</strong>", "</p>", "<p>", "Sabe", "<em>", "a Veracruz", "</em>", "con calma", "</p>", "</body>", "</html>"] },
-  10: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 10 · Saltos y líneas",
-    frase: "Br salta de renglón y hr dibuja una línea. Esos dos no cierran, son de una sola pieza.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Saltos y líneas", "</title>", "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<p>", "Primera línea", "</p>", "<br>", "<p>", "Segunda línea", "</p>", "<hr>", "<p>", "Abajo de la línea", "café y pan", "</p>", "<br>", "</body>", "</html>"] },
-  11: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 11 · Citas y texto chico",
-    frase: "Blockquote es lo que dijo alguien más. Small es la letra chica, la que casi nadie lee.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Citas", "</title>", "</head>", "<body>", "<h1>", "La Cafetería", "</h1>", "<blockquote>", "<p>", "El café se toma", "con calma", "</p>", "</blockquote>", "<p>", "Precio", "<small>", "con propina", "</small>", "desde siempre", "</p>", "</body>", "</html>"] },
-  12: { semana: "Semana 2 · La Cafetería", nombre: "Nivel 12 · Partida de cierre",
-    frase: "El menú completo de la cafetería. Muros levantados si lo cierras.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Menú", "</title>", "</head>", "<body>", "<h1>", "Menú", "</h1>", "<p>", "Lechero", "<strong>", "de la casa", "</strong>", "</p>", "<p>", "Concha", "<em>", "recién hecha", "</em>", "</p>", "<hr>", "</body>", "</html>"] },
-  13: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 13 · Tu primer enlace",
-    frase: "La a es una puerta y href dice a dónde lleva. Sin href, la puerta no abre a ningún lado.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Carro Rojo", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Salimos del puerto", "</p>", "<p>", "Mira", "<a href=\"https://example.com\">", "esta página", "</a>", "</p>", "<p>", "Es la primera puerta", "</p>", "<h2>", "La ruta", "</h2>", "<p>", "Sigue", "<a href=\"https://example.org\">", "por aquí", "</a>", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "<p>", "Parada y café", "con calma", "</p>", "<hr>", "<br>", "</body>", "</html>"] },
-  14: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 14 · Enlace a otra página tuya",
-    frase: "Si la página es tuya, no necesitas la dirección completa, nomás su nombre de archivo.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Carro Rojo", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Ve a", "<a href=\"menu.html\">", "el menú", "</a>", "</p>", "<p>", "Vuelve a", "<a href=\"index.html\">", "la casa", "</a>", "</p>", "<p>", "Cada página", "es una parada", "</p>", "<p>", "Y esta es", "<a href=\"puerto.html\">", "el puerto", "</a>", "</p>", "<p>", "Sin salir", "del sitio", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  15: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 15 · Abrir en otra pestaña",
-    frase: "Target blank abre la puerta sin cerrar la tuya. Úsalo cuando mandas a la gente a otro sitio.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Otra pestaña", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Abre", "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña", "</a>", "</p>", "<p>", "Sin perder esta", "</p>", "<h2>", "Otra ventana", "</h2>", "<p>", "También", "<a href=\"https://example.org\">", "esta", "</a>", "</p>", "<p>", "Y regresas", "cuando quieras", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "<p>", "Parada y café", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  16: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 16 · Enlace a una parte de la misma página",
-    frase: "El id es el nombre de una parada y el # es decir: llévame ahí mismo, sin salir.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La misma página", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<h2 id=\"menu\">", "El menú", "</h2>", "<p>", "Aquí está", "el menú", "</p>", "<p>", "Salta a", "<a href=\"#menu\">", "el menú", "</a>", "</p>", "<h2>", "El viaje", "</h2>", "<p>", "Sin salir", "de la página", "</p>", "<p>", "Y regresa a", "<a href=\"#menu\">", "arriba", "</a>", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  17: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 17 · Enlaces de correo y teléfono",
-    frase: "Mailto abre el correo y tel marca el número. En el celular eso se siente como magia.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Contacto", "</title>", "</head>", "<body>", "<h1>", "El Carro Rojo", "</h1>", "<p>", "Escríbeme a", "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>", "O llámame al", "<a href=\"tel:+522281234567\">", "228 123 4567", "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Leo contesta con café", "</p>", "<p>", "También por", "<a href=\"mailto:hola@leocell.mx\">", "aquí", "</a>", "</p>", "<p>", "Con calma", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "<p>", "La ruta sigue", "con calma", "</p>", "</body>", "</html>"] },
-  18: { semana: "Semana 3 · El Carro Rojo", nombre: "Nivel 18 · Partida de cierre",
-    frase: "Un viaje con paradas enlazadas. Si lo cierras, la puerta de la casa queda puesta.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El viaje", "</title>", "</head>", "<body>", "<h1>", "El viaje", "</h1>", "<p>", "Salimos de", "<a href=\"puerto.html\">", "El Puerto", "</a>", "</p>", "<p>", "Paramos en", "<a href=\"menu.html\">", "La Cafetería", "</a>", "</p>", "<p>", "Y seguimos", "<a href=\"https://example.com\" target=\"_blank\">", "en otra pestaña", "</a>", "</p>", "<h2>", "Contacto", "</h2>", "<p>", "Escríbeme a", "<a href=\"mailto:leo@leocell.mx\">", "mi correo", "</a>", "</p>", "<p>", "Puerta", "armada", "</p>", "<p>", "El carro es rojo", "con azul", "</p>", "</body>", "</html>"] },
-  19: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 19 · Tu primera imagen",
-    frase: "Img es una ventana y src dice qué se ve por ella. Como br, no cierra: es de una sola pieza.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Taller", "</title>", "</head>", "<body>", "<h1>", "El Taller del Arquitecto", "</h1>", "<p>", "Mira el plano", "</p>", "<img src=\"img/casa-1-ancho.jpeg\">", "<p>", "Así va la casa", "</p>", "<h2>", "Los planos", "</h2>", "<p>", "Papel y lápiz", "</p>", "<p>", "Y mucha calma", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "</p>", "</body>", "</html>"] },
-  20: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 20 · El texto alternativo",
-    frase: "Alt es contar la foto en voz alta, para quien no la puede ver. Nunca lo dejes vacío por flojera.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Alt", "</title>", "</head>", "<body>", "<h1>", "El Taller", "</h1>", "<img src=\"img/leo-feliz.png\" alt=\"Leo sonriendo\">", "<p>", "Ese soy yo", "</p>", "<p>", "El alt lo cuenta", "sin ver la foto", "</p>", "<h2>", "La ventana", "</h2>", "<img src=\"img/casa-2-ancho.jpeg\" alt=\"Los muros de la casa\">", "<p>", "Muros levantados", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "con calma", "</p>", "</body>", "</html>"] },
-  21: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 21 · Ancho de la foto",
-    frase: "Width dice qué tan ancha va la foto. Sin medida, sale del tamaño que quiera.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Medidas", "</title>", "</head>", "<body>", "<h1>", "El Taller", "</h1>", "<p>", "Foto chica", "</p>", "<img src=\"img/leo-feliz.png\" alt=\"Leo\" width=\"120\">", "<p>", "Foto grande", "</p>", "<img src=\"img/casa-3-ancho.jpeg\" alt=\"La casa con puerta\" width=\"320\">", "<h2>", "Medir dos veces", "</h2>", "<p>", "Cortar una", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  22: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 22 · Foto con pie",
-    frase: "Figure es el marco y figcaption es el letrerito de abajo, como en los museos.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El marco", "</title>", "</head>", "<body>", "<h1>", "El Taller", "</h1>", "<figure>", "<img src=\"img/casa-4-ancho.jpeg\" alt=\"La casa con ventanas\">", "<figcaption>", "Ventanas puestas", "</figcaption>", "</figure>", "<p>", "Ya entra la luz", "</p>", "<h2>", "El plano", "</h2>", "<p>", "Firmado por Leo", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "con calma", "</p>", "</body>", "</html>"] },
-  23: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 23 · Foto que es puerta",
-    frase: "Si metes la foto adentro de una a, la foto se vuelve puerta. Pícale y te lleva.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Foto puerta", "</title>", "</head>", "<body>", "<h1>", "El Taller", "</h1>", "<p>", "Pica la foto", "</p>", "<a href=\"index.html\">", "<img src=\"img/icono-512.png\" alt=\"Volver a la casa\" width=\"96\">", "</a>", "<p>", "Y regresas", "a la casa", "</p>", "<h2>", "Otra ventana", "</h2>", "<img src=\"img/casa-5-ancho.jpeg\" alt=\"La casa con techo\">", "<p>", "Techo puesto", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<hr>", "<br>", "</body>", "</html>"] },
-  24: { semana: "Semana 4 · El Taller del Arquitecto", nombre: "Nivel 24 · Partida de cierre",
-    frase: "La galería del taller, con marcos y letreritos. Ventanas puestas si lo cierras.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La galería", "</title>", "</head>", "<body>", "<h1>", "La galería", "</h1>", "<figure>", "<img src=\"img/casa-1-ancho.jpeg\" alt=\"Los cimientos\">", "<figcaption>", "Cimientos", "</figcaption>", "</figure>", "<figure>", "<img src=\"img/casa-6-ancho.jpeg\" alt=\"La casa completa\">", "<figcaption>", "La casa completa", "</figcaption>", "</figure>", "<p>", "Ventanas", "puestas", "</p>", "<p>", "El plano está listo", "con calma", "</p>", "<p>", "La luz entra bien", "con calma", "</p>", "<p>", "Mide otra vez", "con calma", "</p>", "<p>", "La ventana mira al puerto", "con calma", "</p>", "<p>", "Papel, lápiz y calma", "</p>", "</body>", "</html>"] },
-  25: { semana: "Semana 5 · El Dominó", nombre: "Nivel 25 · Lista con puntos",
-    frase: "Ul es la lista y cada li es una ficha. Los puntos salen solos, tú nomás ordenas.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Dominó", "</title>", "</head>", "<body>", "<h1>", "El Dominó", "</h1>", "<p>", "Para jugar necesitas", "</p>", "<ul>", "<li>", "Fichas", "</li>", "<li>", "Mesa", "</li>", "<li>", "Café", "</li>", "<li>", "Calma", "</li>", "</ul>", "<p>", "Y buena mano", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "con calma", "</p>", "<p>", "El café no falta", "con calma", "</p>", "<p>", "Sin hacer trampa", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  26: { semana: "Semana 5 · El Dominó", nombre: "Nivel 26 · Lista con números",
-    frase: "Ol es cuando el orden importa: primero esto, luego esto. Los números también salen solos.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El orden", "</title>", "</head>", "<body>", "<h1>", "El Dominó", "</h1>", "<h2>", "Cómo se juega", "</h2>", "<ol>", "<li>", "Revuelve las fichas", "</li>", "<li>", "Reparte siete", "</li>", "<li>", "Sale la mula", "</li>", "<li>", "A poner fichas", "</li>", "</ol>", "<p>", "Sin hacer trampa", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "con calma", "</p>", "<p>", "El café no falta", "con calma", "</p>", "<p>", "Sin hacer trampa", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  27: { semana: "Semana 5 · El Dominó", nombre: "Nivel 27 · Lista adentro de lista",
-    frase: "Una lista puede vivir adentro de un li, como una caja adentro de otra caja.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Cajas", "</title>", "</head>", "<body>", "<h1>", "El Dominó", "</h1>", "<ul>", "<li>", "Bebidas", "<ul>", "<li>", "Café", "</li>", "<li>", "Agua", "</li>", "</ul>", "</li>", "<li>", "Botana", "<ul>", "<li>", "Cacahuates", "</li>", "</ul>", "</li>", "</ul>", "<p>", "Todo en su caja", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "con calma", "</p>", "<p>", "El café no falta", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  28: { semana: "Semana 5 · El Dominó", nombre: "Nivel 28 · Tu primera tabla",
-    frase: "Table es el marcador: tr es cada renglón y td es cada casilla. Como la libreta del dominó.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El marcador", "</title>", "</head>", "<body>", "<h1>", "El marcador", "</h1>", "<table>", "<tr>", "<td>", "Leo", "</td>", "<td>", "120", "</td>", "</tr>", "<tr>", "<td>", "Tú", "</td>", "<td>", "95", "</td>", "</tr>", "</table>", "<p>", "Voy ganando, eh", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "con calma", "</p>", "<p>", "El café no falta", "con calma", "</p>", "<p>", "Sin hacer trampa", "con calma", "</p>", "</body>", "</html>"] },
-  29: { semana: "Semana 5 · El Dominó", nombre: "Nivel 29 · Encabezados de tabla",
-    frase: "Th es el título de cada columna, sale en negrita solito. Así se sabe qué es cada número.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El marcador", "</title>", "</head>", "<body>", "<h1>", "El marcador", "</h1>", "<table>", "<tr>", "<th>", "Jugador", "</th>", "<th>", "Puntos", "</th>", "</tr>", "<tr>", "<td>", "Leo", "</td>", "<td>", "120", "</td>", "</tr>", "<tr>", "<td>", "Tú", "</td>", "<td>", "130", "</td>", "</tr>", "</table>", "<p>", "Ya me alcanzaste", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "con calma", "</p>", "</body>", "</html>"] },
-  30: { semana: "Semana 5 · El Dominó", nombre: "Nivel 30 · Partida de cierre",
-    frase: "Lista y marcador juntos, la noche de dominó completa. Techo puesto si lo cierras.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La noche", "</title>", "</head>", "<body>", "<h1>", "Noche de dominó", "</h1>", "<ul>", "<li>", "Fichas listas", "</li>", "<li>", "Café servido", "</li>", "</ul>", "<table>", "<tr>", "<th>", "Jugador", "</th>", "<th>", "Puntos", "</th>", "</tr>", "<tr>", "<td>", "Leo", "</td>", "<td>", "200", "</td>", "</tr>", "</table>", "<p>", "Techo", "puesto", "</p>", "<p>", "La mesa está lista", "con calma", "</p>", "<p>", "Ficha puesta, ficha contada", "</p>", "</body>", "</html>"] },
-  31: { semana: "Semana 6 · El Estadio", nombre: "Nivel 31 · Los cables de la cabeza",
-    frase: "La casa ya está construida, ahora se conecta. Meta charset cuida los acentos y meta viewport hace que se vea bien en el celular. Los dos van en la cabeza y no cierran.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "El Estadio", "</title>", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<p>", "Casa de", "Los Trazadores", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio vacío, con el logo en el centro\">", "<h2>", "Los cables", "</h2>", "<p>", "Primero la cabeza", "bien conectada", "</p>", "<p>", "Acentos cuidados", "con calma", "</p>", "<p>", "En el celular", "se ve bien", "</p>", "<p>", "La tribuna espera", "con calma", "</p>", "<hr>", "</body>", "</html>"] },
-  32: { semana: "Semana 6 · El Estadio", nombre: "Nivel 32 · Conectar la hoja de estilos",
-    frase: "Link conecta la hoja de estilos, la que yo ya hice. Tú no escribes CSS, nomás enchufas el cable en la cabeza y mira cómo se pinta la página.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "Los Trazadores", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "Los Trazadores", "</h1>", "<p>", "Marino y rojo", "como el logo", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio de Los Trazadores\">", "<h2>", "La hoja", "</h2>", "<p>", "La hoja ya existía", "tú la conectaste", "</p>", "<p>", "El cable va", "en la cabeza", "</p>", "<p>", "Y la página", "se pinta sola", "</p>", "<hr>", "</body>", "</html>"] },
-  33: { semana: "Semana 6 · El Estadio", nombre: "Nivel 33 · Un pedazo de texto con clase",
-    frase: "Span marca un pedacito de texto sin partir el renglón, y class le pone nombre para que la hoja lo pinte. La clase rojo ya está en mi hoja, mira.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "La tribuna", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "La tribuna", "</h1>", "<p>", "La llama", "<span class=\"rojo\">", "roja", "</span>", "de un lado", "</p>", "<p>", "Y la otra", "<span class=\"azul\">", "azul", "</span>", "del otro", "</p>", "<h2>", "El lápiz", "</h2>", "<p>", "Mitad", "<span class=\"rojo\">", "rojo", "</span>", "mitad marino", "</p>", "<p>", "Sin partir", "el renglón", "</p>", "<hr>", "</body>", "</html>"] },
-  34: { semana: "Semana 6 · El Estadio", nombre: "Nivel 34 · Una caja con clase",
-    frase: "Div es el span pero de caja completa: envuelve un bloque entero. Con class tarjeta, la hoja lo enmarca como credencial del equipo.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "La tarjeta", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<div class=\"tarjeta\">", "<h2>", "Los Trazadores", "</h2>", "<p>", "Equipo de la casa", "desde siempre", "</p>", "</div>", "<div class=\"tarjeta\">", "<h2>", "La tribuna", "</h2>", "<p>", "Marino y rojo", "con calma", "</p>", "</div>", "<p>", "Cada caja", "en su marco", "</p>", "<hr>", "</body>", "</html>"] },
-  35: { semana: "Semana 6 · El Estadio", nombre: "Nivel 35 · Conectar el script",
-    frase: "El botón ya lo conoces de lejos: id le pone nombre y script conecta el archivo que lo escucha, al final del cuerpo. Yo ya hice el script, tú enchufa el cable y pícale en la vista.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "El saludo", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "El Estadio", "</h1>", "<p>", "Pica el botón", "y escucha", "</p>", "<button id=\"saludo\">", "Saludar", "</button>", "<p>", "El script ya existía", "tú lo conectaste", "</p>", "<h2>", "El cable", "</h2>", "<p>", "Al final", "del cuerpo", "</p>", "<script src=\"script.js\">", "</script>", "</body>", "</html>"] },
-  36: { semana: "Semana 6 · El Estadio", nombre: "Nivel 36 · Partida de cierre",
-    frase: "La página completa de verdad: meta, link, span, div y script, todo conectado. Si lo cierras, la casa queda con luz. Nomás falta el sello.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<meta charset=\"UTF-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>", "Los Trazadores", "</title>", "<link rel=\"stylesheet\" href=\"estilos.css\">", "</head>", "<body>", "<h1>", "Los Trazadores", "</h1>", "<div class=\"tarjeta\">", "<h2>", "Casa de Los Trazadores", "</h2>", "<p>", "Llama", "<span class=\"rojo\">", "roja", "</span>", "y llama azul", "</p>", "<img src=\"img/fondo-estadio-ancho.jpeg\" alt=\"El estadio con el logo en la yarda 50\">", "</div>", "<p>", "Pica y saluda", "</p>", "<button id=\"saludo\">", "Saludar", "</button>", "<p>", "Luz", "conectada", "</p>", "<script src=\"script.js\">", "</script>", "</body>", "</html>"] },
-  37: { semana: "Semana 7 · El Consulado", nombre: "Nivel 37 · Tu primer formulario",
-    frase: "Form es la solicitud completa. Adentro van las preguntas, una por una.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El Consulado", "</title>", "</head>", "<body>", "<h1>", "El Consulado", "</h1>", "<p>", "Llena tu solicitud", "con calma", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu solicitud", "</h2>", "<p>", "Una pregunta por renglón", "</p>", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu apellido", "</label>", "<input type=\"text\">", "<label>", "Tu ciudad", "</label>", "<input type=\"text\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Sin prisa", "</p>", "<hr>", "<p>", "Revisa", "antes de enviar", "</p>", "<p>", "Toma tu turno", "</p>", "</body>", "</html>"] },
-  38: { semana: "Semana 7 · El Consulado", nombre: "Nivel 38 · Nombre y correo",
-    frase: "Cada input tiene su type: text para escribir, email para el correo. El celular hasta cambia el teclado.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La solicitud", "</title>", "</head>", "<body>", "<h1>", "La solicitud", "</h1>", "<p>", "Nombre y correo", "para avisarte", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tus datos", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Apellido", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Correo de Leo", "</label>", "<input type=\"email\">", "<button>", "Enviar", "</button>", "</form>", "<p>", "Revisa antes", "de enviar", "</p>", "<hr>", "<p>", "Te avisamos", "por correo", "sin prisa", "</p>", "</body>", "</html>"] },
-  39: { semana: "Semana 7 · El Consulado", nombre: "Nivel 39 · Contraseña y número",
-    frase: "Password esconde lo que escribes con puntitos. Number nomás deja números, como debe ser.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Datos", "</title>", "</head>", "<body>", "<h1>", "Tus datos", "</h1>", "<p>", "Contraseña y número", "cada uno en su caja", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu cuenta", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Contraseña", "</label>", "<input type=\"password\">", "<label>", "Edad", "</label>", "<input type=\"number\">", "<button>", "Guardar", "</button>", "</form>", "<p>", "Tu contraseña", "es tuya", "</p>", "<hr>", "<p>", "No la compartas", "con nadie", "nunca", "</p>", "</body>", "</html>"] },
-  40: { semana: "Semana 7 · El Consulado", nombre: "Nivel 40 · Escoger de una lista",
-    frase: "Select es la ventanilla de opciones y cada option es una. Escoges una, como en el consulado.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "El trámite", "</title>", "</head>", "<body>", "<h1>", "El trámite", "</h1>", "<p>", "Escoge de la lista", "una sola opción", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<h2>", "Tu turno", "</h2>", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "¿Qué trámite?", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<button>", "Seguir", "</button>", "</form>", "<p>", "Toma tu turno", "</p>", "<hr>", "</body>", "</html>"] },
-  41: { semana: "Semana 7 · El Consulado", nombre: "Nivel 41 · Escribir largo",
-    frase: "Textarea es para escribir largo, con renglones. El input es de un renglón nomás.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "Tu mensaje", "</title>", "</head>", "<body>", "<h1>", "Escríbele a Leo", "</h1>", "<p>", "Escribir largo", "con renglones", "</p>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Tu nombre", "</label>", "<input type=\"text\">", "<label>", "Tu correo", "</label>", "<input type=\"email\">", "<label>", "Tu mensaje", "</label>", "<textarea>", "Hola Leo", "</textarea>", "<label>", "Tu recado", "</label>", "<textarea>", "Nos vemos en la casa", "</textarea>", "<button>", "Enviar", "</button>", "</form>", "<p>", "Leo contesta", "con café", "</p>", "<hr>", "<br>", "<p>", "Gracias por escribir", "</p>", "</body>", "</html>"] },
-  42: { semana: "Semana 7 · El Consulado", nombre: "Nivel 42 · Partida de cierre",
-    frase: "La solicitud completa, con el sello del quetzal. Si lo cierras, la casa queda completa.",
-    orden: ["<!DOCTYPE html>", "<html>", "<head>", "<title>", "La casa completa", "</title>", "</head>", "<body>", "<h1>", "La casa completa", "</h1>", "<img src=\"img/casa-7-ancho.jpeg\" alt=\"La casa con luz en la ventana\">", "<form>", "<label>", "Nombre", "</label>", "<input type=\"text\">", "<label>", "Correo", "</label>", "<input type=\"email\">", "<label>", "Trámite", "</label>", "<select>", "<option>", "Pasaporte", "</option>", "<option>", "Visa", "</option>", "<option>", "Acta", "</option>", "</select>", "<label>", "Mensaje", "</label>", "<textarea>", "La casa queda completa", "</textarea>", "<button>", "Poner el sello", "</button>", "</form>", "<p>", "Sello del quetzal", "puesto", "</p>", "<hr>", "</body>", "</html>"] }
-};
+
 const MISIONES = {
   0: "Arma tu primera página: un título que diga Hola y un párrafo que diga Soy Leo",
   1: "Arma tu primera página completa, con título en la pestaña",
@@ -442,7 +286,7 @@ function recordar() {
 function cargarNivel(n, semilla) {
   const datos = NIVELES[n];
   if (!datos) {
-    leo("pensando", "Esa semana todavía está en construcción. Vamos por partes, con calma.");
+    leo("pensando", "Esa semana todavía está en construcción. Vamos por partes,sin prisa.");
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
@@ -1065,7 +909,7 @@ $("btn-deshacer").onclick = () => {
   pista = null;
   cerrarPopup($("popup-tipeo"));
   $("btn-siguiente").hidden = true;
-  leo("pensando", "Listo, como si no hubiera pasado. Piénsala con calma.");
+  leo("pensando", "Listo, como si no hubiera pasado. Piénsala tantito.");
   dibujar();
 };
 
@@ -1469,22 +1313,109 @@ $("btn-revisar").onclick = () => {
   });
 };
 // ---------- Modo Clásica: bloques ----------
+// Como IA: la página viene armada en parte y se cierra por rondas.
+// Cuánto pone el jugador depende del mundo: al principio casi todo,
+// después la mitad, y en los mundos grandes como un tercio.
 let bloquesPuestos = [], bloquesCharola = [], bloqueError = -1;
+let bloquesJuego = null;
+
+function armarBloques() {
+  const mundo = nivelActual === 0 ? 1
+    : Math.min(7, Math.ceil(nivelActual / 6));
+  const posicion = nivelActual === 0 ? 1 : ((nivelActual - 1) % 6) + 1;
+  const base = [0, .75, .62, .5, .42, .36, .32, .3][mundo];
+  const fraccion = Math.max(.25, Math.min(.85, base + (posicion - 3) * .03));
+
+  let fin = orden.length;
+  while (fin > 0 && ["</body>", "</html>"].includes(orden[fin - 1])) fin--;
+  const meta = Math.max(5, Math.min(fin, Math.round(fin * fraccion)));
+
+  // El pedazo se centra en lo nuevo del nivel: en el 19, el <img>.
+  const previas = new Set((NIVELES[nivelActual - 1] || {}).orden || []);
+  let foco = orden.findIndex((carta, i) =>
+    i < fin && carta.startsWith("<") && !previas.has(carta));
+  if (foco < 0) foco = Math.max(0, fin - meta);
+
+  let desde = Math.max(0, Math.min(foco - 3, fin - meta));
+  while (desde > 0 && !ABRE_PAQUETE.test(orden[desde]) &&
+         orden[desde] !== "<title>") desde--;
+  const hasta = Math.min(fin, desde + meta);
+
+  // Rondas de 5 a 8 en charola. Si una carta se repite en la ronda,
+  // la repetida viene ya puesta: nada de bloques idénticos en charola.
+  const indices = [];
+  for (let i = desde; i < hasta; i++) indices.push(i);
+  const rondas = [];
+  let i = 0;
+  while (i < indices.length) {
+    let tam = 0;
+    const unicos = new Set();
+    while (i + tam < indices.length && tam < 12 && unicos.size < 8 &&
+           (tam < 5 || unicos.size < 5)) {
+      unicos.add(orden[indices[i + tam]]);
+      tam++;
+    }
+    if (indices.length - (i + tam) > 0 &&
+        indices.length - (i + tam) < 5) tam = indices.length - i;
+    const vistos = new Set();
+    rondas.push(indices.slice(i, i + tam).map(indice => {
+      const fija = vistos.has(orden[indice]);
+      vistos.add(orden[indice]);
+      return { indice, fija };
+    }));
+    i += tam;
+  }
+  return { desde, hasta, rondas, ronda: 0 };
+}
+
+function iniciarRondaBloques() {
+  bloquesPuestos = [];
+  bloqueError = -1;
+  bloquesCharola = barajar(
+    bloquesJuego.rondas[bloquesJuego.ronda]
+      .filter(item => !item.fija)
+      .map(item => item.indice));
+}
 
 $("btn-modo-bloques").onclick = () => {
   $("tipeo-titulo").textContent = "🧱 Ármalo con bloques";
   $("cierre-eleccion").hidden = true;
   $("bloques").hidden = false;
-  bloquesPuestos = [];
-  bloqueError = -1;
-  bloquesCharola = barajar(orden.map((carta, i) => i));
+  bloquesJuego = armarBloques();
+  iniciarRondaBloques();
   $("bloques-resultado").textContent = "";
   pintarBloques();
 };
+
 function pintarBloques() {
+  const { desde, rondas, ronda } = bloquesJuego;
+  const items = rondas[ronda];
+  const inicioRonda = desde +
+    rondas.slice(0, ronda).reduce((suma, r) => suma + r.length, 0);
+  const finRonda = inicioRonda + items.length;
+
+  $("bloques-aviso").textContent =
+    "La página ya viene armada en parte. Tú pones el pedazo que falta. " +
+    "Ronda " + (ronda + 1) + " de " + rondas.length + ".";
+
   const puestos = $("bloques-puestos");
   puestos.innerHTML = "";
-  bloquesPuestos.forEach((indice, pos) => {
+  const fijo = indice => {
+    const btn = document.createElement("button");
+    btn.className = "bloque palo-" + paloDe(orden[indice]);
+    btn.textContent = orden[indice];
+    btn.disabled = true;
+    btn.style.opacity = ".45";
+    puestos.append(btn);
+  };
+  for (let i = 0; i < inicioRonda; i++) fijo(i);
+
+  let slot = 0;
+  items.forEach(item => {
+    if (item.fija) { fijo(item.indice); return; }
+    const pos = slot++;
+    if (bloquesPuestos[pos] === undefined) return;
+    const indice = bloquesPuestos[pos];
     const btn = document.createElement("button");
     btn.className = "bloque palo-" + paloDe(orden[indice]) +
       (pos === bloqueError ? " error" : "");
@@ -1497,6 +1428,7 @@ function pintarBloques() {
     };
     puestos.append(btn);
   });
+  for (let i = finRonda; i < orden.length; i++) fijo(i);
 
   const charola = $("bloques-charola");
   charola.innerHTML = "";
@@ -1513,30 +1445,48 @@ function pintarBloques() {
     charola.append(btn);
   });
 
-  pintarVista(bloquesPuestos.map(i => orden[i]).join("\n"),
+  slot = 0;
+  const armado = orden.slice(0, inicioRonda).concat(
+    items.map(item => item.fija
+      ? orden[item.indice]
+      : (bloquesPuestos[slot] === undefined
+          ? "" : orden[bloquesPuestos[slot++]])),
+    orden.slice(finRonda));
+  pintarVista(armado.filter(carta => carta).join("\n"),
     $("bloques-vista"));
 }
 
 $("btn-bloques-revisar").onclick = () => {
-  if (bloquesPuestos.length < orden.length) {
+  const meta = bloquesJuego.rondas[bloquesJuego.ronda]
+    .filter(item => !item.fija)
+    .map(item => item.indice);
+  if (bloquesPuestos.length < meta.length) {
     $("bloques-resultado").textContent =
-      "Todavía te faltan " + (orden.length - bloquesPuestos.length) +
+      "Todavía te faltan " + (meta.length - bloquesPuestos.length) +
       " bloques en la charola.";
     return;
   }
   const cual = bloquesPuestos.findIndex((indice, pos) =>
-    orden[indice] !== orden[pos]);
-  if (cual === -1) {
-    completarNivel("bloques", erroresTipeo);
+    orden[indice] !== orden[meta[pos]]);
+  if (cual !== -1) {
+    erroresTipeo++;
+    bloqueError = cual;
+    leo("pensando", "Casi. El bloque " + (cual + 1) +
+      " no va ahí. Pícalo y se regresa a la charola.");
+    $("bloques-resultado").textContent =
+      "Todavía no. Fíjate en el bloque marcado en amarillo.";
+    pintarBloques();
     return;
   }
-  erroresTipeo++;
-  bloqueError = cual;
-  leo("pensando", "Casi. El bloque " + (cual + 1) +
-    " no va ahí. Pícalo y se regresa a la charola.");
-  $("bloques-resultado").textContent =
-    "Todavía no. Fíjate en el bloque marcado en amarillo.";
-  pintarBloques();
+  if (bloquesJuego.ronda + 1 < bloquesJuego.rondas.length) {
+    bloquesJuego.ronda++;
+    iniciarRondaBloques();
+    $("bloques-resultado").textContent =
+      "✅ Ese pedazo quedó. Sigue el otro.";
+    pintarBloques();
+    return;
+  }
+  completarNivel("bloques", erroresTipeo);
 };
 
 // ---------- Modo IA ----------
@@ -2087,7 +2037,7 @@ function pintarBloqueIA() {
     } else {
       iaEntrevista.errores++;
       $("entrevista-ia-resultado").textContent =
-        "Todavía no. Revísalo con calma.";
+        "Todavía no. Revísalo otra vez.";
     }
   };
 }
