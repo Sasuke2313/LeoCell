@@ -1520,25 +1520,7 @@ function tocarCartaIA(i) {
   $("ia-correcciones").hidden = false;
 }
 
-// ---------- Centro Electrónico ----------
-const CATALOGO = {
-  palos: [
-    { id: "clasicos",  nombre: "⛵🦈🦎☕ Palos de Leo",     precio: 0 },
-    { id: "casa",      nombre: "🏠🚪🪟💡 Señal de la casa", precio: 25 },
-    { id: "puerto",    nombre: "⚓🐚🌊⛵ Señal del puerto",  precio: 25 },
-    { id: "cafeteria", nombre: "🫖🥐🍰🥛 Señal cafetería",  precio: 25 },
-    { id: "carro",     nombre: "🚗🛞🔑⛽ Señal carro rojo", precio: 25 },
-    { id: "taller",    nombre: "🧰🔨📐🪚 Señal del taller", precio: 25 },
-    { id: "domino",    nombre: "🁢🎲🁣🃏 Señal del dominó",  precio: 25 },
-    { id: "estadio",   nombre: "🏟️⚽🥅🧢 Señal del estadio", precio: 35 },
-    { id: "consulado", nombre: "🛂📋🪪🖊️ Señal consulado",  precio: 35 },
-    { id: "baraja",    nombre: "♠️♥️♣️♦️ Baraja común",     precio: 40 }
-  ],
-  reintentos: [
-    { id: "reintento", nombre: "🛡️ Garantía extendida del objetivo", precio: 15 },
-    { id: "cafe-entrevista", nombre: "🔋 Pila extra para la entrevista", precio: 20 }
-  ]
-};
+
 
 // Pinta catálogo y botones
 function pintarTienda() {
