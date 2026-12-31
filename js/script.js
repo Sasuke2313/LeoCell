@@ -1155,48 +1155,67 @@ $("btn-revisar").onclick = () => {
 };
 // ---------- Modo Clásica: bloques ----------
 // Como IA: la página viene armada en parte y se cierra por rondas.
-// Cuánto pone el jugador depende del mundo: al principio casi todo,
-// después la mitad, y en los mundos grandes como un tercio.
+// La charola sale de UNA sola sección completa: nada de agarrar
+// el cierre de un <p> y luego un <h2> de otra parte.
 let bloquesPuestos = [], bloquesCharola = [], bloqueError = -1;
 let bloquesJuego = null;
 
 function armarBloques() {
-  const mundo = nivelActual === 0 ? 1
-    : Math.min(7, Math.ceil(nivelActual / 6));
-  const posicion = nivelActual === 0 ? 1 : ((nivelActual - 1) % 6) + 1;
-
-  // Una sola charola de 5 a 8. Como la página crece con los mundos,
-  // entre más avanzas, más viene ya armado aunque la charola sea igual.
-  const base = [0, 8, 8, 7, 6, 6, 6, 6][mundo];
-  const metaCharola = Math.min(8, base + (posicion >= 5 ? 1 : 0));
-
   let fin = orden.length;
   while (fin > 0 && ["</body>", "</html>"].includes(orden[fin - 1])) fin--;
 
-  // El pedazo se centra en lo nuevo del nivel: en el 19, el <img>.
+  // El foco se centra en lo nuevo del nivel: en el 19, el <img>.
   const previas = new Set((NIVELES[nivelActual - 1] || {}).orden || []);
   let foco = orden.findIndex((carta, i) =>
     i < fin && carta.startsWith("<") && !previas.has(carta));
-  if (foco < 0) foco = Math.max(0, fin - metaCharola);
+  if (foco < 0) foco = Math.max(0, fin - 1);
 
-  let desde = Math.max(0, foco - 3);
-  while (desde > 0 && !ABRE_PAQUETE.test(orden[desde]) &&
-         orden[desde] !== "<title>") desde--;
-
-  // Se estira el pedazo hasta juntar la charola pedida, sin repetidos:
-  // las cartas repetidas vienen ya puestas, no van a la charola.
-  let hasta = desde;
-  const unicos = new Set();
-  while (hasta < fin && hasta - desde < 14 &&
-         (unicos.size < metaCharola || hasta <= foco)) {
-    unicos.add(orden[hasta]);
-    hasta++;
+  // Todas las secciones completas de la página, con su inicio y su fin.
+  const VACIAS = new Set(["img", "br", "hr", "input", "meta", "link",
+    "source", "area", "base", "col", "embed", "track", "wbr"]);
+  const secciones = [];
+  const pila = [];
+  for (let i = 0; i < fin; i++) {
+    const m = orden[i].match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)([^>]*)>$/);
+    if (!m) continue;
+    const tag = m[2].toLowerCase();
+    if (m[1] === "/") {
+      for (let j = pila.length - 1; j >= 0; j--) {
+        if (pila[j].tag !== tag) continue;
+        secciones.push({ tag, desde: pila[j].desde, hasta: i + 1 });
+        pila.length = j;
+        break;
+      }
+    } else if (VACIAS.has(tag) || /\/\s*$/.test(m[3])) {
+      secciones.push({ tag, desde: i, hasta: i + 1 });
+    } else {
+      pila.push({ tag, desde: i });
+    }
   }
-  while (unicos.size < metaCharola && desde > 0) {
-    desde--;
-    unicos.add(orden[desde]);
+
+  // La sección más chica que contiene el foco y alcanza para
+  // una charola de 8 a 10. Si una es muy chica, se sube a la
+  // sección que la contiene, pero nunca se salta a otra parte.
+  const candidatas = secciones
+    .filter(s => s.desde <= foco && foco < s.hasta &&
+      !["html", "body"].includes(s.tag))
+    .sort((a, b) => (a.hasta - a.desde) - (b.hasta - b.desde));
+
+  let elegida = null;
+  for (const s of candidatas) {
+    const unicos = new Set(orden.slice(s.desde, s.hasta));
+    if (unicos.size >= 8) { elegida = s; break; }
+  }
+  if (!elegida) {
+    elegida = candidatas[candidatas.length - 1] ||
+      { desde: Math.max(0, fin - 9), hasta: fin };
   }
 
+  const { desde, hasta } = elegida;
+
+  // De esa sección salen los bloques: los repetidos vienen ya
+  // puestos y, si sobran, se fijan primero la apertura y el
+  // cierre de la sección, para que la charola quede de 8 a 10.
   const vistos = new Set();
   const items = [];
   for (let i = desde; i < hasta; i++) {
@@ -1204,6 +1223,22 @@ function armarBloques() {
     vistos.add(orden[i]);
     items.push({ indice: i, fija });
   }
+
+  let movibles = items.filter(item => !item.fija);
+  if (movibles.length > 10) {
+    const prioridad = item => {
+      if (item.indice === desde || item.indice === hasta - 1) return 0;
+      if (orden[item.indice].startsWith("</")) return 1;
+      if (orden[item.indice].startsWith("<")) return 2;
+      return 3;
+    };
+    [...movibles]
+      .sort((a, b) => prioridad(a) - prioridad(b))
+      .slice(0, movibles.length - 10)
+      .forEach(item => { item.fija = true; });
+    movibles = items.filter(item => !item.fija);
+  }
+
   return { desde, hasta, rondas: [items], ronda: 0 };
 }
 
@@ -1327,6 +1362,7 @@ $("btn-bloques-revisar").onclick = () => {
   }
   completarNivel("bloques", erroresTipeo);
 };
+// fin modo bloques
 
 // ---------- Modo IA ----------
 let ia = null;
