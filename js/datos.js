@@ -1,4 +1,5 @@
-
+"use strict";
+const ESTRUCTURA = "<!DOCTYPE html> → <html> → <head> → <title> → </head> → <body> → contenido → </body> → </html>";
 // ---------- Los 4 palos, 2 colores ----------
 const TEMAS_PALOS = {
   clasicos: [
