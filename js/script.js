@@ -27,7 +27,8 @@ localStorage.setItem(CLAVE, JSON.stringify(progreso));
 let esperaNube = null;
 function guardar() {
   localStorage.setItem(CLAVE, JSON.stringify(progreso));
-  if (window.nube && window.nube.usuario()) {
+  if (window.nube && typeof window.nube.usuario === "function" &&
+      window.nube.usuario()) {
     clearTimeout(esperaNube);
     esperaNube = setTimeout(() => {
       window.nube.guardar(progreso).catch(() => {});
