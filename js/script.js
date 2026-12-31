@@ -18,6 +18,7 @@ progreso.tienda = progreso.tienda ||
 progreso.objetivo = progreso.objetivo || null;
 progreso.racha = progreso.racha || 0;
 progreso.ultimoDia = progreso.ultimoDia || "";
+progreso.ultimoNivel = progreso.ultimoNivel || 0;
 progreso.version = 2;
 // Se guarda de una vez, para que la migración no se repita
 // ni se pierda si se cierra antes de jugar.
@@ -46,6 +47,8 @@ window.addEventListener("nube-usuario", async e => {
       ...(enNube.completados || []), ...progreso.completados])];
     progreso.fichas = Math.max(enNube.fichas || 0, progreso.fichas);
     progreso.racha = Math.max(enNube.racha || 0, progreso.racha);
+    progreso.ultimoNivel = Math.max(
+      enNube.ultimoNivel || 0, progreso.ultimoNivel || 0);
     if ((enNube.tienda?.comprados?.length || 0) >=
         progreso.tienda.comprados.length) {
       progreso.tienda = enNube.tienda;
@@ -196,11 +199,15 @@ function recordar() {
 function cargarNivel(n, semilla) {
   const datos = NIVELES[n];
   if (!datos) {
-    leo("pensando", "Esa semana todavía está en construcción. Vamos por partes,sin prisa.");
+    leo("pensando", "Esa semana todavía está en construcción. Vamos por partes, sin prisa.");
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
   nivelActual = n;
+  if (n >= 0 && n <= 42) {
+    progreso.ultimoNivel = n;
+    guardar();
+  }
   orden = datos.orden;
   guia = datos.guia || null;
   intro = datos.intro || null;
@@ -1856,7 +1863,9 @@ $("btn-partida-dia").onclick = () => {
 };
 // ---------- Arranque ----------
 pintarCasa();
-cargarNivel(progreso.completados.length ? 1 : 0);
+cargarNivel(NIVELES[progreso.ultimoNivel]
+  ? progreso.ultimoNivel
+  : progreso.completados.length ? 1 : 0);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
