@@ -845,19 +845,7 @@ document.querySelectorAll("dialog").forEach(dialogo => {
   });
 });
 
-// ---------- Mesa Libre ----------
-const PLANTILLA =
-`<!DOCTYPE html>
-<html>
-<head>
-<title>Mi página</title>
-</head>
-<body>
-<h1>Hola</h1>
-<p>Escribe aquí lo que quieras.
-Rompe lo que quieras, no pasa nada.</p>
-</body>
-</html>`;
+
 
 function consolaMostrar(cual) {
   const esCodigo = cual === "codigo";
