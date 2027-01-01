@@ -313,13 +313,14 @@ function resultadoEsperado() {
     if (dentro === "h2") partes.push('sección "' + limpio + '"');
     if (dentro === "p") partes.push('párrafo "' + limpio + '"');
     if (dentro === "figcaption") partes.push('pie de foto "' + limpio + '"');
+    if (dentro === "li") partes.push('punto "' + limpio + '"');
     dentro = null; texto = "";
   };
   orden.forEach(carta => {
-    if (["<title>", "<h1>", "<p>", "<figcaption>"].includes(carta) ||
+    if (["<title>", "<h1>", "<p>", "<figcaption>", "<li>"].includes(carta) ||
         /^<h2[\s>]/.test(carta)) {
       dentro = etiquetaDe(carta);
-    } else if (["</title>", "</h1>", "</h2>", "</p>", "</figcaption>"].includes(carta)) cerrar();
+    } else if (["</title>", "</h1>", "</h2>", "</p>", "</figcaption>", "</li>"].includes(carta)) cerrar();
     else if (carta === "<strong>") texto += "<strong>";
     else if (carta === "</strong>") texto += "</strong> ";
     else if (carta === "<em>") texto += "<em>";
@@ -340,7 +341,6 @@ function resultadoEsperado() {
     else if (carta === "<hr>") { cerrar(); partes.push("línea separadora ―――"); }
     else if (dentro && !carta.startsWith("<")) texto += escaparHTML(carta) + " ";
   });
-  if (orden.some(c => c === "<ul>" || c === "<ol>")) partes.push("una lista");
   if (orden.some(c => c === "<table>")) partes.push("una tabla");
   if (orden.some(c => /^<div class="tarjeta">/.test(c))) partes.push("una tarjeta enmarcada");
   if (orden.some(c => /^<button id="saludo">/.test(c))) partes.push("un botón que saluda");
@@ -354,8 +354,6 @@ function pintarMision() {
   $("mision").textContent = "🎯 Misión: " + (MISIONES[nivelActual] || "");
   $("ahora").innerHTML = resultadoEsperado();
 }
-
-
 
 function pintarVista(armado, destino) {
   const titulo = armado.match(/<title>\s*([^<]*)/);
