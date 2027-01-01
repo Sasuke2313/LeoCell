@@ -312,13 +312,14 @@ function resultadoEsperado() {
     if (dentro === "h1") partes.push('título "' + limpio + '"');
     if (dentro === "h2") partes.push('sección "' + limpio + '"');
     if (dentro === "p") partes.push('párrafo "' + limpio + '"');
+    if (dentro === "figcaption") partes.push('pie de foto "' + limpio + '"');
     dentro = null; texto = "";
   };
   orden.forEach(carta => {
-    if (["<title>", "<h1>", "<p>"].includes(carta) ||
+    if (["<title>", "<h1>", "<p>", "<figcaption>"].includes(carta) ||
         /^<h2[\s>]/.test(carta)) {
       dentro = etiquetaDe(carta);
-    } else if (["</title>", "</h1>", "</h2>", "</p>"].includes(carta)) cerrar();
+    } else if (["</title>", "</h1>", "</h2>", "</p>", "</figcaption>"].includes(carta)) cerrar();
     else if (carta === "<strong>") texto += "<strong>";
     else if (carta === "</strong>") texto += "</strong> ";
     else if (carta === "<em>") texto += "<em>";
