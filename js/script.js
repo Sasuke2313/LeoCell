@@ -485,6 +485,18 @@ function dibujar() {
   }
 
   $("fichas-saldo").textContent = "🁢 " + progreso.fichas;
+
+  // Botones de objetos: cuántos traes, y apagados si no traes
+  // o si ya usaste tu celda extra en esta partida.
+  const traigo = progreso.tienda.consumibles ||
+    { pila: 0, celda: 0, reparto: 0 };
+  const btnCelda = $("btn-celda-extra");
+  btnCelda.textContent = "🃏 Celda extra · " + traigo.celda;
+  btnCelda.disabled = !traigo.celda || celdaExtraUsada;
+  const btnReparto = $("btn-reparto");
+  btnReparto.textContent = "🔀 Reparto nuevo · " + traigo.reparto;
+  btnReparto.disabled = !traigo.reparto;
+
   pintarMapa();
   pintarEntrevista();
   pintarObjetivo();
