@@ -1694,6 +1694,14 @@ function pintarTienda() {
   pintar($("tienda-palos"), CATALOGO.palos, "palos");
   pintar($("tienda-reintentos"), CATALOGO.consumibles, "consumibles");
 }
+
+// Abre tienda al picar
+$("fichas").onclick = () => {
+  $("tienda-frase").textContent =
+    "Pásale, pásale. Este es mi Centro Electrónico, aquí empezó todo. ¿Qué andas buscando?";
+  pintarTienda();
+  abrirPopup($("popup-tienda"));
+};
 // ---------- Objetivo del día ----------
 // La diaria es un mini proyecto acorde a tu avance: un nivel
 // de tus últimos 5 y una carta meta de ese nivel, como el
