@@ -74,6 +74,7 @@ let nivelActual = 0, orden = [], columnas = [], libres = [],
     puestas = 0, cafes = 0, guia = null, intro = null, introGestos = null, introPaso = 0,
     historial = [], deshizo = false, erroresTipeo = 0,
     marcada = null, pista = null, semillaActual = 1,
+    esPartidaDia = false, celdaExtraUsada = false,
     ultimoToque = { clave: "", carta: "", cuando: 0, autoVacia: false };
 
 function leo(gesto, texto) {
@@ -197,7 +198,7 @@ function recordar() {
   historial.push(JSON.stringify({ columnas, libres, puestas }));
 }
 
-function cargarNivel(n, semilla) {
+function cargarNivel(n, semilla, esDia = false) {
   const datos = NIVELES[n];
   if (!datos) {
     leo("pensando", "Esa semana todavía está en construcción. Vamos por partes, sin prisa.");
@@ -205,6 +206,7 @@ function cargarNivel(n, semilla) {
     return;
   }
   nivelActual = n;
+  esPartidaDia = esDia;
   if (n >= 0 && n <= 42) {
     progreso.ultimoNivel = n;
     guardar();
@@ -223,6 +225,7 @@ function cargarNivel(n, semilla) {
   deshizo = false;
   marcada = null;
   pista = null;
+  celdaExtraUsada = false;
   document.body.dataset.mundo = n === 0 ? 1 : Math.ceil(n / 6);
   mesa.dataset.columnas = n === 0 ? 4 : n <= 24 ? 6 : 8;
 
@@ -237,7 +240,6 @@ function cargarNivel(n, semilla) {
   dibujar();
   document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
 }
-
 
 
 // Señal instalada o clásica
@@ -398,6 +400,15 @@ function dibujar() {
   // La guía nomás en el mundo 1 o con café: del mundo 2
   // en adelante marcas tu carta y tú decides dónde va.
   const guiaVisible = nivelActual <= 6 || pista;
+
+  // En la Partida del Día, la carta que toca subir lleva
+  // el marquito amarillo. Nomás una, aunque haya repetidas.
+  const objetivo = orden[puestas];
+  const hayJugable = esPartidaDia && objetivo &&
+    (columnas.some(col => col[col.length - 1] === objetivo) ||
+     libres.includes(objetivo));
+  let yaMarcada = false;
+
   mesa.innerHTML = "";
   columnas.forEach((col, i) => {
     const d = document.createElement("div");
@@ -411,9 +422,14 @@ function dibujar() {
       const esTope = j === col.length - 1;
       const enEscalera = marcada && marcada.col === i && j >= marcada.desde;
       const esPista = pista && pista.col === i && pista.desde === j;
+      // Si la que toca está arriba, se marca esa. Si está
+      // enterrada, se marca la primera que se vea, pa' que la encuentres.
+      const esObjetivo = esPartidaDia && !yaMarcada &&
+        carta === objetivo && (hayJugable ? esTope : true);
+      if (esObjetivo) yaMarcada = true;
       const el = crearCarta(carta, paloDe(carta),
         (esTope ? "" : "tapada") + (enEscalera ? " marcada" : "") +
-        (esPista ? " pista" : ""));
+        (esPista || esObjetivo ? " pista" : ""));
       el.style.top = "calc(" + j + " * var(--encime))";
       el.onclick = e => { e.stopPropagation(); tocarColumna(i, j); };
       d.append(el);
@@ -424,9 +440,11 @@ function dibujar() {
   zonaLibres.innerHTML = "";
   libres.forEach((carta, i) => {
     if (carta) {
+      const esObjetivo = esPartidaDia && !yaMarcada && carta === objetivo;
+      if (esObjetivo) yaMarcada = true;
       const el = crearCarta(carta, paloDe(carta),
         (marcada && marcada.libre === i ? "marcada " : "") +
-        (pista && pista.libre === i ? "pista" : ""));
+        (pista && pista.libre === i || esObjetivo ? "pista" : ""));
       el.onclick = () => tocarLibre(i);
       zonaLibres.append(el);
     } else {
@@ -745,6 +763,52 @@ function tocarLibre(i) {
   dibujar();
 }
 
+// ---------- Objetos de la tienda ----------
+function usarCeldaExtra() {
+  const traigo = progreso.tienda.consumibles;
+  if (celdaExtraUsada || libres.length >= 5) {
+    leo("pensando", "Ya tienes tu quinta celda, no abuses. Sexta no hay.");
+    return;
+  }
+  if (!traigo || !traigo.celda) {
+    leo("pensando", "No traes celda extra guardada. En mi Centro Electrónico hay, a 20 fichas.");
+    return;
+  }
+  traigo.celda--;
+  celdaExtraUsada = true;
+  libres.push(null);
+  guardar();
+  leo("normal", "Ahí está tu quinta celda. Úsala bien, que no fue gratis.");
+  dibujar();
+}
+
+function usarReparto() {
+  const traigo = progreso.tienda.consumibles;
+  if (!traigo || !traigo.reparto) {
+    leo("pensando", "No traes reparto nuevo guardado. En la tienda hay, a 10 fichas.");
+    return;
+  }
+  recordar();
+  traigo.reparto--;
+  const tamanos = columnas.map(col => col.length);
+  const cartas = columnas.flat();
+  for (let i = cartas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cartas[i], cartas[j]] = [cartas[j], cartas[i]];
+  }
+  let desde = 0;
+  columnas = tamanos.map(t => {
+    const col = cartas.slice(desde, desde + t);
+    desde += t;
+    return col;
+  });
+  marcada = null;
+  pista = null;
+  guardar();
+  leo("normal", "Repartido de nuevo. Las de los ases y las libres no se tocaron. Y si no te gusta, Deshacer.");
+  dibujar();
+}
+
 // Deshace la última jugada
 $("btn-deshacer").onclick = () => {
   if (enIntro()) return;
@@ -755,6 +819,8 @@ $("btn-deshacer").onclick = () => {
   const antes = JSON.parse(historial.pop());
   columnas = antes.columnas;
   libres = antes.libres;
+  // La celda extra ya se pagó: deshacer no la quita
+  if (celdaExtraUsada && libres.length < 5) libres.push(null);
   puestas = antes.puestas;
   deshizo = true;
   marcada = null;
@@ -1544,13 +1610,24 @@ function tocarCartaIA(i) {
   $("ia-correcciones").hidden = false;
 }
 
-
-
 // Pinta catálogo y botones
 function pintarTienda() {
+  // Las pilas que ya traías compradas no se pierden,
+  // nomás se topan a 2. La garantía desaparece.
+  if (!progreso.tienda.consumibles) {
+    progreso.tienda.consumibles = {
+      pila: Math.min(2, progreso.tienda.cafesEntrevista || 0),
+      celda: 0,
+      reparto: 0
+    };
+    guardar();
+  }
+  const traigo = progreso.tienda.consumibles;
+
   $("tienda-saldo").textContent = "🁢 " + progreso.fichas + " fichas" +
-    " · 🛡️ " + progreso.tienda.reintentos +
-    " · 🔋 " + progreso.tienda.cafesEntrevista;
+    " · 🔋 " + traigo.pila + "/2" +
+    " · 🃏 " + traigo.celda + "/3" +
+    " · 🔀 " + traigo.reparto + "/2";
 
   const pintar = (zona, lista, tipo) => {
     zona.innerHTML = "";
@@ -1558,33 +1635,39 @@ function pintarTienda() {
       const fila = document.createElement("div");
       fila.className = "tienda-item";
       const nombre = document.createElement("span");
-      nombre.textContent = item.nombre;
       const btn = document.createElement("button");
-      const esReintento = tipo === "reintentos";
+      const esConsumible = tipo === "consumibles";
       const comprado = item.precio === 0 ||
         progreso.tienda.comprados.includes(item.id);
-      const puesto = !esReintento &&
+      const puesto = !esConsumible &&
         progreso.tienda.palos === item.id;
+      const cuantos = esConsumible ? traigo[item.id] || 0 : 0;
+      const lleno = esConsumible && cuantos >= item.max;
+
+      nombre.textContent = esConsumible
+        ? item.nombre + " · traes " + cuantos + "/" + item.max
+        : item.nombre;
 
       if (puesto) { btn.textContent = "Instalado ✓"; btn.disabled = true; }
-      else if (comprado && !esReintento) btn.textContent = "Instálamelo";
+      else if (lleno) { btn.textContent = "Ya traes " + item.max; btn.disabled = true; }
+      else if (comprado && !esConsumible) btn.textContent = "Instálamelo";
       else btn.textContent = "🁢 " + item.precio;
 
       btn.onclick = () => {
-        if (!comprado || esReintento) {
+        if (!comprado || esConsumible) {
           if (progreso.fichas < item.precio) {
             $("tienda-frase").textContent =
               "No te alcanza, campeón. Aquí no fiamos... y mira que a ti sí te conozco. Termina un nivel y regresas.";
             return;
           }
           progreso.fichas -= item.precio;
-          if (item.id === "reintento") progreso.tienda.reintentos++;
-          else if (item.id === "cafe-entrevista") progreso.tienda.cafesEntrevista++;
+          if (esConsumible) traigo[item.id] = cuantos + 1;
           else progreso.tienda.comprados.push(item.id);
-          $("tienda-frase").textContent =
-            "Vendido. Te lo pruebo aquí mismo, como debe ser.";
+          $("tienda-frase").textContent = esConsumible
+            ? "Vendido. Queda guardado, úsalo cuando de verdad lo necesites."
+            : "Vendido. Te lo pruebo aquí mismo, como debe ser.";
         }
-        if (!esReintento) {
+        if (!esConsumible) {
           progreso.tienda.palos = item.id;
         }
         guardar();
@@ -1597,16 +1680,8 @@ function pintarTienda() {
   };
 
   pintar($("tienda-palos"), CATALOGO.palos, "palos");
-  pintar($("tienda-reintentos"), CATALOGO.reintentos, "reintentos");
+  pintar($("tienda-reintentos"), CATALOGO.consumibles, "consumibles");
 }
-
-// Abre tienda al picar
-$("fichas").onclick = () => {
-  $("tienda-frase").textContent =
-    "Pásale, pásale. Este es mi Centro Electrónico, aquí empezó todo. ¿Qué andas buscando?";
-  pintarTienda();
-  abrirPopup($("popup-tienda"));
-};
 // ---------- Objetivo del día ----------
 // La diaria es un mini proyecto acorde a tu avance: un nivel
 // de tus últimos 5 y una carta meta de ese nivel, como el
