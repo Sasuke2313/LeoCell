@@ -102,9 +102,10 @@ const CATALOGO = {
     { id: "consulado", nombre: "🛂📋🪪🖊️ Señal consulado",  precio: 35 },
     { id: "baraja",    nombre: "♠️♥️♣️♦️ Baraja común",     precio: 40 }
   ],
-  reintentos: [
-    { id: "reintento", nombre: "🛡️ Garantía extendida del objetivo", precio: 15 },
-    { id: "cafe-entrevista", nombre: "🔋 Pila extra para la entrevista", precio: 20 }
+  consumibles: [
+    { id: "pila",    nombre: "🔋 Pila extra para la entrevista", precio: 15, max: 2 },
+    { id: "celda",   nombre: "🃏 Celda extra",                   precio: 20, max: 3 },
+    { id: "reparto", nombre: "🔀 Reparto nuevo",                 precio: 10, max: 2 }
   ]
 };
 // ---------- Entrevistas ----------
