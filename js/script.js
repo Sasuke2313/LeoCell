@@ -401,10 +401,14 @@ function dibujar() {
   // en adelante marcas tu carta y tú decides dónde va.
   const guiaVisible = nivelActual <= 6 || pista;
 
-  // En la Partida del Día, la carta que toca subir lleva
-  // el marquito amarillo. Nomás una, aunque haya repetidas.
-  const objetivo = orden[puestas];
-  const hayJugable = esPartidaDia && objetivo &&
+  // En la Partida del Día, la carta meta lleva el marquito
+  // amarillo. Nomás una, aunque haya repetidas. Ojo: la meta
+  // no es la que sigue en el orden, es la que te pidió Leo.
+  const objetivo = esPartidaDia && progreso.objetivo &&
+      !progreso.objetivo.hecho
+    ? progreso.objetivo.carta
+    : null;
+  const hayJugable = objetivo &&
     (columnas.some(col => col[col.length - 1] === objetivo) ||
      libres.includes(objetivo));
   let yaMarcada = false;
@@ -422,9 +426,9 @@ function dibujar() {
       const esTope = j === col.length - 1;
       const enEscalera = marcada && marcada.col === i && j >= marcada.desde;
       const esPista = pista && pista.col === i && pista.desde === j;
-      // Si la que toca está arriba, se marca esa. Si está
+      // Si la meta está arriba, se marca esa. Si está
       // enterrada, se marca la primera que se vea, pa' que la encuentres.
-      const esObjetivo = esPartidaDia && !yaMarcada &&
+      const esObjetivo = !yaMarcada &&
         carta === objetivo && (hayJugable ? esTope : true);
       if (esObjetivo) yaMarcada = true;
       const el = crearCarta(carta, paloDe(carta),
@@ -440,7 +444,7 @@ function dibujar() {
   zonaLibres.innerHTML = "";
   libres.forEach((carta, i) => {
     if (carta) {
-      const esObjetivo = esPartidaDia && !yaMarcada && carta === objetivo;
+      const esObjetivo = !yaMarcada && carta === objetivo;
       if (esObjetivo) yaMarcada = true;
       const el = crearCarta(carta, paloDe(carta),
         (marcada && marcada.libre === i ? "marcada " : "") +
@@ -1735,10 +1739,12 @@ function objetivoDeHoy() {
   const nivel = niveles[semilla % niveles.length];
   // La carta meta sale del orden de ese nivel, sin el
   // esqueleto de siempre: nada de DOCTYPE ni </body>.
+  // Sin repetidas: si no, como la mitad son <p> y </p>,
+  // casi siempre te pide uno de esos.
   const esqueleto = ["<!DOCTYPE html>", "<html>", "<head>", "<title>",
     "</title>", "</head>", "<body>", "</body>", "</html>"];
-  const candidatas = NIVELES[nivel].orden.filter(c =>
-    c.startsWith("<") && !esqueleto.includes(c));
+  const candidatas = [...new Set(NIVELES[nivel].orden.filter(c =>
+    c.startsWith("<") && !esqueleto.includes(c)))];
   const carta = candidatas.length
     ? candidatas[Math.floor(semilla / 7) % candidatas.length]
     : NIVELES[nivel].orden[Math.floor(NIVELES[nivel].orden.length / 2)];
@@ -1993,7 +1999,7 @@ $("btn-partida-dia").onclick = () => {
     document.getElementById("juego").scrollIntoView({ behavior: "smooth" });
     return;
   }
-  cargarNivel(o.nivel, o.semilla);
+  cargarNivel(o.nivel, o.semilla, true);
   pintarObjetivo();
   leo("normal", "Hoy nomás te pido esto: " + o.texto.toLowerCase() +
     ". No tienes que terminar la partida.");
