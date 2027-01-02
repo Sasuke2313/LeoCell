@@ -905,3 +905,29 @@ dialog[open]{animation:sube .22s ease-out}
   .entrevista-fila strong{grid-column:1 / -1}
   #entrevista-ia-bloque{font-size:13px}
 }
+/* ===== Objetos de la tienda ===== */
+/* Dorados, como el carrito, para que se note que cuestan fichas
+   y no son controles normales como Deshacer. */
+#btn-celda-extra,#btn-reparto{
+  background:var(--dorado);
+  color:var(--marino);
+  border:2px solid var(--marino);
+}
+#btn-celda-extra:disabled,#btn-reparto:disabled{
+  background:rgba(255,255,255,.55);
+  border-color:rgba(255,255,255,.35);
+  opacity:.55;
+}
+
+/* En la tienda, el botón apagado de "Ya traes 2" no es
+   "Instalado", así que no va verde: va apagado. */
+.tienda-item button:disabled{
+  background:rgba(255,255,255,.18);
+  color:rgba(255,255,255,.65);
+  opacity:1;
+}
+
+@media (max-width:600px){
+  #controles{gap:7px}
+  #controles button{padding:8px 13px;font-size:13.5px}
+}
